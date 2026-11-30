@@ -1,0 +1,42 @@
+name: 'Check Blocked Day'
+description: >
+  Check whether today is a release blocked day using the release package's
+  BlockedDaysChecker (Asimov blocked days + AWS change control windows).
+  Outputs `blocked=true|false`.
+
+inputs:
+  aws-region:
+    description: 'AWS region for S3'
+    required: false
+    default: 'us-west-2'
+
+outputs:
+  blocked:
+    description: 'true if releases are blocked today, false otherwise'
+    value: ${{ steps.check.outputs.blocked }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup release package
+      uses: ./.github/actions/setup-release-package
+      with:
+        aws-region: ${{ inputs.aws-region }}
+
+    - name: Check blocked day
+      id: check
+      shell: bash
+      run: |
+        BLOCKED=$(python3 - <<'PY'
+        import logging
+        logging.basicConfig(level=logging.INFO)
+        from dlc_release_logic.blocked_days import BlockedDaysChecker
+        print("true" if BlockedDaysChecker().is_blocked() else "false")
+        PY
+        )
+        echo "blocked=${BLOCKED}" >> "${GITHUB_OUTPUT}"
+        if [ "${BLOCKED}" = "true" ]; then
+          echo "::warning::Release blocked day: skipping autorelease build, tests and release"
+        else
+          echo "Not a blocked day"
+        fi
