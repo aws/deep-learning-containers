@@ -1,4 +1,4 @@
-name: 'Check Blocked Day'
+name: 'Check Release Change Control'
 description: >
   Check whether today is a release blocked day using the release package's
   BlockedDaysChecker (Asimov blocked days + AWS change control windows).

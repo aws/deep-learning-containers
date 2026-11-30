@@ -31,7 +31,7 @@ jobs:
       - run: echo "Gate passed"
 
   # Skip the whole autorelease run on release blocked days.
-  blocked-day:
+  release-change-control-gate:
     needs: [autocurrency-pr-gate]
     runs-on:
       - codebuild-release-runner-${{ github.run_id }}-${{ github.run_attempt }}
@@ -41,13 +41,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - id: check
-        uses: ./.github/actions/check-blocked-day
+        uses: ./.github/actions/check-release-change-control
         with:
           aws-region: ${{ vars.AWS_REGION }}
 
   discover:
-    needs: [blocked-day]
-    if: needs.blocked-day.outputs.blocked == 'false'
+    needs: [release-change-control-gate]
+    if: needs.release-change-control-gate.outputs.blocked == 'false'
     runs-on:
       - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
         fleet:default-runner
