@@ -9,6 +9,9 @@ Each case runs in eager mode and with `torch.compile(backend="neuron")`:
   custom handler.
 """
 
+import os
+
+import boto3
 import pytest
 
 from packaging.version import Version
@@ -17,8 +20,35 @@ from test import test_utils
 from test.test_utils import ec2
 
 
-NEURON_INSTANCE_TYPES = ec2.get_ec2_instance_type(
-    default="trn2.3xlarge", processor="neuronx", job_type="inference"
+def _instance_types_available_in_region(instance_types):
+    """Drop instance types the current region does not offer, so the tests skip
+    (empty parameter set) instead of failing at RunInstances where Trainium2 is
+    not available (e.g. the release/RC pipeline region)."""
+    if not instance_types:
+        return instance_types
+    region = (
+        os.getenv("AWS_REGION")
+        or os.getenv("AWS_DEFAULT_REGION")
+        or boto3.Session().region_name
+        or "us-west-2"
+    )
+    try:
+        client = boto3.client("ec2", region_name=region)
+        response = client.describe_instance_type_offerings(
+            LocationType="region",
+            Filters=[{"Name": "instance-type", "Values": list(instance_types)}],
+        )
+        offered = {o["InstanceType"] for o in response["InstanceTypeOfferings"]}
+    except Exception:
+        # Availability unknown (e.g. no creds at collection) -> keep current behavior.
+        return instance_types
+    return [it for it in instance_types if it in offered]
+
+
+NEURON_INSTANCE_TYPES = _instance_types_available_in_region(
+    ec2.get_ec2_instance_type(
+        default="trn2.3xlarge", processor="neuronx", job_type="inference"
+    )
 )
 
 

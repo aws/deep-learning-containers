@@ -66,6 +66,32 @@ def _skip_unless_native_neuron(ecr_image):
         pytest.skip("Native Torch NeuronX inference requires a PyTorch 2.13+ image")
 
 
+def _skip_if_instance_unavailable(instance_type, sagemaker_regions):
+    """Skip when the backing Trainium2 instance is not offered in any candidate
+    region, so the release/RC pipeline is not blocked where capacity is absent."""
+    ec2_instance_type = instance_type.removeprefix("ml.")
+    regions = (
+        list(sagemaker_regions)
+        if isinstance(sagemaker_regions, (list, tuple))
+        else [sagemaker_regions]
+    )
+    try:
+        for region in regions:
+            client = boto3.client("ec2", region_name=region)
+            response = client.describe_instance_type_offerings(
+                LocationType="region",
+                Filters=[{"Name": "instance-type", "Values": [ec2_instance_type]}],
+            )
+            if response["InstanceTypeOfferings"]:
+                return
+    except Exception:
+        # Availability unknown -> let the test run (current behavior).
+        return
+    pytest.skip(
+        f"{instance_type} is not available in {regions}; validated manually on trn2"
+    )
+
+
 @pytest.mark.model("all-MiniLM-L6-v2-qwen3")
 @pytest.mark.processor("neuronx")
 @pytest.mark.neuronx_test
@@ -75,6 +101,7 @@ def test_neuronx_native_zero_code(
     task, instance_type, framework_version, ecr_image, sagemaker_regions, py_version
 ):
     _skip_unless_native_neuron(ecr_image)
+    _skip_if_instance_unavailable(instance_type or DEFAULT_INSTANCE_TYPE, sagemaker_regions)
     invoke_sm_endpoint_helper_function(
         ecr_image=ecr_image,
         sagemaker_regions=sagemaker_regions,
@@ -96,6 +123,7 @@ def test_neuronx_native_custom_handler(
     mode, instance_type, framework_version, ecr_image, sagemaker_regions, py_version, tmp_path
 ):
     _skip_unless_native_neuron(ecr_image)
+    _skip_if_instance_unavailable(instance_type or DEFAULT_INSTANCE_TYPE, sagemaker_regions)
     invoke_sm_endpoint_helper_function(
         ecr_image=ecr_image,
         sagemaker_regions=sagemaker_regions,
