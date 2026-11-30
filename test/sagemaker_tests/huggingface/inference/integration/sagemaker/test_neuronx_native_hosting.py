@@ -87,9 +87,7 @@ def _skip_if_instance_unavailable(instance_type, sagemaker_regions):
     except Exception:
         # Availability unknown -> let the test run (current behavior).
         return
-    pytest.skip(
-        f"{instance_type} is not available in {regions}; validated manually on trn2"
-    )
+    pytest.skip(f"{instance_type} is not available in {regions}; validated manually on trn2")
 
 
 @pytest.mark.model("all-MiniLM-L6-v2-qwen3")

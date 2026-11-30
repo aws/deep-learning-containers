@@ -46,9 +46,7 @@ def _instance_types_available_in_region(instance_types):
 
 
 NEURON_INSTANCE_TYPES = _instance_types_available_in_region(
-    ec2.get_ec2_instance_type(
-        default="trn2.3xlarge", processor="neuronx", job_type="inference"
-    )
+    ec2.get_ec2_instance_type(default="trn2.3xlarge", processor="neuronx", job_type="inference")
 )
 
 
