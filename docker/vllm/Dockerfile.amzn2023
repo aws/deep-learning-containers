@@ -1,7 +1,7 @@
 ARG CUDA_VERSION=13.0.2
 ARG PYTHON_VERSION=3.12
-ARG FRAMEWORK_VERSION=0.24.0
-ARG FLASHINFER_VERSION=0.6.12
+ARG FRAMEWORK_VERSION=0.34.0
+ARG FLASHINFER_VERSION=0.7.3
 # DeepEP v2 from the AWS EFA fork (amazon-contributing/DeepEP).
 ARG DEEPEP_REPO=https://github.com/amazon-contributing/DeepEP.git
 ARG DEEPEP_COMMIT_HASH=874779c9ccd2294b56304bd6cc5f138f1f71d097
@@ -284,11 +284,9 @@ ENV UV_INDEX_STRATEGY="unsafe-best-match"
 ENV UV_LINK_MODE=copy
 
 # Match runtime venv NCCL to the DeepEP wheel's compile-time NCCL (see build stage).
-# Pin transformers to the version upstream vLLM CI tests (requirements/test/cuda.txt).
 ARG NCCL_VERSION
 RUN CUDA_MAJOR=$(echo $CUDA_VERSION | cut -d. -f1) \
-  && echo "nvidia-nccl-cu${CUDA_MAJOR}==${NCCL_VERSION}" >/etc/uv-overrides.txt \
-  && echo "transformers==5.20.2" >>/etc/uv-overrides.txt
+  && echo "nvidia-nccl-cu${CUDA_MAJOR}==${NCCL_VERSION}" >/etc/uv-overrides.txt
 ENV UV_OVERRIDE=/etc/uv-overrides.txt
 
 # Install PyTorch

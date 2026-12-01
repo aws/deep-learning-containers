@@ -1,7 +1,1 @@
-[
-    {
-        "vulnerability_id": "CVE-2026-0994",
-        "reason": "protobuf pinned to 3.20.x \u2014 required by smdebug. Cannot upgrade to 6.x.",
-        "review_by": "2027-03-02"
-    }
-]
+[]

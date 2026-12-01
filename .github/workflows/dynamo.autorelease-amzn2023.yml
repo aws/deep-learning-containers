@@ -15,7 +15,23 @@ permissions:
   contents: read
 
 jobs:
+  # Skip the whole autorelease run on release blocked days.
+  release-change-control-gate:
+    runs-on:
+      - codebuild-release-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        buildspec-override:true
+    outputs:
+      blocked: ${{ steps.check.outputs.blocked }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: check
+        uses: ./.github/actions/check-release-change-control
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+
   discover:
+    needs: [release-change-control-gate]
+    if: needs.release-change-control-gate.outputs.blocked == 'false'
     runs-on:
       - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
         fleet:default-runner
