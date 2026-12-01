@@ -83,8 +83,19 @@ RUN chmod +x /usr/local/bin/deep_learning_container.py \
   && rm -rf /root/oss_compliance* \
   && rm -rf /tmp/tmp*
 
-# Install smdebug
-RUN pip install --no-cache-dir git+https://github.com/awslabs/sagemaker-debugger.git@v1.0.32
+# Install smdebug. Its setup caps protobuf at 3.20.3 and compiles its protos with
+# whatever protoc is on PATH, so build them with a protoc matching protobuf 5.29
+# and install without deps to keep the patched protobuf (CVE-2026-0994).
+ARG PROTOC_VERSION=29.6
+ARG PROTOC_SHA256=48785a926e73ffa3f68e2f22b14e7b849620c7a1d36809ac9249a5495e280323
+RUN curl -fsSL -o /tmp/protoc.zip \
+  https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/protoc-${PROTOC_VERSION}-linux-x86_64.zip \
+  && echo "${PROTOC_SHA256}  /tmp/protoc.zip" | sha256sum -c - \
+  && unzip -q /tmp/protoc.zip -d /tmp/protoc \
+  && pip install --no-cache-dir "pyinstrument==3.4.2" \
+  && PATH="/tmp/protoc/bin:${PATH}" pip install --no-cache-dir --no-deps \
+    git+https://github.com/awslabs/sagemaker-debugger.git@v1.0.32 \
+  && rm -rf /tmp/protoc /tmp/protoc.zip
 
 # Remove build-time packages to reduce CVE surface
 RUN dnf remove -y kernel-headers gcc gcc-c++ make cpp || true \
@@ -93,6 +104,10 @@ RUN dnf remove -y kernel-headers gcc gcc-c++ make cpp || true \
 
 # Patch sagemaker-inference decoder.py (CWE-502 fix)
 COPY docker/xgboost/resources/patches/decoder.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_inference/decoder.py
+
+# Replace sagemaker-containers' protoc-3.x record_pb2, which protobuf>=4 rejects
+# (CVE-2026-0994). Regenerated from resources/patches/record.proto.
+COPY docker/xgboost/resources/patches/record_pb2.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_containers/record_pb2.py
 
 # Patch collections.Mapping deprecation in sagemaker-containers
 RUN sed -i 's/collections\.Mapping/collections.abc.Mapping/g' \
