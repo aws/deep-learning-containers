@@ -22,6 +22,7 @@ import importlib.metadata
 import importlib.util
 import json
 import re
+import site
 import sys
 from pathlib import Path
 
@@ -157,9 +158,13 @@ def complete_python_licenses(path, licenses_dir, errors):
         for b in re.split(r"(?m)^(?=Package Name: )", text)
         if b.startswith("Package Name: ")
     }
+    # Only what is installed in site-packages: a vendored copy that a package puts on
+    # sys.path (importing setuptools adds setuptools/_vendor) is attributed in its entry.
+    site_packages = {Path(p).resolve() for p in site.getsitepackages()}
     by_name = {}
     for dist in importlib.metadata.distributions():
-        by_name.setdefault(normalize(dist.metadata["Name"]), dist)
+        if Path(dist.locate_file("")).resolve() in site_packages:
+            by_name.setdefault(normalize(dist.metadata["Name"]), dist)
     added = []
     for key, dist in sorted(by_name.items()):
         if key in blocks:
