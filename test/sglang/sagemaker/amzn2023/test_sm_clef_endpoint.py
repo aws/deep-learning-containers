@@ -16,6 +16,10 @@ from botocore.exceptions import ClientError
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+# Cloudflare/clef-flash at Hub revision 22b75507981345858dd152fbd9a6f8c0c4068b0a,
+# packed flat (tar czf clef-flash.tar.gz -C <snapshot> .) so CI skips the Hub.
+CLEF_FLASH_S3_URI = "s3://dlc-cicd-models/llm-models/clef-flash.tar.gz"
+
 CLEF_REQUEST = {
     "state": "The checkout API returns HTTP 503 for every request, so no customer can pay.",
     "questions": {
@@ -68,6 +72,7 @@ def _assert_clef_decisions(body):
     indirect=True,
 )
 @pytest.mark.parametrize("model_id", ["Cloudflare/clef-flash"], indirect=True)
+@pytest.mark.parametrize("model_s3_uri", [CLEF_FLASH_S3_URI], indirect=True)
 @pytest.mark.parametrize("startup_timeout", [1200], indirect=True)
 def test_clef_decisions_through_invocations(model_endpoint, model_id, aws_session):
     runtime = aws_session.session.client("sagemaker-runtime")
