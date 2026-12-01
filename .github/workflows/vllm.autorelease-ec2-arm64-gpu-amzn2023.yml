@@ -1,0 +1,57 @@
+name: "Auto Release - vLLM EC2 ARM64 GPU AL2023"
+
+on:
+  schedule:
+    - cron: '00 22 * * 5'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Skip the whole autorelease run on release blocked days.
+  release-change-control-gate:
+    runs-on:
+      - codebuild-release-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        buildspec-override:true
+    outputs:
+      blocked: ${{ steps.check.outputs.blocked }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: check
+        uses: ./.github/actions/check-release-change-control
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+
+  discover:
+    needs: [release-change-control-gate]
+    if: needs.release-change-control-gate.outputs.blocked == 'false'
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    outputs:
+      configs: ${{ steps.discover.outputs.configs }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: discover
+        uses: ./.github/actions/discover-configs
+        with:
+          pattern: ".github/config/image/vllm/ec2-arm64-gpu-amzn2023.yml"
+
+  pipeline:
+    needs: [discover]
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.discover.outputs.configs) }}
+    uses: ./.github/workflows/vllm.pipeline.yml
+    with:
+      config-file: ${{ matrix.config_file }}
+      tag-suffix: ${{ github.run_id }}
+      release: true
+    secrets: inherit

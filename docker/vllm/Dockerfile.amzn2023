@@ -442,7 +442,7 @@ RUN CUDA_DASH=$(echo $CUDA_VERSION | cut -d. -f1,2 | tr '.' '-') \
   && dnf clean all && rm -rf /var/cache/dnf
 # JIT builds (FlashInfer) link -lcuda, which needs an unversioned libcuda.so. The host driver
 # only provides libcuda.so.1, so link against the stub; the real driver is loaded at runtime.
-ENV LIBRARY_PATH=/usr/local/cuda/lib64/stubs
+ENV LIBRARY_PATH=/usr/local/cuda/lib64/stubs${LIBRARY_PATH:+:${LIBRARY_PATH}}
 
 COPY --from=deps /opt/venv /opt/venv
 COPY --from=source /src/SOURCE_MANIFEST /vllm-workspace/

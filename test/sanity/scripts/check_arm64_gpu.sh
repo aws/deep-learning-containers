@@ -26,7 +26,8 @@ echo "=============== 64 KB page alignment ==============="
 CHECKED=0
 LOW=0
 while IFS= read -r -d '' f; do
-  ALIGN=$(readelf -lW "$f" 2>/dev/null | awk '$1 == "LOAD" {print $NF}' | sort -u | head -1)
+  # Smallest LOAD alignment, compared numerically (readelf prints hex).
+  ALIGN=$(readelf -lW "$f" 2>/dev/null | awk '$1 == "LOAD" {v = strtonum($NF); if (m == "" || v < m) m = v} END {if (m != "") print m}')
   [ -z "$ALIGN" ] && continue
   CHECKED=$((CHECKED + 1))
   if [ $((ALIGN)) -lt 65536 ]; then
