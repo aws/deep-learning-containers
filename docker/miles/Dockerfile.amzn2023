@@ -940,6 +940,9 @@ FROM base AS sagemaker
 
 ARG MILES_VERSION
 ARG CACHE_REFRESH=0
+ARG SGLANG_COMMIT
+ARG TORCHTITAN_COMMIT
+ARG MOONCAKE_VERSION
 
 LABEL org.opencontainers.image.title="Miles ${MILES_VERSION} AL2023 SageMaker training DLC"
 LABEL org.opencontainers.image.description="Miles ${MILES_VERSION} SageMaker Training image with EFA and multi-architecture CUDA kernels"
@@ -955,6 +958,16 @@ COPY --from=builder-oss-sagemaker /root/PYTHON_PACKAGES_LICENSES /root/PYTHON_PA
 RUN --mount=type=cache,target=/root/.cache/uv cd /opt/aws/dlc/python \
   && UV_PROJECT_ENVIRONMENT=/opt/venv uv sync --frozen --inexact --only-group sagemaker \
     --compile-bytecode --link-mode=copy
+
+# The license record copied above is the shared generator's again; fill its gaps
+# for this target's packages as the base stage did.
+COPY scripts/docker/miles/complete_oss_records.py /tmp/complete_oss_records.py
+RUN python -I /tmp/complete_oss_records.py \
+  --licenses-dir /usr/local/share/licenses/python-packages \
+  --sglang-commit "${SGLANG_COMMIT}" \
+  --torchtitan-commit "${TORCHTITAN_COMMIT}" \
+  --mooncake-version "${MOONCAKE_VERSION}" \
+  && rm /tmp/complete_oss_records.py
 
 # Apply security updates after every OS installer.
 RUN echo "security-cache-refresh=${CACHE_REFRESH}" >/dev/null \

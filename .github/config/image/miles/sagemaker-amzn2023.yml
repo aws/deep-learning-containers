@@ -57,6 +57,8 @@ build:
   # upstream's install-kube-tools.sh (v1.36.3 / v4.2.3) for their Go CVE fixes.
   kubectl_version: "v1.36.6"
   kubectl_sha256: "29818b6729dc9262b692307470d0558d027725e738be5dd47c760261868a2634"
+  # kubernetes/kubernetes' LICENSE at kubectl_version; the release binary ships without it.
+  kubectl_license_sha256: "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
   helm_version: "v4.3.2"
   helm_sha256: "d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983"
   build_parallel: "16"
