@@ -47,6 +47,7 @@ ARG MILES_WHEELS_REPO=radixark/miles-wheels
 ARG MILES_WHEELS_TAG=cu130-torch214-x86_64
 ARG KUBECTL_VERSION=v1.36.6
 ARG KUBECTL_SHA256=29818b6729dc9262b692307470d0558d027725e738be5dd47c760261868a2634
+ARG KUBECTL_LICENSE_SHA256=cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 ARG HELM_VERSION=v4.3.2
 ARG HELM_SHA256=d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983
 ARG BUILD_PARALLEL=16
@@ -162,13 +163,19 @@ FROM build-base AS kube-tools
 
 ARG KUBECTL_VERSION
 ARG KUBECTL_SHA256
+ARG KUBECTL_LICENSE_SHA256
 ARG HELM_VERSION
 ARG HELM_SHA256
 
+# The kubectl release binary comes without its license; take it from the release tag.
 RUN curl -fsSL --retry 3 -o /tmp/kubectl \
   "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl" \
   && echo "${KUBECTL_SHA256}  /tmp/kubectl" | sha256sum -c - \
   && install -m 0755 /tmp/kubectl /usr/local/bin/kubectl \
+  && curl -fsSL --retry 3 -o /tmp/kubernetes-LICENSE \
+    "https://raw.githubusercontent.com/kubernetes/kubernetes/${KUBECTL_VERSION}/LICENSE" \
+  && echo "${KUBECTL_LICENSE_SHA256}  /tmp/kubernetes-LICENSE" | sha256sum -c - \
+  && install -D -m 0644 /tmp/kubernetes-LICENSE /usr/local/share/licenses/kubectl/LICENSE \
   && curl -fsSL --retry 3 -o /tmp/helm.tar.gz \
     "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" \
   && echo "${HELM_SHA256}  /tmp/helm.tar.gz" | sha256sum -c - \
@@ -348,7 +355,11 @@ RUN set -o pipefail \
 # ECR scan reads as installed software. Also left out, because their headers
 # name a license that isn't open source and Miles uses neither: torchtitan's
 # FLUX model, whose tokenizer cites the Llama 3 Community License, and SGLang's
-# Hunyuan3D mesh extensions, adapted from Tencent's non-commercial license.
+# Hunyuan3D code: the mesh extensions, adapted from Tencent's non-commercial
+# license, and the multimodal_gen modules adapted from Tencent's Hunyuan3D-2,
+# whose community license isn't open source, with the Hunyuan3D pipeline and the
+# two tests that import them. complete_oss_records.py (base stage) lists these
+# left-out files in the image's modification notes; keep the two lists in step.
 # sglang's rust/ is checked out only for the Rust extension build below, which
 # then drops it. Kept on purpose:
 # torchtitan's tests/assets (its debug configs read them) and the .ci/docker
@@ -366,6 +377,16 @@ RUN git clone --filter=blob:none https://github.com/sgl-project/sglang.git /sgl-
     '!/sgl-model-gateway/' '!/sgl-router/' '!/test/' '!/tools/' \
     '!/python/sglang/kernels/ops/diffusion/ext/hunyuan3d_rasterizer/' \
     '!/python/sglang/kernels/ops/diffusion/ext/mesh_processor/' \
+    '!/python/sglang/multimodal_gen/runtime/models/dits/hunyuan3d.py' \
+    '!/python/sglang/multimodal_gen/runtime/models/dits/hunyuan3d_paint.py' \
+    '!/python/sglang/multimodal_gen/runtime/models/encoders/hunyuan3d.py' \
+    '!/python/sglang/multimodal_gen/runtime/models/schedulers/hunyuan3d_scheduler.py' \
+    '!/python/sglang/multimodal_gen/runtime/models/vaes/hunyuan3d_vae.py' \
+    '!/python/sglang/multimodal_gen/runtime/utils/mesh3d_utils.py' \
+    '!/python/sglang/multimodal_gen/runtime/pipelines/hunyuan3d_pipeline.py' \
+    '!/python/sglang/multimodal_gen/runtime/pipelines_core/stages/model_specific_stages/hunyuan3d/' \
+    '!/python/sglang/multimodal_gen/test/unit/test_disagg_roles.py' \
+    '!/python/sglang/multimodal_gen/test/unit/test_hunyuan3d_native_texture_models.py' \
   && git clone --filter=blob:none https://github.com/radixark/Megatron-LM.git \
     /root/Megatron-LM \
   && git -C /root/Megatron-LM fetch origin "${MEGATRON_COMMIT}" \
@@ -760,6 +781,9 @@ ARG NCCL_TESTS_COMMIT
 ARG KUBECTL_VERSION
 ARG HELM_VERSION
 ARG SGL_ROUTER_COMMIT
+ARG SGLANG_COMMIT
+ARG TORCHTITAN_COMMIT
+ARG MOONCAKE_VERSION
 
 # Miles telemetry registration is deferred to a follow-up change so this
 # initial build integration does not modify shared telemetry files.
@@ -773,6 +797,7 @@ COPY --from=nccl-tests-builder /artifacts/*_perf /usr/local/bin/
 COPY --from=nccl-tests-builder /artifacts/LICENSE.txt /usr/local/share/licenses/nccl-tests/LICENSE
 COPY --from=kube-tools /usr/local/bin/kubectl /usr/local/bin/helm /usr/local/bin/
 COPY --from=kube-tools /usr/local/share/licenses/helm /usr/local/share/licenses/helm
+COPY --from=kube-tools /usr/local/share/licenses/kubectl /usr/local/share/licenses/kubectl
 COPY --from=nvtop-builder /artifacts/nvtop /usr/local/bin/nvtop
 COPY --from=nvtop-builder /artifacts/COPYING /usr/local/share/licenses/nvtop/COPYING
 
@@ -830,7 +855,23 @@ RUN printf '\n** FFmpeg; version %s -- https://github.com/FFmpeg/FFmpeg/tree/%s\
              "${package}" "${version}" "${version}" \
              >>/root/THIRD_PARTY_SOURCE_CODE_URLS \
            || exit 1; \
-       done
+       done \
+    && install -D -m 0644 /sgl-workspace/sglang/LICENSE \
+      /usr/local/share/licenses/sgl-model-gateway/LICENSE
+
+# The shared generator leaves gaps in the attribution records: Python packages
+# without an entry, sources listed by repository URL, and no notes of the image's
+# changes to third-party code. complete_oss_records.py fills them and fails the
+# build if any remain. The license texts it uses for wheels that ship none stay in
+# the image.
+COPY docker/miles/v${MILES_VERSION}/licenses/ /usr/local/share/licenses/python-packages/
+COPY scripts/docker/miles/complete_oss_records.py /tmp/complete_oss_records.py
+RUN python -I /tmp/complete_oss_records.py \
+  --licenses-dir /usr/local/share/licenses/python-packages \
+  --sglang-commit "${SGLANG_COMMIT}" \
+  --torchtitan-commit "${TORCHTITAN_COMMIT}" \
+  --mooncake-version "${MOONCAKE_VERSION}" \
+  && rm /tmp/complete_oss_records.py
 
 COPY scripts/docker/miles/entrypoint.sh /usr/local/bin/miles-entrypoint
 COPY docker/miles/v${MILES_VERSION}/pip-check-allowlist.txt /opt/aws/dlc/PIP_CHECK_ALLOWLIST
