@@ -4,6 +4,7 @@ import importlib.metadata
 import importlib.util
 import os
 import re
+import site
 from pathlib import Path
 
 import pytest
@@ -95,12 +96,22 @@ def _python_license_entries():
     }
 
 
+def _installed_distributions():
+    """The distributions installed in the environment's site-packages. A vendored copy
+    that a package puts on sys.path (importing setuptools adds setuptools/_vendor) is
+    attributed in that package's entry."""
+    site_packages = {Path(p).resolve() for p in site.getsitepackages()}
+    for dist in importlib.metadata.distributions():
+        if Path(dist.locate_file("")).resolve() in site_packages:
+            yield dist
+
+
 # Every installed Python distribution has an attribution entry with its full license
 # text, including those whose wheel names its license file in mixed case or ships none.
 def test_every_python_package_has_license_text():
     entries = _python_license_entries()
     missing = set()
-    for dist in importlib.metadata.distributions():
+    for dist in _installed_distributions():
         name = dist.metadata["Name"]
         _, _, text = entries.get(_normalize(name), "").partition("Package License Text:")
         if not text.strip():
@@ -115,7 +126,7 @@ NOTICE_FILE = re.compile(r"(?i)^notice(?:\.(?:txt|md|rst))?$")
 def test_python_package_notices_attributed():
     entries = _python_license_entries()
     missing = set()
-    for dist in importlib.metadata.distributions():
+    for dist in _installed_distributions():
         notices = [f for f in dist.files or [] if NOTICE_FILE.match(Path(str(f)).name)]
         entry = entries.get(_normalize(dist.metadata["Name"]), "")
         if notices and "Package Notice Text:" not in entry:
