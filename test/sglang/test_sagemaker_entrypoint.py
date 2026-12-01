@@ -1,7 +1,7 @@
 """Unit tests for the SGLang SageMaker entrypoint (sagemaker_entrypoint.sh).
 
-CPU-only, no container: the shipped script runs under bash with its final `exec`
-replaced by a probe that records the command and argv the server would get.
+CPU-only, no container: the shipped script runs under bash with each `exec` line
+replaced by a probe that records the command line the server would start with.
 """
 
 import os
@@ -26,19 +26,22 @@ FAKE_SECRET = "--fake-key-" + "x" * 16
 
 
 def run_entrypoint(env, tmp_path, with_serve=True):
-    """Run the entrypoint up to its exec. Returns (command, argv, output)."""
+    """Run the entrypoint up to the exec it takes. Returns (command, argv, output)."""
     serve = tmp_path / "sagemaker_serve.py"
     if with_serve:
         serve.write_text("")
     script = ENTRYPOINT.read_text().replace(SERVE_IN_IMAGE, str(serve))
     # Only meaningful in the image; keep a GPU host's tools out of the test.
     script = script.replace("bash /usr/local/bin/start_cuda_compat.sh", ":")
-    probe = (
-        f'printf "%s\\0" "${{CMD[@]}}" >"{tmp_path}/cmd"; '
-        f'printf "%s\\0" "${{ARGS[@]}}" >"{tmp_path}/argv"'
+    # An exec never returns, so the script stops once the probe has recorded it.
+    record = f'printf "%s\\0" "$@" >"{tmp_path}/exec"'
+    script, count = re.subn(
+        r"^(\s*)exec (.+)$",
+        lambda m: f"{m.group(1)}( set -- {m.group(2)}; {record} ); exit 0",
+        script,
+        flags=re.MULTILINE,
     )
-    script, count = re.subn(r"^exec .*$", lambda _: probe, script, flags=re.MULTILINE)
-    assert count == 1, "the entrypoint should end in exactly one exec"
+    assert count >= 1, "the entrypoint should start the server with exec"
     result = subprocess.run(
         ["bash", "-c", script],
         env={"PATH": os.environ["PATH"], **env},
@@ -47,9 +50,10 @@ def run_entrypoint(env, tmp_path, with_serve=True):
         timeout=60,
     )
     assert result.returncode == 0, result.stderr
-    command = (tmp_path / "cmd").read_text().split("\0")[:-1]
-    argv = (tmp_path / "argv").read_text().split("\0")[:-1]
-    return command, argv, result.stdout + result.stderr
+    words = (tmp_path / "exec").read_text().split("\0")[:-1]
+    # Everything before the first --flag is the command; the rest is SGLang's argv.
+    split = next(i for i, word in enumerate(words) if word.startswith("--"))
+    return words[:split], words[split:], result.stdout + result.stderr
 
 
 def test_server_starts_through_the_routing_launcher(tmp_path):
