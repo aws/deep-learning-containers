@@ -13,7 +13,8 @@
   files the source checkouts leave out.
 
 Exits non-zero, writing nothing, if a distribution is still without a license text, a source
-URL isn't a versioned tarball, or a file a note says is left out is present.
+URL isn't a versioned tarball, or a file a note says is left out is present. Running it again
+after more packages are installed adds their entries and leaves the rest as they are.
 """
 
 import argparse
@@ -285,9 +286,7 @@ def modification_notes(args, errors):
             "the checkout in /root/torchtitan leaves out " + ", ".join(TORCHTITAN_LEFT_OUT),
         ),
     ]
-    return "".join(
-        f"\n** {name}; {ver} -- {url} (modified: {change})\n" for name, ver, url, change in notes
-    )
+    return [f"** {name}; {ver} -- {url} (modified: {change})" for name, ver, url, change in notes]
 
 
 def main():
@@ -307,17 +306,17 @@ def main():
     built_path = args.records_dir / "BUILD_FROM_SOURCE_PACKAGES_LICENCES"
     python_text, added = complete_python_licenses(python_path, args.licenses_dir, errors)
     urls_text = complete_source_urls(urls_path, errors)
-    notes = modification_notes(args, errors)
+    # A target that installs more packages runs this again; notes already there stay single.
+    present = set(built_path.read_text().splitlines())
+    notes = [note for note in modification_notes(args, errors) if note not in present]
     if errors:
         print("OSS records are incomplete:\n  " + "\n  ".join(errors), file=sys.stderr)
         return 1
     python_path.write_text(python_text)
     urls_path.write_text(urls_text)
     with built_path.open("a") as f:
-        f.write(notes)
-    print(
-        f"Added {added} Python license entries and {notes.count(chr(10) + '** ')} modification notes"
-    )
+        f.write("".join(f"\n{note}\n" for note in notes))
+    print(f"Added {added} Python license entries and {len(notes)} modification notes")
     return 0
 
 
