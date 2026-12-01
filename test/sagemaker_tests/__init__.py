@@ -332,32 +332,12 @@ def invoke_sm_helper_function(ecr_image, sagemaker_regions, test_function, *test
         raise SMThrottlingError from error
 
 
-def _endpoint_instance_types(ecr_image, instance_type):
-    """Return the instance types to try, in order, when the requested one has no capacity."""
-    if "huggingface-pytorch-inference" in ecr_image and str(instance_type).startswith("ml.g5."):
-        # These tests need one GPU. g4dn (T4) is an older, more available pool with more quota.
-        return [instance_type, "ml.g4dn.4xlarge"]
-    return [instance_type]
-
-
-def _stop_endpoint_retry(retry_state):
-    """Give up after 20 minutes, or after 4 hours for tests with a fallback instance type.
-
-    Single-GPU capacity frees up over hours, and only the tests that failed are retried.
-    """
-    instance_types = _endpoint_instance_types(
-        retry_state.kwargs.get("ecr_image", ""), retry_state.kwargs.get("instance_type")
-    )
-    limit_minutes = 4 * 60 if len(instance_types) > 1 else 20
-    return retry_state.seconds_since_start > limit_minutes * 60
-
-
 @retry(
     reraise=True,
     retry=retry_if_exception_type(
         (SMInstanceCapacityError, SMResourceLimitExceededError, SMThrottlingError)
     ),
-    stop=_stop_endpoint_retry,
+    stop=stop_after_delay(20 * 60),
     wait=wait_fixed(60),
 )
 def invoke_sm_endpoint_helper_function(
@@ -372,18 +352,7 @@ def invoke_sm_endpoint_helper_function(
 ):
     ecr_image_region = get_ecr_image_region(ecr_image)
     error = None
-    requested_instance_type = test_function_args.get("instance_type")
-    attempts = [
-        (instance_type, region)
-        for instance_type in _endpoint_instance_types(ecr_image, requested_instance_type)
-        for region in sagemaker_regions
-    ]
-    for instance_type, region in attempts:
-        if instance_type != requested_instance_type:
-            LOGGER.info(
-                f"No capacity for {requested_instance_type}, trying {instance_type} in {region}"
-            )
-            test_function_args["instance_type"] = instance_type
+    for region in sagemaker_regions:
         sagemaker_client = get_sagemaker_client(region)
         boto_session = boto3.Session(region_name=region)
         sagemaker_runtime_client = get_sagemaker_runtime_client(region)
@@ -422,7 +391,7 @@ def invoke_sm_endpoint_helper_function(
             )
             return return_value
         except sagemaker.exceptions.UnexpectedStatusException as e:
-            if "CapacityError" in str(e):
+            if "CapacityError" in str(e) or "InsufficientInstanceCapacity" in str(e):
                 error = e
                 continue
             else:
@@ -444,7 +413,7 @@ def invoke_sm_endpoint_helper_function(
             if dump_logs_from_cloudwatch:
                 dump_logs_from_cloudwatch(e, region)
             raise
-    if "CapacityError" in str(error):
+    if "CapacityError" in str(error) or "InsufficientInstanceCapacity" in str(error):
         raise SMInstanceCapacityError from error
     elif "ResourceLimitExceeded" in str(error):
         raise SMResourceLimitExceededError from error

@@ -85,8 +85,8 @@ def assign_sagemaker_remote_job_instance_type(image):
             # one instance set their own instance type.
             return "ml.g6.xlarge"
         if "huggingface-pytorch-inference" in image:
-            # These tests need a single GPU, and 4-GPU ml.g5.12xlarge is often out of capacity.
-            return "ml.g5.8xlarge"
+            # These tests need a single GPU, and ml.g5 is often out of capacity.
+            return "ml.g4dn.4xlarge"
         return "ml.g5.12xlarge"
     elif "tensorflow" in image:
         return "ml.c5.4xlarge"
