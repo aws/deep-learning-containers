@@ -91,8 +91,15 @@ jobs:
             vars.AWS_REGION, vars.CI_AWS_ACCOUNT_ID, vars.ML_RESERVATION_NAME_G6E_XLARGE) || '' }}
         run: |
           source .venv/bin/activate
+          # sglang/sagemaker/amzn2023 tests what only the AL2023 image ships
+          # (/invocations routing), so other images skip it.
+          IGNORE=()
+          if [ "$(yq '.metadata.os_version' '${{ inputs.config-file }}')" != "amzn2023" ]; then
+            IGNORE=(--ignore=sglang/sagemaker/amzn2023)
+          fi
           cd test/
-          python3 -m pytest -vs -rA --image-uri ${{ needs.preflight.outputs.image-uri }} sglang/sagemaker
+          python3 -m pytest -vs -rA --image-uri ${{ needs.preflight.outputs.image-uri }} \
+            "${IGNORE[@]}" sglang/sagemaker
 
   # Record a PASS row in the ci-images-table if the test passed.
   record-test-pass:

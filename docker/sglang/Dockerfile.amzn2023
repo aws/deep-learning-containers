@@ -506,6 +506,10 @@ RUN dnf upgrade -y --security --releasever latest \
   && ln -sf /usr/bin/python${PYTHON_VERSION} /usr/bin/python
 
 COPY ./scripts/docker/sglang/sagemaker_entrypoint.sh /usr/bin/serve
+# Routes SageMaker /invocations to SGLang's other routes (e.g. /v1/systemone).
+COPY ./scripts/docker/sglang/sagemaker_serve.py /usr/local/bin/sagemaker_serve.py
 RUN chmod +x /usr/bin/serve
+# Multi-tokenizer HTTP workers import the app as sagemaker_serve:app.
+ENV PYTHONPATH="${PYTHONPATH}:/usr/local/bin"
 
 ENTRYPOINT ["/usr/bin/serve"]
