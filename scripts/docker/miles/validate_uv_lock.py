@@ -4,10 +4,11 @@
 Every package the image installs from the lock must be installed at its locked
 version: the project's dependencies, plus the dependency groups named with
 --group, with everything they require. Anything else in the environment must be
-a source build (local path, VCS, or file install), so no registry package can
+a source build that SOURCE_MANIFEST records, so no registry or URL install can
 bypass the lock, and a target cannot carry another target's group. Source builds
 installed from git, or editable from a git checkout, must be at the commit
-SOURCE_MANIFEST records, as must the git sources the lock resolved.
+SOURCE_MANIFEST records, as must the git sources the lock resolved. Archive and
+directory installs, which have no commit to check, must come from a local path.
 """
 
 from __future__ import annotations
@@ -123,6 +124,7 @@ def main() -> None:
     installed: dict[str, str] = {}
     source_commits: dict[str, str] = {}
     unverifiable_sources: dict[str, str] = {}
+    unverified_direct_installs: list[str] = []
     unlocked_registry: list[str] = []
     for distribution in distributions():
         name = distribution.metadata.get("Name")
@@ -135,7 +137,13 @@ def main() -> None:
             direct_url = json.loads(direct_url)
             commit = installed_commit(direct_url)
             if commit is None:
-                unverifiable_sources[name] = direct_url["url"]
+                url = direct_url["url"]
+                unverifiable_sources[name] = url
+                # Archive and directory installs have no commit to check. Accept only
+                # local ones, and only for a locked package or a source build that
+                # SOURCE_MANIFEST records, so nothing fetched from a URL ships unchecked.
+                if urlparse(url).scheme != "file" or (name not in locked and name not in manifest):
+                    unverified_direct_installs.append(name)
             else:
                 source_commits[name] = commit
         elif name not in locked:
@@ -166,9 +174,17 @@ def main() -> None:
         "source_commits_verified": sorted(set(source_commits) - set(commit_mismatches)),
         "unlocked_registry_installs": sorted(unlocked_registry),
         "unverifiable_sources": dict(sorted(unverifiable_sources.items())),
+        "unverified_direct_installs": sorted(unverified_direct_installs),
     }
     print(json.dumps(report, indent=2, sort_keys=True))
-    if missing or mismatched or unlocked_registry or commit_mismatches or lock_commit_mismatches:
+    if (
+        missing
+        or mismatched
+        or unlocked_registry
+        or unverified_direct_installs
+        or commit_mismatches
+        or lock_commit_mismatches
+    ):
         raise SystemExit(1)
 
 
