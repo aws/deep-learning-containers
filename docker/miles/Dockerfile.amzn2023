@@ -27,9 +27,13 @@ ARG RUST_VERSION=1.96.1
 ARG RUSTUP_VERSION=1.29.3
 ARG RUSTUP_INIT_SHA256=b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
 ARG FFMPEG_VERSION=n8.1
+ARG FFMPEG_COMMIT=9047fa1b084f76b1b4d065af2d743df1b40dfb56
 ARG GDRCOPY_VERSION=2.5.1
+ARG GDRCOPY_COMMIT=0f7366e73b019e7facf907381f6b0b2f5a1576e4
 ARG NVTOP_VERSION=3.3.2
+ARG NVTOP_COMMIT=76890233d759199f50ad3bdb57a0c0988e96fc44
 ARG MOONCAKE_VERSION=0.3.13.post1
+ARG MOONCAKE_COMMIT=719735896c86b56fabec6cf3e825fb2ea640597a
 ARG GO_VERSION=1.27.4
 ARG GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
 ARG NCCL_TESTS_COMMIT=ae98985f5599617be94042f4aa3637d10014ce89
@@ -104,9 +108,12 @@ RUN python${PYTHON_VERSION} -m venv /opt/venv
 FROM build-base AS ffmpeg-builder
 
 ARG FFMPEG_VERSION
+ARG FFMPEG_COMMIT
 
+# Clone the release tag, and fail unless it still points at the pinned commit.
 RUN git clone --depth 1 --branch "${FFMPEG_VERSION}" \
   https://github.com/FFmpeg/FFmpeg.git /tmp/ffmpeg \
+  && test "$(git -C /tmp/ffmpeg rev-parse HEAD)" = "${FFMPEG_COMMIT}" \
   && cd /tmp/ffmpeg \
   && ./configure \
     --prefix=/opt/ffmpeg \
@@ -127,10 +134,13 @@ RUN git clone --depth 1 --branch "${FFMPEG_VERSION}" \
 FROM nvidia/cuda:${CUDA_VERSION}-devel-amzn2023 AS gdrcopy-builder
 
 ARG GDRCOPY_VERSION
+ARG GDRCOPY_COMMIT
 
+# Clone the release tag, and fail unless it still points at the pinned commit.
 RUN dnf install -y --setopt=install_weak_deps=False gcc git make \
   && git clone --depth 1 --branch "v${GDRCOPY_VERSION}" \
     https://github.com/NVIDIA/gdrcopy.git /tmp/gdrcopy \
+  && test "$(git -C /tmp/gdrcopy rev-parse HEAD)" = "${GDRCOPY_COMMIT}" \
   && make -C /tmp/gdrcopy -j"$(nproc)" \
     prefix=/usr/local CUDA=/usr/local/cuda lib lib_install \
   && mkdir -p /usr/local/share/licenses/GDRCopy \
@@ -145,10 +155,13 @@ RUN dnf install -y --setopt=install_weak_deps=False gcc git make \
 FROM build-base AS nvtop-builder
 
 ARG NVTOP_VERSION
+ARG NVTOP_COMMIT
 
+# Clone the release tag, and fail unless it still points at the pinned commit.
 RUN dnf install -y --setopt=install_weak_deps=False ncurses-devel \
   && git clone --depth 1 --branch "${NVTOP_VERSION}" \
     https://github.com/Syllo/nvtop.git /tmp/nvtop \
+  && test "$(git -C /tmp/nvtop rev-parse HEAD)" = "${NVTOP_COMMIT}" \
   && cmake -S /tmp/nvtop -B /tmp/nvtop/build -DCMAKE_BUILD_TYPE=Release \
     -DNVIDIA_SUPPORT=ON -DAMDGPU_SUPPORT=OFF -DINTEL_SUPPORT=OFF -DMSM_SUPPORT=OFF \
     -DPANFROST_SUPPORT=OFF -DPANTHOR_SUPPORT=OFF -DV3D_SUPPORT=OFF \
@@ -203,6 +216,7 @@ RUN curl -fsSL --retry 3 -o /tmp/kubectl \
 FROM build-base AS mooncake-etcd
 
 ARG MOONCAKE_VERSION
+ARG MOONCAKE_COMMIT
 ARG GO_VERSION
 ARG GO_SHA256
 
@@ -214,8 +228,10 @@ ENV PATH="/usr/local/go/bin:${PATH}" \
   GOTOOLCHAIN=local \
   CGO_ENABLED=1
 
+# Clone the release tag, and fail unless it still points at the pinned commit.
 RUN git clone --depth 1 --branch "v${MOONCAKE_VERSION}" \
-  https://github.com/kvcache-ai/Mooncake.git /src/mooncake
+  https://github.com/kvcache-ai/Mooncake.git /src/mooncake \
+  && test "$(git -C /src/mooncake rev-parse HEAD)" = "${MOONCAKE_COMMIT}"
 WORKDIR /src/mooncake/mooncake-common/etcd
 # The go build of upstream's mooncake-common/etcd/CMakeLists.txt, plus -trimpath.
 RUN go get \
