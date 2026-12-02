@@ -1,11 +1,12 @@
 [project]
 name = "dlc-strands-decider"
-version = "1.0.0"
+version = "1.1.0"
 requires-python = "==3.13.*"
 dependencies = [
     # From the commit in [tool.uv.sources]: v0.4.0 (the v2 decision checkpoints, decision_config.json) and the fixes
-    # after it that v2 serving needs (strands-labs/strands-decider#161, #182, and #192: --device-map for v2);
-    # v1 checkpoints load as before.
+    # after it that v2 serving needs (strands-labs/strands-decider#161, #182, and #192: --device-map for v2).
+    # v1 checkpoints keep their loading path, with the upstream fixes since 0.3.1 (e.g. #135 refuses a checkpoint
+    # missing decoder weights).
     "strands-decider[cuda]",
     # 2.7.1 is the torch strands-decider's kernels and transformers pin are tested with.
     "torch==2.7.1",

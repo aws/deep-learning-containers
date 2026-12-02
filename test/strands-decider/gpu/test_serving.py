@@ -112,12 +112,12 @@ def _is_v2() -> bool:
 
 
 def test_a_model_that_takes_images_answers_with_one():
-    # The v2 Gemma 4 checkpoints take images (their decision_config.json lists them); serving them needs the
-    # image's Pillow and torchvision, so a v2 model that reports no image input is a broken image. v1
-    # checkpoints are served text only.
+    # The v2 Gemma 4 checkpoints in the matrix (E2B, E4B, 12B, 26B-A4B, 31B) all list image input in their
+    # decision_config.json; serving it needs the image's Pillow and torchvision, so one that reports no image
+    # input is a broken image. v1 checkpoints are served text only.
     if not _is_v2():
         pytest.skip("a v1 checkpoint, served text only")
-    assert _health()["images"] is True, "a v2 Gemma 4 checkpoint should take images"
+    assert _health().get("images") is True, "this v2 Gemma 4 checkpoint should take images"
     status, body = _post(
         "/invocations",
         {

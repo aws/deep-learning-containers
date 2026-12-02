@@ -226,6 +226,31 @@ def test_entrypoint_ignores_another_interfaces_decision_config(tmp_path):
     assert _entrypoint_command(tmp_path)[1] == str(checkpoint)
 
 
+def test_entrypoint_reads_a_v2_interface_written_over_several_lines(tmp_path):
+    checkpoint = tmp_path / "model" / "strands-decider-E2B-gemma4-v2-2611"
+    checkpoint.mkdir(parents=True)
+    (checkpoint / "decision_config.json").write_text('{\n  "interface":\n    "strands-decider"\n}')
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint)
+
+
+@pytest.mark.parametrize("v2", [True, False])
+def test_entrypoint_uncaps_concurrency_for_v1_and_v2_alike(tmp_path, v2):
+    # 0 removes the cap. v1 uncaps without --max-concurrency; v2 needs a number (without one it runs 1).
+    (_v2_checkpoint if v2 else _checkpoint)(tmp_path / "model")
+    args = _entrypoint_command(tmp_path, DECIDER_MAX_CONCURRENCY="0")
+    if v2:
+        assert args[args.index("--max-concurrency") + 1] == "40"
+    else:
+        assert "--max-concurrency" not in args
+
+
+def test_entrypoint_passes_the_queue_timeout(tmp_path):
+    _v2_checkpoint(tmp_path / "model")
+    args = _entrypoint_command(tmp_path, DECIDER_QUEUE_TIMEOUT="120")
+    assert args[args.index("--queue-timeout") + 1] == "120"
+    assert "--queue-timeout" not in _entrypoint_command(tmp_path)
+
+
 def test_entrypoint_refuses_an_unclear_model_folder(tmp_path):
     _checkpoint(tmp_path / "model" / "a")
     _checkpoint(tmp_path / "model" / "b")

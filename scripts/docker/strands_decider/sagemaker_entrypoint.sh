@@ -12,7 +12,9 @@
 #   DECIDER_WARMUP      0 skips the warm-up (--no-warmup)
 #   DECIDER_MAX_CONCURRENCY  requests run on the model at once, the others wait (--max-concurrency). Default 1:
 #                       a request's questions are already batched on the GPU, and without a cap a burst of large
-#                       requests runs the GPU out of memory. 0 removes the cap (up to 40 at once)
+#                       requests runs the GPU out of memory. 0 removes the cap (up to 40 at once; for v2, 40)
+#   DECIDER_QUEUE_TIMEOUT  v2 only: seconds a request waits for the model before a 503 (--queue-timeout). Default 60,
+#                       a SageMaker invocation's own limit
 #   DECIDER_DEVICE_MAP  e.g. auto: split a model larger than one GPU across the visible GPUs (--device-map), v1 and v2
 #   DECIDER_ARGS        any other options, split like a shell command line, e.g. '--model-name "fraud triage"'
 set -e
@@ -33,7 +35,9 @@ bash /usr/local/bin/bash_telemetry.sh >/dev/null 2>&1 || true
 # A v2 checkpoint's decision_config.json names the strands-decider interface (other decision models ship a file of
 # that name); v1 has strands_decider_config.json (hobson_config.json before the rename).
 is_v2_checkpoint() {
-  [ -f "$1/decision_config.json" ] && grep -q '"interface"[[:space:]]*:[[:space:]]*"strands-decider"' "$1/decision_config.json"
+  [ -f "$1/decision_config.json" ] && python3 -c \
+    'import json, sys; sys.exit(json.load(open(sys.argv[1])).get("interface") != "strands-decider")' \
+    "$1/decision_config.json" 2>/dev/null
 }
 is_checkpoint() {
   is_v2_checkpoint "$1" || [ -f "$1/strands_decider_config.json" ] || [ -f "$1/hobson_config.json" ]
@@ -80,6 +84,12 @@ if [ "${DECIDER_WARMUP:-1}" = "0" ]; then
 fi
 if [ -n "${DECIDER_MAX_CONCURRENCY:-}" ] && [ "${DECIDER_MAX_CONCURRENCY}" != "0" ]; then
   args+=(--max-concurrency "${DECIDER_MAX_CONCURRENCY}")
+elif [ "${DECIDER_MAX_CONCURRENCY:-}" = "0" ] && is_v2_checkpoint "${DECIDER_CHECKPOINT}"; then
+  # v1 uncaps when --max-concurrency is absent; v2 runs one request at a time then. 40 matches v1's ceiling.
+  args+=(--max-concurrency 40)
+fi
+if [ -n "${DECIDER_QUEUE_TIMEOUT:-}" ]; then
+  args+=(--queue-timeout "${DECIDER_QUEUE_TIMEOUT}")
 fi
 if [ -n "${DECIDER_DEVICE_MAP:-}" ]; then
   args+=(--device-map "${DECIDER_DEVICE_MAP}")
