@@ -157,6 +157,13 @@ async def _send_error(send, status: int, message: str) -> None:
     await send({"type": "http.response.body", "body": body})
 
 
+# TODO: SGLang v1.0.0 (sgl-project/sglang#47538) makes its own /invocations dispatch
+# by body key: messages -> chat, prompt -> completions, input -> embeddings, and 400
+# for any other body. It has no System One case, so this middleware and its
+# decision-checkpoint default stay. When the image moves past it, update step 4 of
+# the module docstring and docs/sglang/deployment/sagemaker.md, add the endpoint
+# cases noted in test/sglang/sagemaker/test_sm_chat_endpoint.py, and keep the plain
+# call in test/sglang/sagemaker/amzn2023/test_sm_clef_endpoint.py passing.
 class SageMakerRouteMiddleware:
     """ASGI middleware that rewrites POST /invocations to an allowed SGLang route."""
 

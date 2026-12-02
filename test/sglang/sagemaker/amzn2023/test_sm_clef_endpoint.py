@@ -79,6 +79,9 @@ def test_clef_decisions_through_invocations(model_endpoint, model_id, aws_sessio
     endpoint_name = model_endpoint.endpoint_name
     payload = {"model": model_id, **CLEF_REQUEST}
 
+    # From SGLang v1.0.0 (sgl-project/sglang#47538) this also checks that the decision
+    # default runs before SGLang's own body-key dispatch, which answers a System One
+    # body with 400.
     LOGGER.info("Plain InvokeEndpoint: a decision checkpoint defaults to /v1/systemone")
     _assert_clef_decisions(_invoke(runtime, endpoint_name, payload))
 

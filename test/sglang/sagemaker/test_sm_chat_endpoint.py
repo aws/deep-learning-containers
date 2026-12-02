@@ -11,6 +11,10 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
 
+# TODO: when the image moves to SGLang v1.0.0 (sgl-project/sglang#47538), plain
+# /invocations dispatches by body key. Add cases on this endpoint: a `prompt` body
+# returns a completion, and a body with none of messages/prompt/input fails with
+# ModelError (OriginalStatusCode 400).
 @pytest.mark.parametrize(
     "instance_type",
     [["ml.g6.xlarge", "ml.g6.2xlarge", "ml.g6.4xlarge", "ml.g5.2xlarge", "ml.g5.12xlarge"]],
