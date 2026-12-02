@@ -592,6 +592,7 @@ RUN { \
       echo "sglang_version=${SGLANG_VERSION}"; \
       echo "torch_cuda_arch_list=${TORCH_CUDA_ARCH_LIST}"; \
       echo "miles=${MILES_COMMIT}"; \
+      echo "fake_int4_quant_cuda=${MILES_COMMIT}"; \
       echo "sglang=${SGLANG_COMMIT}"; \
       echo "radix_transfer_plugins=${SGLANG_COMMIT}"; \
       echo "megatron_core=${MEGATRON_COMMIT}"; \
