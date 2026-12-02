@@ -29,7 +29,7 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-SERVE = Path(__file__).resolve().parents[2] / "scripts" / "docker" / "sglang" / "sagemaker_serve.py"
+SERVE = Path(__file__).resolve().parents[3] / "scripts" / "docker" / "sglang" / "sagemaker_serve.py"
 
 
 def _load_module():

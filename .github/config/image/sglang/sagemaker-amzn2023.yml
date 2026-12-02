@@ -31,7 +31,7 @@ build:
   gdrcopy_version: "2.5.2"
   torch_cuda_arch_list: "9.0;10.0;10.3"
   dlc_major_version: "1"
-  dlc_minor_version: "5"
+  dlc_minor_version: "6"
 
 release:
   release: true

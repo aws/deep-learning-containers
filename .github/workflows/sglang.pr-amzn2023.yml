@@ -17,7 +17,7 @@ on:
       - "test/security/data/ecr_scan_allowlist/sglang_server/**"
       - "test/sglang/sagemaker/**"
       - "test/sglang/scripts/**"
-      - "test/sglang/test_*.py"
+      - "test/sglang/unit/**"
       - "!docs/**"
 
 permissions:
@@ -72,7 +72,7 @@ jobs:
               - "test/sanity/**"
             unit-test-change:
               - "scripts/docker/sglang/**"
-              - "test/sglang/test_*.py"
+              - "test/sglang/unit/**"
               - ".github/workflows/sglang.tests-unit.yml"
             upstream-test-change:
               - "test/sglang/scripts/**"
