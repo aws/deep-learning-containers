@@ -5,14 +5,15 @@
 # until the model is loaded and warmed up. The environment maps to `strands-decider serve` options:
 #   DECIDER_CHECKPOINT  checkpoint folder. Default: SM_MODEL_DIR (/opt/ml/model, where SageMaker puts the model)
 #                       if it holds the checkpoint, else its one subfolder that does (e.g. <model>/ next to base/).
-#                       With a base/ folder (the base model, as the image runs offline), the checkpoint's config
-#                       must name it: "base_model": "/opt/ml/model/base"
+#                       A v1 checkpoint (strands_decider_config.json) loads its base model from a base/ folder next
+#                       to it (the image runs offline), and its config must name it: "base_model": "/opt/ml/model/base".
+#                       A v2 checkpoint (decision_config.json) holds every weight it loads: no base/ folder.
 #   DECIDER_DEVICE      cuda (default) or cpu
 #   DECIDER_WARMUP      0 skips the warm-up (--no-warmup)
 #   DECIDER_MAX_CONCURRENCY  requests run on the model at once, the others wait (--max-concurrency). Default 1:
 #                       a request's questions are already batched on the GPU, and without a cap a burst of large
 #                       requests runs the GPU out of memory. 0 removes the cap (up to 40 at once)
-#   DECIDER_DEVICE_MAP  e.g. auto: split a model larger than one GPU across the visible GPUs (--device-map)
+#   DECIDER_DEVICE_MAP  e.g. auto: split a model larger than one GPU across the visible GPUs (--device-map), v1 and v2
 #   DECIDER_ARGS        any other options, split like a shell command line, e.g. '--model-name "fraud triage"'
 set -e
 
@@ -29,8 +30,13 @@ fi
 # Serving does not start a login shell, so send telemetry explicitly.
 bash /usr/local/bin/bash_telemetry.sh >/dev/null 2>&1 || true
 
+# A v2 checkpoint's decision_config.json names the strands-decider interface (other decision models ship a file of
+# that name); v1 has strands_decider_config.json (hobson_config.json before the rename).
+is_v2_checkpoint() {
+  [ -f "$1/decision_config.json" ] && grep -q '"interface"[[:space:]]*:[[:space:]]*"strands-decider"' "$1/decision_config.json"
+}
 is_checkpoint() {
-  [ -f "$1/strands_decider_config.json" ] || [ -f "$1/hobson_config.json" ]
+  is_v2_checkpoint "$1" || [ -f "$1/strands_decider_config.json" ] || [ -f "$1/hobson_config.json" ]
 }
 if [ -z "${DECIDER_CHECKPOINT:-}" ]; then
   model_dir=${SM_MODEL_DIR:-/opt/ml/model}
@@ -51,8 +57,9 @@ fi
 
 # A base/ folder next to the checkpoint is the base model for an offline load; a published checkpoint names its Hub
 # id instead, which can't load offline. Say so now rather than fail inside the model load.
+# v2 loads nothing from base/: the check is for v1 only.
 base_dir=$(dirname "${DECIDER_CHECKPOINT}")/base
-if [ -d "${base_dir}" ]; then
+if [ -d "${base_dir}" ] && ! is_v2_checkpoint "${DECIDER_CHECKPOINT}"; then
   python3 - "${DECIDER_CHECKPOINT}" "${base_dir}" <<'EOF'
 import json, os, sys
 checkpoint, base_dir = sys.argv[1:]

@@ -51,6 +51,17 @@ def test_torch_is_a_cuda_build():
     assert torch.version.cuda is not None
 
 
+def test_torchvision_is_built_for_the_same_cuda_as_torch():
+    # Both come from the cu128 index; a PyPI torchvision is built for another CUDA and its kernels fail on the GPU.
+    torch_version, torchvision_version = (
+        importlib.metadata.version(p) for p in ("torch", "torchvision")
+    )
+    torch_cuda, torchvision_cuda = (
+        v.partition("+")[2] for v in (torch_version, torchvision_version)
+    )
+    assert torch_cuda and torchvision_cuda == torch_cuda, (torch_version, torchvision_version)
+
+
 def test_causal_conv1d_is_the_compiled_kernel():
     import causal_conv1d
     import causal_conv1d_cuda  # noqa: F401  the compiled extension, not the PyTorch fallback
@@ -141,6 +152,13 @@ def _checkpoint(path, base_model="org/base-model"):
     return path
 
 
+def _v2_checkpoint(path, interface="strands-decider"):
+    # A v2 checkpoint: decision_config.json, and every weight it loads (no base model next to it).
+    path.mkdir(parents=True)
+    (path / "decision_config.json").write_text(json.dumps({"interface": interface}))
+    return path
+
+
 def _entrypoint_command(tmp_path, *command, **env):
     """The `strands-decider` arguments the entrypoint runs, one per item."""
     result = _entrypoint(tmp_path, *(command or ("serve",)), **env)
@@ -175,6 +193,37 @@ def test_entrypoint_refuses_a_checkpoint_that_does_not_name_its_base_folder(tmp_
     result = _entrypoint(tmp_path, "serve")
     assert result.returncode != 0
     assert "base_model" in result.stderr and str(tmp_path / "model" / "base") in result.stderr
+
+
+@pytest.mark.parametrize("subfolder", ["", "strands-decider-E2B-gemma4-v2-2611"])
+def test_entrypoint_finds_a_v2_checkpoint(tmp_path, subfolder):
+    # At the model folder's root, or as its one subfolder, as for v1.
+    checkpoint = _v2_checkpoint(tmp_path / "model" / subfolder)
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint).rstrip("/")
+
+
+def test_entrypoint_serves_a_v2_checkpoint_without_a_base_folder_check(tmp_path):
+    # v2 has no base model to point at: a base/ folder next to it is not checked against its config.
+    checkpoint = _v2_checkpoint(tmp_path / "model" / "strands-decider-E2B-gemma4-v2-2611")
+    (tmp_path / "model" / "base").mkdir()
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint)
+
+
+def test_entrypoint_skips_the_base_check_for_a_v2_checkpoint_with_a_v1_config(tmp_path):
+    # A v2 checkpoint converted from v1 can keep its old config; v2 loads nothing from base/.
+    checkpoint = _v2_checkpoint(tmp_path / "model" / "strands-decider-E2B-gemma4-v2-2611")
+    (checkpoint / "strands_decider_config.json").write_text(
+        json.dumps({"base_model": "google/gemma-4-E2B-it"})
+    )
+    (tmp_path / "model" / "base").mkdir()
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint)
+
+
+def test_entrypoint_ignores_another_interfaces_decision_config(tmp_path):
+    # Other decision models ship a decision_config.json too: only strands-decider's counts.
+    _v2_checkpoint(tmp_path / "model" / "other", interface="someone-else")
+    checkpoint = _v2_checkpoint(tmp_path / "model" / "strands-decider-E2B-gemma4-v2-2611")
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint)
 
 
 def test_entrypoint_refuses_an_unclear_model_folder(tmp_path):

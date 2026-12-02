@@ -3,11 +3,14 @@ name = "dlc-strands-decider"
 version = "1.0.0"
 requires-python = "==3.13.*"
 dependencies = [
-    # From the commit in [tool.uv.sources]: v0.3.0 (the SageMaker serving contract, Gemma 4, --warmup, --device-map)
-    # and serve --max-concurrency (strands-labs/strands-decider#128), which came after it.
+    # From the commit in [tool.uv.sources]: v0.4.0 (the v2 decision checkpoints, decision_config.json) and the fixes
+    # after it that v2 serving needs (strands-labs/strands-decider#161, #182, and #192: --device-map for v2);
+    # v1 checkpoints load as before.
     "strands-decider[cuda]",
     # 2.7.1 is the torch strands-decider's kernels and transformers pin are tested with.
     "torch==2.7.1",
+    # The Gemma 4 image processor needs it (strands-decider's dependency); 0.22.1 is the release built for torch 2.7.1.
+    "torchvision==0.22.1",
     # 5.20 imports torch.distributed.checkpoint.hf_storage, which torch 2.7 does not have.
     "transformers==5.19.0",
     # The base image's packages: `uv sync` removes anything not in this lock.
@@ -23,10 +26,12 @@ dependencies = [
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 
 [tool.uv.sources]
-strands-decider = { git = "https://github.com/strands-labs/strands-decider", rev = "9a7470eb90e5afe5ae9f0e1dfc52d65bd3ab71b7" }
+strands-decider = { git = "https://github.com/strands-labs/strands-decider", rev = "3890a80ce2bb631f7ac0f7be75409f1029aeacc1" }
 torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
 
 # torch 2.7.1 has no CUDA 12.9 build; cu128 wheels bring their own CUDA libraries and run on the cu129 base.
+# torchvision comes from the same index, so its kernels match torch's CUDA build.
 [[tool.uv.index]]
 name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
