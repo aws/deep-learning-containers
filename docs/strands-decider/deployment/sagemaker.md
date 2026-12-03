@@ -4,13 +4,27 @@ The image serves on **port 8080** and implements the {{ sagemaker }} contract it
 strands-decider request (see [API Endpoints](../index.md#api-endpoints)). There is no reverse proxy. The server is `strands-decider serve`, configured
 through `DECIDER_*` environment variables on the container (see [Configuration](../configuration.md)).
 
-A deployment has three steps: package the model with its base model, upload it to S3, and create the endpoint from that S3 location.
+A deployment has three steps: package the model (for v1, with its base model), upload it to S3, and create the endpoint from that S3 location.
 
 ## Package the Model
 
-The container loads the model offline from `/opt/ml/model`, so the model data holds the checkpoint and its base model in a `base/` folder, and the
-checkpoint's config points at that folder (see [Packaging a Model](../models/index.md#packaging-a-model)). This script lays out a published model that
-way. It needs `huggingface_hub` (`pip install huggingface_hub`):
+The container loads the model offline from `/opt/ml/model` (see [Packaging a Model](../models/index.md#packaging-a-model)).
+
+**A v2 model** holds every weight it loads: download it into a folder named after it, then pack that folder. With `huggingface_hub`
+(`pip install huggingface_hub`):
+
+```bash
+MODEL=strands-decider-E2B-gemma4-v2-2611
+hf download StrandsAgents/$MODEL --local-dir model/$MODEL
+rm -rf model/$MODEL/.cache
+tar -czf model.tar.gz -C model .
+aws s3 cp model.tar.gz s3://<bucket>/strands-decider/$MODEL.tar.gz
+```
+
+The folder name is the `model` value in responses and in `/ping`.
+
+**A v1 model** needs its base model in a `base/` folder next to the checkpoint, and the checkpoint's config must point at that folder. This script
+lays out a published v1 model that way. It needs `huggingface_hub`:
 
 ```python
 """Download a strands-decider model and its base model, laid out for /opt/ml/model."""
@@ -56,8 +70,8 @@ tar -czf model.tar.gz -C model .
 aws s3 cp model.tar.gz s3://<bucket>/strands-decider/strands-decider-2B-qwen3.5-v1-2610.tar.gz
 ```
 
-The archive must have `base/` and the checkpoint folder at its root, not inside another folder. For the larger Gemma 4 models, you can skip the
-archive: upload the folder as is (`aws s3 sync model s3://<bucket>/<prefix>/`) and pass it with `ModelDataSource` and `"CompressionType": "None"`
+The archive must have the checkpoint folder (and for v1, `base/`) at its root, not inside another folder. For the larger Gemma 4 models, you can skip
+the archive: upload the folder as is (`aws s3 sync model s3://<bucket>/<prefix>/`) and pass it with `ModelDataSource` and `"CompressionType": "None"`
 instead of `ModelDataUrl`, which saves the compression and extraction time.
 
 ## Real-Time Endpoint

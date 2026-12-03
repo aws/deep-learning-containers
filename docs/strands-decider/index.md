@@ -5,7 +5,8 @@ Amazon Linux 2023 with ongoing security patching.
 
 strands-decider models are small decision models. They do not generate text. Given a `state` (the text to judge) and a set of typed questions, they
 return a calibrated probability distribution for each question: a yes/no probability, a choice among named options, or a score on an ordered scale.
-The published models are adapters on Qwen3.5 2B and on Gemma 4 E2B, E4B, 12B and 26B-A4B (see [Supported Models](models/index.md)).
+The published models are the v2 Gemma 4 E2B, E4B, 12B, 26B-A4B and 31B checkpoints, and the v1 adapters on Qwen3.5 2B and on Gemma 4 E2B, E4B, 12B and
+26B-A4B (see [Supported Models](models/index.md)).
 
 ## Images
 
@@ -16,21 +17,22 @@ The published models are adapters on Qwen3.5 2B and on Gemma 4 E2B, E4B, 12B and
 The image is also available on the [ECR Public Gallery](https://gallery.ecr.aws/deep-learning-containers/strands-decider). For private ECR URIs, see
 [Image Access](../get_started/index.md).
 
-The tags follow the image version (1.0.0 for the first release):
+The tags follow the image version (1.1.0, which adds the v2 models):
 
 | Tag | Updates |
 | --- | --- |
 | `serve-sagemaker-cuda-v1` | New features and fixes, no breaking changes |
-| `serve-sagemaker-cuda-v1.0` | Security patches and bug fixes only |
-| `serve-sagemaker-cuda-v1.0.0` | Immutable snapshot |
+| `serve-sagemaker-cuda-v1.1` | Security patches and bug fixes only |
+| `serve-sagemaker-cuda-v1.1.0` | Immutable snapshot |
 | `serve-sagemaker-cuda` | The latest release |
 
 ## What's Included
 
-- **strands-decider** 0.3.1.dev1, built from commit
-  [`9a7470e`](https://github.com/strands-labs/strands-decider/commit/9a7470eb90e5afe5ae9f0e1dfc52d65bd3ab71b7) (v0.3.0 plus
-  `serve --max-concurrency`). The default entrypoint runs `strands-decider serve` on port 8080.
-- **PyTorch 2.7.1** (CUDA 12.8 build) on the CUDA 12.9 Amazon Linux 2023 base image, with Python 3.13 and transformers 5.19.0
+- **strands-decider** 0.4.1.dev16, built from commit
+  [`3890a80`](https://github.com/strands-labs/strands-decider/commit/3890a80ce2bb631f7ac0f7be75409f1029aeacc1) (v0.4.0 plus the fixes after it,
+  including `--device-map` for v2 checkpoints). The default entrypoint runs `strands-decider serve` on port 8080.
+- **PyTorch 2.7.1** (CUDA 12.8 build) on the CUDA 12.9 Amazon Linux 2023 base image, with Python 3.13, transformers 5.19.0, and torchvision 0.22.1 and
+  Pillow for the Gemma 4 image processors
 - **flash-linear-attention** and a compiled **causal-conv1d** 1.7.0, the CUDA kernels for the Gated DeltaNet layers of the Qwen3.5 torso, built for
   A100, A10G, L4, L40S, and H100 GPUs
 - **CUDA forward compatibility**, enabled at start on hosts whose driver is older than the image's CUDA
