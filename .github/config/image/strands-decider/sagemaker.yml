@@ -1,20 +1,20 @@
 image:
   name: "strands-decider-sagemaker"
-  description: "strands-decider decision models (Qwen3.5 and Gemma 4 adapters) for SageMaker real-time inference"
+  description: "strands-decider decision models (v1 Qwen3.5 and Gemma 4 adapters, v2 Gemma 4 checkpoints) for SageMaker real-time inference"
 
 metadata:
   framework: "strands_decider"
-  # The strands-decider version at the commit pinned in docker/strands-decider/pyproject.toml (one after v0.3.0). A
-  # pin between tags builds a local version (0.3.1.dev1+g9a7470e); this holds its public part.
-  framework_version: "0.3.1.dev1"
+  # The strands-decider version at the commit pinned in docker/strands-decider/pyproject.toml (16 after v0.4.0). A
+  # pin between tags builds a local version (0.4.1.dev16+g3890a80); this holds its public part.
+  framework_version: "0.4.1.dev16"
   os_version: "amzn2023"
   customer_type: "sagemaker"
   platform: "sagemaker"
   arch_type: "x86"
   device_type: "gpu"
   job_type: "inference"
-  # Image "serve" (the serving command): tags serve-sagemaker-cuda, -v1, -v1.0, -v1.0.0; the version comes from
-  # build.dlc_major_version / dlc_minor_version.
+  # Image "serve" (the serving command): tags serve-sagemaker-cuda, -v<major>, -v<major>.<minor>, -v<major>.<minor>.<patch>
+  # (now -v1, -v1.1, -v1.1.0); the version comes from build.dlc_major_version / dlc_minor_version.
   prod_image: "strands-decider:serve-sagemaker-cuda-v1"
 
 build:
@@ -27,7 +27,7 @@ build:
   cuda_version: "12.8"
   causal_conv1d_version: "1.7.0"
   dlc_major_version: "1"
-  dlc_minor_version: "0"
+  dlc_minor_version: "1"
 
 release:
   # Released from the strands-decider commit pinned in docker/strands-decider/pyproject.toml: the image is

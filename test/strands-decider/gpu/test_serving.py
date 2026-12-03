@@ -80,6 +80,56 @@ def test_ping_reports_the_served_model_on_cuda():
     assert health["device"].startswith("cuda")
 
 
+def _health() -> dict:
+    with urllib.request.urlopen(f"{ENDPOINT_URL}/ping", timeout=10) as response:
+        return json.load(response)
+
+
+def _png(rgb: tuple[int, int, int], size: int = 64) -> str:
+    """A plain RGB square as a base64 PNG, written without an imaging library."""
+    import base64
+    import struct
+    import zlib
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+        )
+
+    row = b"\x00" + bytes(rgb) * size
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(row * size))
+        + chunk(b"IEND", b"")
+    )
+    return base64.b64encode(png).decode()
+
+
+def _is_v2() -> bool:
+    # v2 model checkpoints report their decision_config.json interface in /ping; v1 has no such field.
+    return _health().get("interface") == "strands-decider"
+
+
+def test_a_model_that_takes_images_answers_with_one():
+    # The v2 Gemma 4 checkpoints in the matrix (E2B, E4B, 12B, 26B-A4B, 31B) all list image input in their
+    # decision_config.json; serving it needs the image's Pillow and torchvision, so one that reports no image
+    # input is a broken image. v1 checkpoints are served text only.
+    if not _is_v2():
+        pytest.skip("a v1 checkpoint, served text only")
+    assert _health().get("images") is True, "this v2 Gemma 4 checkpoint should take images"
+    status, body = _post(
+        "/invocations",
+        {
+            "state": "A photo the customer attached to the return request.",
+            "images": [_png((200, 30, 30))],
+            "questions": {"q": {"type": "noul", "instructions": "Is the photo mostly red?"}},
+        },
+    )
+    assert status == 200, body
+    assert 0.0 <= body["answers"]["q"]["noul"] <= 1.0
+
+
 def test_each_question_type_returns_a_distribution():
     answers = _ask(
         URGENT,
@@ -204,7 +254,9 @@ def test_ping_answers_within_two_seconds_under_load():
 def test_a_burst_of_large_requests_all_succeed():
     """Real-time endpoints don't cap concurrent requests. Without --max-concurrency, 64 of these at once ran
     every request on the GPU together and all of them failed (out of GPU memory, HTTP 500); with the image's
-    default (DECIDER_MAX_CONCURRENCY=1) they queue and every one is answered."""
+    default (DECIDER_MAX_CONCURRENCY=1) they queue. v1 answers every one. v2 waits at most --queue-timeout
+    (the image's DECIDER_QUEUE_TIMEOUT, 45 s, inside a SageMaker invocation's 60 s) and then refuses as busy
+    (503): a burst on a slower GPU sees some of those, never a failure."""
     from concurrent.futures import ThreadPoolExecutor
 
     body = {
@@ -231,6 +283,10 @@ def test_a_burst_of_large_requests_all_succeed():
     with ThreadPoolExecutor(64) as pool:
         results = list(pool.map(invoke, range(64)))
 
-    assert results == [(200, 16)] * 64, {r: results.count(r) for r in set(results)}
+    counts = {r: results.count(r) for r in set(results)}
+    if _is_v2():
+        assert set(results) <= {(200, 16), (503, 0)} and (200, 16) in counts, counts
+    else:
+        assert results == [(200, 16)] * 64, counts
     with urllib.request.urlopen(f"{ENDPOINT_URL}/ping", timeout=2) as response:
         assert response.status == 200

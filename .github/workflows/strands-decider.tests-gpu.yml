@@ -81,6 +81,24 @@ jobs:
           - model: strands-decider-26B-A4B-gemma4-v1-2610
             fleet: x86-g6e48xl-runner
             device-map: auto
+          # v2 checkpoints (decision_config.json, every weight in the checkpoint: no base/ folder), Gemma 4, on the
+          # same GPUs as their v1 sizes.
+          - model: strands-decider-E2B-gemma4-v2-2611
+            fleet: x86-g6xl-runner
+            device-map: ""
+          - model: strands-decider-E4B-gemma4-v2-2611
+            fleet: x86-g6xl-runner
+            device-map: ""
+          - model: strands-decider-12B-gemma4-v2-2611
+            fleet: x86-g6exl-runner
+            device-map: ""
+          - model: strands-decider-26B-A4B-gemma4-v2-2611
+            fleet: x86-g6e48xl-runner
+            device-map: auto
+          # About 63 GB of weights: split across the L40S GPUs of a g6e.48xlarge.
+          - model: strands-decider-31B-gemma4-v2-2611
+            fleet: x86-g6e48xl-runner
+            device-map: auto
     # The L40S fleets are self-hosted runners, not CodeBuild fleets: x86-g6exl-runner (1x L40S) -> gpu-l40s-1x,
     # x86-g6e48xl-runner (8x) -> gpu-l40s-8x.
     runs-on: ${{ (matrix.fleet == 'x86-g6exl-runner' && fromJSON('["self-hosted", "gpu-l40s-1x"]')) || (matrix.fleet == 'x86-g6e48xl-runner' && fromJSON('["self-hosted", "gpu-l40s-8x"]')) || format('codebuild-runner-{0}-{1} fleet:{2} buildspec-override:true', github.run_id, github.run_attempt, matrix.fleet) }}
@@ -95,7 +113,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
           image-uri: ${{ needs.preflight.outputs.image-uri }}
 
-      # The tarball holds what SageMaker puts in /opt/ml/model: the checkpoint folder and base/, the base model.
+      # The tarball holds what SageMaker puts in /opt/ml/model: the checkpoint folder, and for v1 base/, the base model.
       - name: Download model
         id: model
         uses: ./.github/actions/download-model
@@ -111,11 +129,19 @@ jobs:
 
       - name: Start the server as SageMaker does
         run: |
+          # download-model flattens a tarball holding one folder, as a v2 checkpoint's does (no base/ next to it).
+          # SageMaker doesn't: mount the checkpoint where SageMaker puts it, so the served model keeps its name.
+          # (/opt/ml/model itself is then writable for v2 here; on SageMaker it's read-only.)
+          MODEL_DIR=${{ steps.model.outputs.model-dir }}
+          MOUNT="$MODEL_DIR:/opt/ml/model:ro"
+          if [ -f "$MODEL_DIR/decision_config.json" ]; then
+            MOUNT="$MODEL_DIR:/opt/ml/model/${{ matrix.model }}:ro"
+          fi
           # TEMPORARY: bypasses buggy `cuda>=13.3` label check in
           # nvidia-container-toolkit 1.19.1 (fixed upstream in v1.20.0).
           # Remove flag + this comment once the runner AMI ships toolkit >= 1.20.
           CONTAINER_ID=$(docker run -d --gpus all -e NVIDIA_DISABLE_REQUIRE=true -p 127.0.0.1:8080:8080 \
-            -v ${{ steps.model.outputs.model-dir }}:/opt/ml/model:ro \
+            -v "$MOUNT" \
             -e DECIDER_DEVICE_MAP=${{ matrix.device-map }} \
             ${{ needs.preflight.outputs.image-uri }} serve)
           echo "CONTAINER_ID=$CONTAINER_ID" >> $GITHUB_ENV
