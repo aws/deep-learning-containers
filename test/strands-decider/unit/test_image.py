@@ -83,6 +83,8 @@ def test_sagemaker_defaults():
     assert os.environ["DECIDER_DEVICE"] == "cuda"
     assert os.environ["DECIDER_WARMUP"] == "1"
     assert os.environ["DECIDER_MAX_CONCURRENCY"] == "1"
+    # v2's 503 comes within a SageMaker invocation's 60 s.
+    assert os.environ["DECIDER_QUEUE_TIMEOUT"] == "45"
     assert os.environ["HF_HUB_OFFLINE"] == "1"
     assert "DECIDER_CHECKPOINT" not in os.environ  # found under /opt/ml/model at start
     assert "DECIDER_DEVICE_MAP" not in os.environ
@@ -245,10 +247,14 @@ def test_entrypoint_uncaps_concurrency_for_v1_and_v2_alike(tmp_path, v2):
 
 
 def test_entrypoint_passes_the_queue_timeout(tmp_path):
+    # v2 refuses a request with a 503 after it; v1 ignores it (its requests wait).
     _v2_checkpoint(tmp_path / "model")
-    args = _entrypoint_command(tmp_path, DECIDER_QUEUE_TIMEOUT="120")
-    assert args[args.index("--queue-timeout") + 1] == "120"
-    assert "--queue-timeout" not in _entrypoint_command(tmp_path)
+    # The image's default reaches the server; a value set replaces it; an empty one passes no option.
+    args = _entrypoint_command(tmp_path)
+    assert args[args.index("--queue-timeout") + 1] == os.environ["DECIDER_QUEUE_TIMEOUT"] == "45"
+    args = _entrypoint_command(tmp_path, DECIDER_QUEUE_TIMEOUT="30")
+    assert args[args.index("--queue-timeout") + 1] == "30"
+    assert "--queue-timeout" not in _entrypoint_command(tmp_path, DECIDER_QUEUE_TIMEOUT="")
 
 
 def test_entrypoint_refuses_an_unclear_model_folder(tmp_path):

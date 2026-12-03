@@ -255,8 +255,8 @@ def test_a_burst_of_large_requests_all_succeed():
     """Real-time endpoints don't cap concurrent requests. Without --max-concurrency, 64 of these at once ran
     every request on the GPU together and all of them failed (out of GPU memory, HTTP 500); with the image's
     default (DECIDER_MAX_CONCURRENCY=1) they queue. v1 answers every one. v2 waits at most --queue-timeout
-    (default 60 s, a SageMaker invocation's own limit) and then refuses as busy (503): a burst on a slower
-    GPU may see some of those, never a failure."""
+    (the image's DECIDER_QUEUE_TIMEOUT, 45 s, inside a SageMaker invocation's 60 s) and then refuses as busy
+    (503): a burst on a slower GPU sees some of those, never a failure."""
     from concurrent.futures import ThreadPoolExecutor
 
     body = {

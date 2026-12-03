@@ -13,8 +13,10 @@
 #   DECIDER_MAX_CONCURRENCY  requests run on the model at once, the others wait (--max-concurrency). Default 1:
 #                       a request's questions are already batched on the GPU, and without a cap a burst of large
 #                       requests runs the GPU out of memory. 0 removes the cap (up to 40 at once; for v2, 40)
-#   DECIDER_QUEUE_TIMEOUT  v2 only: seconds a request waits for the model before a 503 (--queue-timeout). Default 60,
-#                       a SageMaker invocation's own limit
+#   DECIDER_QUEUE_TIMEOUT  seconds a v2 request waits for the model before a 503 (--queue-timeout). Default 45 (the
+#                       image's ENV): a SageMaker invocation fails at 60 s, and the wait starts after the request is
+#                       read, so the 503 reaches the caller with time for one forward pass. v1 ignores it: its
+#                       requests wait
 #   DECIDER_DEVICE_MAP  e.g. auto: split a model larger than one GPU across the visible GPUs (--device-map), v1 and v2
 #   DECIDER_ARGS        any other options, split like a shell command line, e.g. '--model-name "fraud triage"'
 set -e
