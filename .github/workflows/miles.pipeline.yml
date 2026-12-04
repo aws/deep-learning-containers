@@ -91,9 +91,22 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
           tag-suffix: ${{ inputs.tag-suffix }}
 
-  sanity-test:
-    if: ${{ always() && !cancelled() && inputs.run-sanity-test && needs.build.result != 'failure' }}
+  # Check which suites already passed on this image with the same test code.
+  check:
+    if: ${{ always() && !failure() && !cancelled() }}
     needs: [build]
+    concurrency:
+      group: ${{ github.workflow }}-check-${{ inputs.config-file }}-${{ github.ref }}
+      cancel-in-progress: true
+    uses: ./.github/workflows/_reusable.check-test-pass.yml
+    with:
+      config-file: ${{ inputs.config-file }}
+      image-uri: ${{ needs.build.outputs.image-uri || '' }}
+      suites: '["sanity", "telemetry", "efa", "miles/unit", "miles/single_gpu", "miles/multi_gpu", "miles/upstream", "miles/multi_node"]'
+
+  sanity-test:
+    if: ${{ always() && !cancelled() && inputs.run-sanity-test && needs.build.result != 'failure' && fromJSON(needs.check.outputs.skips || '{}')['sanity'] != true }}
+    needs: [build, check]
     concurrency:
       group: ${{ github.workflow }}-sanity-test-${{ inputs.config-file }}-${{ github.ref }}
       cancel-in-progress: true
@@ -101,6 +114,8 @@ jobs:
     with:
       config-file: ${{ inputs.config-file }}
       image-uri: ${{ needs.build.outputs.image-uri || '' }}
+      image-content-hash: ${{ needs.check.outputs.image-content-hash }}
+      suite-code-hash: ${{ fromJSON(needs.check.outputs.suite-code-hashes || '{}')['sanity'] || '' }}
 
   security-test:
     if: ${{ always() && !failure() && !cancelled() && inputs.run-security-test }}
@@ -114,8 +129,8 @@ jobs:
       image-uri: ${{ needs.build.outputs.image-uri || '' }}
 
   telemetry-test:
-    if: ${{ always() && !cancelled() && inputs.run-telemetry-test && needs.build.result != 'failure' }}
-    needs: [build]
+    if: ${{ always() && !cancelled() && inputs.run-telemetry-test && needs.build.result != 'failure' && fromJSON(needs.check.outputs.skips || '{}')['telemetry'] != true }}
+    needs: [build, check]
     concurrency:
       group: ${{ github.workflow }}-telemetry-test-${{ inputs.config-file }}-${{ github.ref }}
       cancel-in-progress: true
@@ -123,10 +138,12 @@ jobs:
     with:
       config-file: ${{ inputs.config-file }}
       image-uri: ${{ needs.build.outputs.image-uri || '' }}
+      image-content-hash: ${{ needs.check.outputs.image-content-hash }}
+      suite-code-hash: ${{ fromJSON(needs.check.outputs.suite-code-hashes || '{}')['telemetry'] || '' }}
 
   unit-test:
-    if: ${{ always() && !cancelled() && inputs.run-unit-test && needs.build.result != 'failure' }}
-    needs: [build]
+    if: ${{ always() && !cancelled() && inputs.run-unit-test && needs.build.result != 'failure' && fromJSON(needs.check.outputs.skips || '{}')['miles/unit'] != true }}
+    needs: [build, check]
     concurrency:
       group: ${{ github.workflow }}-unit-test-${{ inputs.config-file }}-${{ github.ref }}
       cancel-in-progress: true
@@ -134,10 +151,12 @@ jobs:
     with:
       config-file: ${{ inputs.config-file }}
       image-uri: ${{ needs.build.outputs.image-uri || '' }}
+      image-content-hash: ${{ needs.check.outputs.image-content-hash }}
+      suite-code-hash: ${{ fromJSON(needs.check.outputs.suite-code-hashes || '{}')['miles/unit'] || '' }}
 
   single-gpu-test:
-    if: ${{ always() && !cancelled() && inputs.run-single-gpu-test && needs.build.result != 'failure' }}
-    needs: [build]
+    if: ${{ always() && !cancelled() && inputs.run-single-gpu-test && needs.build.result != 'failure' && fromJSON(needs.check.outputs.skips || '{}')['miles/single_gpu'] != true }}
+    needs: [build, check]
     concurrency:
       group: ${{ github.workflow }}-single-gpu-test-${{ inputs.config-file }}-${{ github.ref }}
       cancel-in-progress: true
@@ -145,10 +164,12 @@ jobs:
     with:
       config-file: ${{ inputs.config-file }}
       image-uri: ${{ needs.build.outputs.image-uri || '' }}
+      image-content-hash: ${{ needs.check.outputs.image-content-hash }}
+      suite-code-hash: ${{ fromJSON(needs.check.outputs.suite-code-hashes || '{}')['miles/single_gpu'] || '' }}
 
   multi-gpu-test:
-    if: ${{ always() && !cancelled() && inputs.run-multi-gpu-test && needs.build.result != 'failure' }}
-    needs: [build]
+    if: ${{ always() && !cancelled() && inputs.run-multi-gpu-test && needs.build.result != 'failure' && fromJSON(needs.check.outputs.skips || '{}')['miles/multi_gpu'] != true }}
+    needs: [build, check]
     concurrency:
       group: ${{ github.workflow }}-multi-gpu-test-${{ inputs.config-file }}-${{ github.ref }}
       cancel-in-progress: true
@@ -156,11 +177,13 @@ jobs:
     with:
       config-file: ${{ inputs.config-file }}
       image-uri: ${{ needs.build.outputs.image-uri || '' }}
+      image-content-hash: ${{ needs.check.outputs.image-content-hash }}
+      suite-code-hash: ${{ fromJSON(needs.check.outputs.suite-code-hashes || '{}')['miles/multi_gpu'] || '' }}
     secrets: inherit
 
   upstream-test:
-    if: ${{ always() && !cancelled() && inputs.run-upstream-test && needs.build.result != 'failure' }}
-    needs: [build]
+    if: ${{ always() && !cancelled() && inputs.run-upstream-test && needs.build.result != 'failure' && fromJSON(needs.check.outputs.skips || '{}')['miles/upstream'] != true }}
+    needs: [build, check]
     concurrency:
       group: ${{ github.workflow }}-upstream-test-${{ inputs.config-file }}-${{ github.ref }}
       cancel-in-progress: true
@@ -168,13 +191,15 @@ jobs:
     with:
       config-file: ${{ inputs.config-file }}
       image-uri: ${{ needs.build.outputs.image-uri || '' }}
+      image-content-hash: ${{ needs.check.outputs.image-content-hash }}
+      suite-code-hash: ${{ fromJSON(needs.check.outputs.suite-code-hashes || '{}')['miles/upstream'] || '' }}
     secrets: inherit
 
   # The two-node jobs run to completion: cancelling one mid-run would leave its EFA
   # instances to the stale-instance sweep.
   efa-test:
-    if: ${{ always() && !cancelled() && inputs.run-efa-test && needs.build.result != 'failure' }}
-    needs: [build]
+    if: ${{ always() && !cancelled() && inputs.run-efa-test && needs.build.result != 'failure' && fromJSON(needs.check.outputs.skips || '{}')['efa'] != true }}
+    needs: [build, check]
     concurrency:
       group: ${{ github.workflow }}-efa-test-${{ inputs.config-file }}-${{ github.ref }}
       cancel-in-progress: false
@@ -182,10 +207,12 @@ jobs:
     with:
       config-file: ${{ inputs.config-file }}
       image-uri: ${{ needs.build.outputs.image-uri || '' }}
+      image-content-hash: ${{ needs.check.outputs.image-content-hash }}
+      suite-code-hash: ${{ fromJSON(needs.check.outputs.suite-code-hashes || '{}')['efa'] || '' }}
 
   multi-node-test:
-    if: ${{ always() && !cancelled() && inputs.run-multi-node-test && needs.build.result != 'failure' }}
-    needs: [build]
+    if: ${{ always() && !cancelled() && inputs.run-multi-node-test && needs.build.result != 'failure' && fromJSON(needs.check.outputs.skips || '{}')['miles/multi_node'] != true }}
+    needs: [build, check]
     concurrency:
       group: ${{ github.workflow }}-multi-node-test-${{ inputs.config-file }}-${{ github.ref }}
       cancel-in-progress: false
@@ -193,4 +220,6 @@ jobs:
     with:
       config-file: ${{ inputs.config-file }}
       image-uri: ${{ needs.build.outputs.image-uri || '' }}
+      image-content-hash: ${{ needs.check.outputs.image-content-hash }}
+      suite-code-hash: ${{ fromJSON(needs.check.outputs.suite-code-hashes || '{}')['miles/multi_node'] || '' }}
     secrets: inherit
