@@ -17,4 +17,9 @@ if [[ -f /usr/local/bin/start_cuda_compat.sh ]]; then
   set -u
 fi
 
+# Report DLC telemetry in the background; OPT_OUT_TRACKING=true turns it off.
+if [[ -f /usr/local/bin/bash_telemetry.sh ]]; then
+  bash /usr/local/bin/bash_telemetry.sh >/dev/null 2>&1 || true
+fi
+
 exec "$@"

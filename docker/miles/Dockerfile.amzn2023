@@ -812,8 +812,6 @@ ARG SGLANG_COMMIT
 ARG TORCHTITAN_COMMIT
 ARG MOONCAKE_VERSION
 
-# Miles telemetry registration is deferred to a follow-up change so this
-# initial build integration does not modify shared telemetry files.
 COPY scripts/docker/common/start_cuda_compat.sh /usr/local/bin/start_cuda_compat.sh
 COPY --from=builder-oss /root/THIRD_PARTY_SOURCE_CODE_URLS /root/THIRD_PARTY_SOURCE_CODE_URLS
 COPY --from=builder-oss /root/PYTHON_PACKAGES_LICENSES /root/PYTHON_PACKAGES_LICENSES
@@ -912,6 +910,24 @@ RUN chmod +x /usr/local/bin/start_cuda_compat.sh /usr/local/bin/miles-entrypoint
   && python -m compileall -q -j0 \
     /sgl-workspace/sglang/python /sgl-workspace/sglang/radix_transfer_plugins /root/miles \
     /root/Megatron-LM /root/torchtitan
+
+# DLC telemetry. The entrypoint and interactive shells run bash_telemetry.sh,
+# which reports the image in the background unless OPT_OUT_TRACKING=true. It sits
+# last in the stage because region additions change deep_learning_container.py.
+ARG FRAMEWORK
+ARG FRAMEWORK_VERSION
+ARG CONTAINER_TYPE
+COPY scripts/docker/telemetry/deep_learning_container.py /usr/local/bin/deep_learning_container.py
+COPY scripts/docker/telemetry/bash_telemetry.sh.template /tmp/bash_telemetry.sh.template
+RUN chmod +x /usr/local/bin/deep_learning_container.py \
+  && sed -e "s/{{FRAMEWORK}}/${FRAMEWORK}/g" \
+    -e "s/{{FRAMEWORK_VERSION}}/${FRAMEWORK_VERSION}/g" \
+    -e "s/{{CONTAINER_TYPE}}/${CONTAINER_TYPE}/g" \
+    /tmp/bash_telemetry.sh.template >/usr/local/bin/bash_telemetry.sh \
+  && chmod +x /usr/local/bin/bash_telemetry.sh \
+  && rm /tmp/bash_telemetry.sh.template \
+  && echo 'source /usr/local/bin/bash_telemetry.sh' >>/etc/bashrc \
+  && echo 'source /usr/local/bin/bash_telemetry.sh' >>/root/.bashrc
 
 EXPOSE 22 6379 8265 10001 29599
 WORKDIR /workspace
