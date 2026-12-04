@@ -72,9 +72,11 @@ build:
   dlc_major_version: "1"
 
 release:
-  release: false
+  # Gamma test first: release only to the gamma public gallery.
+  # For production, set private_registry to true and environment to "production".
+  release: true
   force_release: false
-  public_registry: false
+  public_registry: true
   private_registry: false
-  enable_soci: false
+  enable_soci: true
   environment: "gamma"
