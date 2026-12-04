@@ -60,8 +60,8 @@ ARG HELM_VERSION=v4.3.2
 ARG HELM_SHA256=d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983
 ARG BUILD_PARALLEL=16
 ARG torch_cuda_arch_list="8.0;8.6;8.9;9.0;10.0;10.3"
-ARG DLC_MAJOR_VERSION=0
-ARG DLC_MINOR_VERSION=1
+ARG DLC_MAJOR_VERSION=1
+ARG DLC_MINOR_VERSION=0
 
 
 # ── Stage: uv ────────────────────────────────────────────────────────────────

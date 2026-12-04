@@ -71,8 +71,8 @@ build:
   helm_sha256: "d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983"
   build_parallel: "16"
   torch_cuda_arch_list: "8.0;8.6;8.9;9.0;10.0;10.3"
-  dlc_major_version: "0"
-  dlc_minor_version: "1"
+  dlc_major_version: "1"
+  dlc_minor_version: "0"
 
 release:
   release: false
