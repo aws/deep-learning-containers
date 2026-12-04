@@ -50,6 +50,7 @@ sagemaker = [
     "smclarify",
     "sagemaker>=3.4.0",
     "mlflow>=3.18.0",  # CVE-2026-118628 + CVE-2026-53995 (HIGH); also relaxes cryptography cap to <51, unblocking cryptography>=50 for CVE-2026-69247
+    "graphql-core>=3.2.12",  # CVE-2026-75507 + CVE-2026-75508; 3.2.x backport fits graphene 3.4.3's graphql-core<3.3 cap
     "torch",
     "tensorflow-io==0.37.*",
     "tensorflow-datasets",

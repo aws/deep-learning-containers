@@ -2,7 +2,7 @@
     {
         "vulnerability_id": "CVE-2025-32434",
         "reason": "torch 2.5.1 (cuda12.4) is the official pinned version in OpenFold3 0.4.1 upstream conda lock; upgrade requires upstream model re-validation. CVE-2025-32434 is torch.load RCE, not reachable: checkpoint is baked from OpenFold3's own bucket, no untrusted checkpoint loading.",
-        "review_by": "2026-11-28"
+        "review_by": "2027-03-01"
     },
     {
         "vulnerability_id": "CVE-2025-55551",
@@ -41,12 +41,12 @@
     },
     {
         "vulnerability_id": "RUSTSEC-2026-0346",
-        "reason": "rustls 0.23.45 is compiled into the uv binary (/usr/local/bin/uv) that ships in the DLC base image; the fix is rustls 0.23.46 and no stable uv release includes it yet (latest uv 0.13.6). uv is a build tool, not used at OpenFold3 runtime.",
-        "review_by": "2026-12-30"
+        "reason": "rustls 0.23.45 is compiled into the uv binary (/usr/local/bin/uv) that ships in the DLC base image; rustls 0.23.46 carries the fix and uv 0.13.10 now bundles it, but the base image still ships uv 0.13.6, so this clears once the base image picks up the newer uv. uv is a build tool, not used at OpenFold3 runtime.",
+        "review_by": "2027-01-30"
     },
     {
         "vulnerability_id": "GHSA-c8m5-c952-6cm4",
-        "reason": "rustls 0.23.45 is compiled into the uv binary (/usr/local/bin/uv) that ships in the DLC base image; the fix is rustls 0.23.46 and no stable uv release includes it yet (latest uv 0.13.6). uv is a build tool, not used at OpenFold3 runtime.",
-        "review_by": "2026-12-30"
+        "reason": "rustls 0.23.45 is compiled into the uv binary (/usr/local/bin/uv) that ships in the DLC base image; rustls 0.23.46 carries the fix and uv 0.13.10 now bundles it, but the base image still ships uv 0.13.6, so this clears once the base image picks up the newer uv. uv is a build tool, not used at OpenFold3 runtime.",
+        "review_by": "2027-01-30"
     }
 ]

@@ -18,6 +18,8 @@ build:
   target: "sglang-sagemaker"
   python_version: "3.12"
   cuda_version: "13.0.3"
+  # TODO: moving to SGLang v1.0.0+ changes /invocations (sgl-project/sglang#47538);
+  # see the TODO in scripts/docker/sglang/sagemaker_serve.py.
   sglang_ref: "297e54fd105e974cdf401e5b4d20253a22c16f90"
   sglang_kernel_version: "0.4.10"
   flashinfer_version: "0.7.2"
@@ -31,7 +33,7 @@ build:
   gdrcopy_version: "2.5.2"
   torch_cuda_arch_list: "9.0;10.0;10.3"
   dlc_major_version: "1"
-  dlc_minor_version: "5"
+  dlc_minor_version: "6"
 
 release:
   release: true

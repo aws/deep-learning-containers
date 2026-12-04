@@ -9,6 +9,7 @@ on:
       - ".github/config/model-tests/sglang-model-tests.yml"
       - ".github/workflows/sglang.pipeline.yml"
       - ".github/workflows/sglang.pr-amzn2023.yml"
+      - ".github/workflows/sglang.tests-unit.yml"
       - "docker/sglang/Dockerfile.amzn2023"
       - "scripts/docker/common/**"
       - "scripts/docker/sglang/**"
@@ -16,6 +17,7 @@ on:
       - "test/security/data/ecr_scan_allowlist/sglang_server/**"
       - "test/sglang/sagemaker/**"
       - "test/sglang/scripts/**"
+      - "test/sglang/unit/**"
       - "!docs/**"
 
 permissions:
@@ -47,6 +49,7 @@ jobs:
       model-test-change: ${{ steps.changes.outputs.model-test-change }}
       sagemaker-test-change: ${{ steps.changes.outputs.sagemaker-test-change }}
       sanity-test-change: ${{ steps.changes.outputs.sanity-test-change }}
+      unit-test-change: ${{ steps.changes.outputs.unit-test-change }}
       upstream-test-change: ${{ steps.changes.outputs.upstream-test-change }}
     steps:
       - uses: actions/checkout@v6
@@ -67,6 +70,10 @@ jobs:
               - "test/sglang/sagemaker/**"
             sanity-test-change:
               - "test/sanity/**"
+            unit-test-change:
+              - "scripts/docker/sglang/**"
+              - "test/sglang/unit/**"
+              - ".github/workflows/sglang.tests-unit.yml"
             upstream-test-change:
               - "test/sglang/scripts/**"
             efa-test-change:
@@ -99,6 +106,7 @@ jobs:
       tag-suffix: pr-${{ github.event.pull_request.number }}
       build: ${{ needs.check-changes.outputs.build-change == 'true' }}
       run-sanity-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.sanity-test-change == 'true' }}
+      run-unit-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.unit-test-change == 'true' }}
       run-security-test: ${{ needs.check-changes.outputs.build-change == 'true' }}
       run-telemetry-test: ${{ needs.check-changes.outputs.build-change == 'true' }}
       run-upstream-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.upstream-test-change == 'true' }}

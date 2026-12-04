@@ -1,12 +1,15 @@
-"""Integration test for serving endpoint with SGLang DLC — SageMaker SDK v3"""
+"""Shared fixtures for the SGLang DLC SageMaker endpoint tests (SageMaker SDK v3)."""
 
-import json
 import logging
-from pprint import pformat
 
 import pytest
 from sagemaker.core.resources import Endpoint, EndpointConfig, Model
-from sagemaker.core.shapes import ContainerDefinition, ProductionVariant
+from sagemaker.core.shapes import (
+    ContainerDefinition,
+    ModelDataSource,
+    ProductionVariant,
+    S3ModelDataSource,
+)
 from test_utils import clean_string, random_suffix_name
 from test_utils.constants import INFERENCE_AMI_VERSION, SAGEMAKER_ROLE
 from test_utils.huggingface_helper import get_hf_token
@@ -31,6 +34,41 @@ def instance_type(request):
     return request.param
 
 
+@pytest.fixture(scope="function")
+def startup_timeout(request):
+    """Seconds SageMaker waits for the first /ping 200 (a Hub download counts toward it)."""
+    return getattr(request, "param", 600)
+
+
+@pytest.fixture(scope="function")
+def model_s3_uri(request):
+    """A model tar.gz in S3 to serve instead of downloading model_id from the Hub."""
+    return getattr(request, "param", None)
+
+
+def _container(aws_session, image_uri, model_id, model_s3_uri):
+    if model_s3_uri:
+        # SageMaker unpacks the tarball into /opt/ml/model, the entrypoint's default
+        # --model-path, before the container starts.
+        return ContainerDefinition(
+            image=image_uri,
+            model_data_source=ModelDataSource(
+                s3_data_source=S3ModelDataSource(
+                    s3_uri=model_s3_uri,
+                    s3_data_type="S3Prefix",
+                    compression_type="Gzip",
+                )
+            ),
+        )
+    return ContainerDefinition(
+        image=image_uri,
+        environment={
+            "SM_SGLANG_MODEL_PATH": model_id,
+            "HF_TOKEN": get_hf_token(aws_session),
+        },
+    )
+
+
 def _cleanup(resources):
     """Best-effort delete for a list of v3 resource objects (None-safe)."""
     for resource in resources:
@@ -43,29 +81,25 @@ def _cleanup(resources):
 
 
 @pytest.fixture(scope="function")
-def model_endpoint(aws_session, image_uri, model_id, instance_type):
+def model_endpoint(aws_session, image_uri, model_id, instance_type, startup_timeout, model_s3_uri):
     cleaned_id = clean_string(model_id.split("/")[1], "_./")
     endpoint_name = random_suffix_name(f"sglang-{cleaned_id}", 50)
     model_name = endpoint_name
 
     LOGGER.debug(f"Using image: {image_uri}")
-    LOGGER.debug(f"Model ID: {model_id}")
+    LOGGER.debug(f"Model ID: {model_id}, S3: {model_s3_uri}")
 
-    hf_token = get_hf_token(aws_session)
     role_arn = aws_session.resolve_role_arn(SAGEMAKER_ROLE)
+    variant_options = {}
+    if model_s3_uri:
+        variant_options["model_data_download_timeout_in_seconds"] = 1800
 
     model = endpoint_config = endpoint = None
     try:
         LOGGER.info(f"Creating model: {model_name}")
         model = Model.create(
             model_name=model_name,
-            primary_container=ContainerDefinition(
-                image=image_uri,
-                environment={
-                    "SM_SGLANG_MODEL_PATH": model_id,
-                    "HF_TOKEN": hf_token,
-                },
-            ),
+            primary_container=_container(aws_session, image_uri, model_id, model_s3_uri),
             execution_role_arn=role_arn,
         )
 
@@ -80,7 +114,8 @@ def model_endpoint(aws_session, image_uri, model_id, instance_type):
                     instance_pools=build_instance_pools(instance_type),
                     capacity_reservation_config=ml_reservation_config(instance_type),
                     inference_ami_version=INFERENCE_AMI_VERSION,
-                    container_startup_health_check_timeout_in_seconds=600,
+                    container_startup_health_check_timeout_in_seconds=startup_timeout,
+                    **variant_options,
                 ),
             ],
         )
@@ -97,35 +132,3 @@ def model_endpoint(aws_session, image_uri, model_id, instance_type):
         yield endpoint
     finally:
         _cleanup([endpoint, endpoint_config, model])
-
-
-@pytest.mark.parametrize(
-    "instance_type",
-    [["ml.g6.xlarge", "ml.g6.2xlarge", "ml.g6.4xlarge", "ml.g5.2xlarge", "ml.g5.12xlarge"]],
-    indirect=True,
-)
-@pytest.mark.parametrize("model_id", ["Qwen/Qwen3-0.6B"], indirect=True)
-def test_sglang_sagemaker_endpoint(model_endpoint, model_id):
-    endpoint = model_endpoint
-
-    prompt = "Write a python script to calculate square of n"
-    payload = json.dumps(
-        {
-            "model": model_id,
-            "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": 2400,
-            "temperature": 0.01,
-            "top_p": 0.9,
-            "top_k": 50,
-        }
-    )
-    LOGGER.debug(f"Sending inference request with payload: {payload}")
-
-    result = endpoint.invoke(body=payload, content_type="application/json")
-    body = json.loads(result.body.read())
-    LOGGER.info("Inference request invoked successfully")
-
-    assert body, "Model response is empty, failing endpoint test!"
-
-    LOGGER.info(f"Model response: {pformat(body)}")
-    LOGGER.info("Inference test successful!")
