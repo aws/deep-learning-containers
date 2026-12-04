@@ -1,0 +1,29 @@
+name: "Dispatch - vLLM Release"
+
+# Manual run for a single vLLM image. Releases only when the target config has
+# release.release: true (ec2-arm64-gpu-amzn2023 ships with it false until it is
+# validated on GB200), so until then a run builds and tests without publishing.
+on:
+  workflow_dispatch:
+    inputs:
+      config-file:
+        description: "Path to image config YAML (e.g., .github/config/image/vllm/ec2-arm64-gpu-amzn2023.yml)"
+        required: true
+        type: string
+        default: ".github/config/image/vllm/ec2-arm64-gpu-amzn2023.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.config-file }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/vllm.pipeline.yml
+    with:
+      config-file: ${{ inputs.config-file }}
+      tag-suffix: ${{ github.run_id }}
+      release: true
+    secrets: inherit
