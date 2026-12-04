@@ -621,9 +621,9 @@ RUN { \
       echo "megatron_bridge=${MEGATRON_BRIDGE_COMMIT}"; \
       echo "nvidia_resiliency_ext=${NVIDIA_RESILIENCY_EXT_COMMIT}"; \
       echo "deep_select=${DEEPSELECT_COMMIT}"; \
-    echo "mscclpp=${MSCCLPP_COMMIT}"; \
-    echo "mooncake_etcd_wrapper=v${MOONCAKE_VERSION} rebuilt with go${GO_VERSION}"; \
-    echo "miles_wheels=${MILES_WHEELS_REPO}@${MILES_WHEELS_TAG}"; \
+      echo "mscclpp=${MSCCLPP_COMMIT}"; \
+      echo "mooncake_etcd_wrapper=v${MOONCAKE_VERSION} rebuilt with go${GO_VERSION}"; \
+      echo "miles_wheels=${MILES_WHEELS_REPO}@${MILES_WHEELS_TAG}"; \
       echo "ffmpeg=${FFMPEG_VERSION}"; \
       echo "gdrcopy=${GDRCOPY_VERSION}"; \
       echo "nvtop=${NVTOP_VERSION}"; \
@@ -693,7 +693,6 @@ ENV LANG=C.UTF-8 \
   DLC_CONTAINER_TYPE=training \
   SGLANG_RUST_BUILD_MODE=never \
   RAY_DEDUP_LOGS=0 \
-  NCCL_DEBUG=INFO \
   FI_PROVIDER=efa \
   FI_LOG_LEVEL=warn \
   MILES_MOONCAKE_AVAILABLE=1 \
@@ -710,10 +709,10 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # targets' security upgrade never picks up a newer forward-compat driver;
 # upgrade it here. The CUDA -devel packages also install about 1.7 GB of static
 # libraries that only static linking uses; the JIT toolchains link the shared
+# libraries. Keep libcudart_static.a, which nvcc links by default.
 # cuda-driver-devel provides the libcuda.so stub that JIT builds such as
 # FlashInfer's link with -lcuda: the host driver mounts only libcuda.so.1. The
 # stub directory is on LIBRARY_PATH, which the linker reads and the loader doesn't.
-# libraries. Keep libcudart_static.a, which nvcc links by default.
 RUN CUDA_DASH="$(echo "${CUDA_VERSION}" | cut -d. -f1,2 | tr '.' '-')" \
   && sed -i '/^\[cuda\]/a priority=50' /etc/yum.repos.d/cuda.repo \
   && dnf install -y --allowerasing --setopt=install_weak_deps=False \
@@ -726,8 +725,8 @@ RUN CUDA_DASH="$(echo "${CUDA_VERSION}" | cut -d. -f1,2 | tr '.' '-')" \
     rdma-core libibverbs librdmacm libnl3 infiniband-diags libfabric \
     libunwind boost-system boost-thread boost-filesystem \
     protobuf hiredis libcurl openssl openssl-libs zlib libffi \
-    cuda-driver-devel-${CUDA_DASH} \
     cuda-nvcc-${CUDA_DASH} \
+    cuda-driver-devel-${CUDA_DASH} \
     cuda-cudart-devel-${CUDA_DASH} \
     cuda-nvrtc-devel-${CUDA_DASH} \
     libcublas-devel-${CUDA_DASH} \
@@ -764,9 +763,13 @@ RUN NCCL_LIB="/opt/venv/lib/python${PYTHON_SHORT_VERSION}/site-packages/nvidia/n
   && ldconfig
 
 # The staged image leaves AL2023's system Python untouched, so it can use the
-# DLC common EFA installer directly. EFA_VERSION is "latest", so CACHE_REFRESH,
-# the build date, rebuilds this layer daily to pick up new EFA releases, as the
-# vLLM AL2023 image does. The venv and source copies above stay cached.
+# DLC common EFA installer directly. It also writes /etc/nccl.conf with the DLC
+# NCCL defaults (NCCL_DEBUG=INFO, NCCL_SOCKET_IFNAME), which environment
+# variables override. EFA_VERSION is "latest", so CACHE_REFRESH, the build date,
+# rebuilds this layer daily to pick up new EFA releases, as the vLLM AL2023 image
+# does. The venv and source copies above stay cached, but everything after this
+# layer rebuilds daily too: nccl-tests-builder, which links the EFA Open MPI, and
+# the base and target stages.
 ARG CACHE_REFRESH=0
 COPY scripts/docker/common/install_efa_amzn2023.sh /tmp/install_efa_amzn2023.sh
 RUN echo "efa-cache-refresh=${CACHE_REFRESH}" >/dev/null \
@@ -933,6 +936,10 @@ RUN chmod +x /usr/local/bin/deep_learning_container.py \
   && echo 'source /usr/local/bin/bash_telemetry.sh' >>/etc/bashrc \
   && echo 'source /usr/local/bin/bash_telemetry.sh' >>/root/.bashrc
 
+# openssh-server is installed as in the upstream SGLang base image, but sshd isn't
+# set up: the image ships no host keys or sshd config. A launcher that uses SSH
+# between nodes, such as mpirun, generates host keys (ssh-keygen -A), configures
+# sshd and starts it.
 EXPOSE 22 6379 8265 10001 29599
 WORKDIR /workspace
 ENTRYPOINT ["/usr/local/bin/miles-entrypoint"]
