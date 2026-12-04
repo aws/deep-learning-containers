@@ -1,0 +1,165 @@
+name: "PR - Miles AL2023"
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+    paths:
+      - ".github/config/image/miles/*-amzn2023.yml"
+      - ".github/workflows/miles.pipeline.yml"
+      - ".github/workflows/miles.pr-amzn2023.yml"
+      - ".github/workflows/miles.tests-multi-gpu.yml"
+      - ".github/workflows/miles.tests-multi-node.yml"
+      - ".github/workflows/miles.tests-single-gpu.yml"
+      - ".github/workflows/miles.tests-unit.yml"
+      - ".github/workflows/miles.tests-upstream.yml"
+      - "docker/miles/**"
+      - "scripts/ci/build/miles/**"
+      - "scripts/docker/common/**"
+      - "scripts/docker/miles/**"
+      # Shared test code the pipeline runs: the EFA suite, and the harness and
+      # test_utils modules that the multi-GPU and multi-node tests import.
+      - "test/__init__.py"
+      - "test/conftest.py"
+      - "test/efa/**"
+      - "test/miles/**"
+      - "test/requirements.txt"
+      - "test/sanity/**"
+      - "test/security/data/ecr_scan_allowlist/miles/**"
+      - "test/test_utils/__init__.py"
+      - "test/test_utils/aws.py"
+      - "test/test_utils/constants.py"
+      - "test/test_utils/efa_helpers.py"
+      - "test/test_utils/gpu_instance.py"
+      - "test/test_utils/logger.py"
+      - "!docs/**"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  gatekeeper:
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 1
+      - uses: ./.github/actions/pr-permission-gate
+
+  check-changes:
+    needs: [gatekeeper]
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    outputs:
+      build-change: ${{ steps.changes.outputs.build-change }}
+      efa-test-change: ${{ steps.changes.outputs.efa-test-change }}
+      multi-gpu-test-change: ${{ steps.changes.outputs.multi-gpu-test-change }}
+      multi-node-test-change: ${{ steps.changes.outputs.multi-node-test-change }}
+      sanity-test-change: ${{ steps.changes.outputs.sanity-test-change }}
+      security-test-change: ${{ steps.changes.outputs.security-test-change }}
+      single-gpu-test-change: ${{ steps.changes.outputs.single-gpu-test-change }}
+      unit-test-change: ${{ steps.changes.outputs.unit-test-change }}
+      upstream-test-change: ${{ steps.changes.outputs.upstream-test-change }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dorny/paths-filter@v4
+        id: changes
+        with:
+          filters: |
+            build-change:
+              - ".github/config/image/miles/*-amzn2023.yml"
+              - ".github/workflows/miles.pipeline.yml"
+              - ".github/workflows/miles.pr-amzn2023.yml"
+              - "docker/miles/**"
+              - "scripts/ci/build/miles/**"
+              - "scripts/docker/common/**"
+              - "scripts/docker/miles/**"
+            security-test-change:
+              - "test/security/data/ecr_scan_allowlist/miles/**"
+            sanity-test-change:
+              - "test/sanity/**"
+            unit-test-change:
+              - "test/miles/unit/**"
+              - ".github/workflows/miles.tests-unit.yml"
+            single-gpu-test-change:
+              - "test/miles/single_gpu/**"
+              - ".github/workflows/miles.tests-single-gpu.yml"
+            multi-gpu-test-change:
+              - "test/miles/multi_gpu/**"
+              - ".github/workflows/miles.tests-multi-gpu.yml"
+              - "test/__init__.py"
+              - "test/conftest.py"
+              - "test/requirements.txt"
+              - "test/test_utils/__init__.py"
+              - "test/test_utils/aws.py"
+              - "test/test_utils/constants.py"
+              - "test/test_utils/gpu_instance.py"
+              - "test/test_utils/logger.py"
+            upstream-test-change:
+              - "test/miles/upstream/**"
+              - ".github/workflows/miles.tests-upstream.yml"
+            efa-test-change:
+              - "test/efa/**"
+              - "test/requirements.txt"
+              - "test/test_utils/efa_helpers.py"
+            multi-node-test-change:
+              - "test/miles/multi_node/**"
+              - ".github/workflows/miles.tests-multi-node.yml"
+              - "test/__init__.py"
+              - "test/conftest.py"
+              - "test/requirements.txt"
+              - "test/test_utils/__init__.py"
+              - "test/test_utils/aws.py"
+              - "test/test_utils/constants.py"
+              - "test/test_utils/efa_helpers.py"
+              - "test/test_utils/gpu_instance.py"
+              - "test/test_utils/logger.py"
+
+  discover:
+    needs: [gatekeeper]
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    outputs:
+      configs: ${{ steps.discover.outputs.configs }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: discover
+        uses: ./.github/actions/discover-configs
+        with:
+          pattern: ".github/config/image/miles/*-amzn2023.yml"
+
+  # Build on every run until the first release: without a build, the tests fall back
+  # to metadata.prod_image, which doesn't exist yet, so every suite would skip and
+  # pass. After the release, set build from build-change as the other callers do.
+  # Until then a test-only change still runs only the suites it touches, and the
+  # pipeline's check job skips suites that already passed on the same image.
+  pipeline:
+    needs: [check-changes, discover]
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.discover.outputs.configs) }}
+    uses: ./.github/workflows/miles.pipeline.yml
+    with:
+      config-file: ${{ matrix.config_file }}
+      tag-suffix: pr-${{ github.event.pull_request.number }}
+      build: true
+      run-sanity-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.sanity-test-change == 'true' }}
+      run-security-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.security-test-change == 'true' }}
+      run-telemetry-test: ${{ needs.check-changes.outputs.build-change == 'true' }}
+      run-unit-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.unit-test-change == 'true' }}
+      run-single-gpu-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.single-gpu-test-change == 'true' }}
+      run-multi-gpu-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.multi-gpu-test-change == 'true' }}
+      run-upstream-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.upstream-test-change == 'true' }}
+      run-efa-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.efa-test-change == 'true' }}
+      run-multi-node-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.multi-node-test-change == 'true' }}
+    secrets: inherit

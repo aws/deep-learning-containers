@@ -278,3 +278,52 @@ suites:
     code_paths:
       - test/dynamo/hyperpod/**
       - .github/workflows/dynamo.tests-hyperpod.yml
+
+  miles/unit:
+    skip_eligible: true
+    code_paths:
+      - test/miles/unit/**
+      - .github/workflows/miles.tests-unit.yml
+
+  miles/single_gpu:
+    skip_eligible: true
+    code_paths:
+      - test/miles/single_gpu/**
+      - .github/workflows/miles.tests-single-gpu.yml
+
+  # The multi-GPU and multi-node tests drive reserved instances through the shared
+  # test harness, so its modules are part of these suites.
+  miles/multi_gpu:
+    skip_eligible: true
+    code_paths:
+      - test/miles/multi_gpu/**
+      - .github/workflows/miles.tests-multi-gpu.yml
+      - test/__init__.py
+      - test/conftest.py
+      - test/requirements.txt
+      - test/test_utils/__init__.py
+      - test/test_utils/aws.py
+      - test/test_utils/constants.py
+      - test/test_utils/gpu_instance.py
+      - test/test_utils/logger.py
+
+  miles/upstream:
+    skip_eligible: true
+    code_paths:
+      - test/miles/upstream/**
+      - .github/workflows/miles.tests-upstream.yml
+
+  miles/multi_node:
+    skip_eligible: true
+    code_paths:
+      - test/miles/multi_node/**
+      - .github/workflows/miles.tests-multi-node.yml
+      - test/__init__.py
+      - test/conftest.py
+      - test/requirements.txt
+      - test/test_utils/__init__.py
+      - test/test_utils/aws.py
+      - test/test_utils/constants.py
+      - test/test_utils/efa_helpers.py
+      - test/test_utils/gpu_instance.py
+      - test/test_utils/logger.py

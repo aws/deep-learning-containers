@@ -255,6 +255,7 @@ def parse_args():
             "whisperx",
             "dynamo",
             "strands_decider",
+            "miles",
         ],
         help="framework of container image.",
         required=True,
