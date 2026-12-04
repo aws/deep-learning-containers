@@ -59,7 +59,6 @@ ARG HELM_SHA256=d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983
 ARG BUILD_PARALLEL=16
 ARG torch_cuda_arch_list="8.0;8.6;8.9;9.0;10.0;10.3"
 ARG DLC_MAJOR_VERSION=1
-ARG DLC_MINOR_VERSION=0
 
 
 # ── Stage: uv ────────────────────────────────────────────────────────────────
@@ -674,11 +673,9 @@ ARG MILES_VERSION
 ARG MILES_COMMIT
 ARG EFA_VERSION
 ARG DLC_MAJOR_VERSION
-ARG DLC_MINOR_VERSION
 
 LABEL maintainer="Amazon AI"
 LABEL dlc_major_version="${DLC_MAJOR_VERSION}"
-LABEL dlc_minor_version="${DLC_MINOR_VERSION}"
 LABEL framework="miles"
 LABEL framework_version="${MILES_VERSION}"
 LABEL org.opencontainers.image.revision="${MILES_COMMIT}"
