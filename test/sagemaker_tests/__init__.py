@@ -391,7 +391,7 @@ def invoke_sm_endpoint_helper_function(
             )
             return return_value
         except sagemaker.exceptions.UnexpectedStatusException as e:
-            if "CapacityError" in str(e):
+            if "CapacityError" in str(e) or "InsufficientInstanceCapacity" in str(e):
                 error = e
                 continue
             else:
@@ -413,7 +413,7 @@ def invoke_sm_endpoint_helper_function(
             if dump_logs_from_cloudwatch:
                 dump_logs_from_cloudwatch(e, region)
             raise
-    if "CapacityError" in str(error):
+    if "CapacityError" in str(error) or "InsufficientInstanceCapacity" in str(error):
         raise SMInstanceCapacityError from error
     elif "ResourceLimitExceeded" in str(error):
         raise SMResourceLimitExceededError from error

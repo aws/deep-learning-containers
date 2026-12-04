@@ -14,6 +14,7 @@ from botocore.exceptions import ClientError
 from invoke.context import Context
 from invoke import exceptions
 from junit_xml import TestSuite, TestCase
+from packaging.version import Version
 
 from test_utils import ec2 as ec2_utils
 from test_utils import metrics as metrics_utils
@@ -64,6 +65,10 @@ def assign_sagemaker_remote_job_instance_type(image):
             return "ml.trn2.48xlarge"
         return "ml.trn1.32xlarge"
     elif "neuronx" in image:
+        _, version = get_framework_and_version_from_tag(image)
+        if "huggingface-pytorch" in image and Version(version) >= Version("2.13"):
+            # Native Torch NeuronX supports Trn2 and Trn3 only.
+            return "ml.trn2.48xlarge"
         return "ml.trn1.2xlarge"
     elif "inference-neuron" in image:
         return "ml.inf1.xlarge"
@@ -79,6 +84,9 @@ def assign_sagemaker_remote_job_instance_type(image):
             # Single GPU instances are cheaper and easier to get. Tests that need several GPUs on
             # one instance set their own instance type.
             return "ml.g6.xlarge"
+        if "huggingface-pytorch-inference" in image:
+            # These tests need a single GPU, and ml.g5 is often out of capacity.
+            return "ml.g4dn.4xlarge"
         return "ml.g5.12xlarge"
     elif "tensorflow" in image:
         return "ml.c5.4xlarge"
@@ -99,6 +107,10 @@ def assign_sagemaker_local_job_instance_type(image):
         return "g5.8xlarge"
     elif all(word in image for word in ["huggingface-vllm-omni", "gpu"]):
         return "g5.xlarge"
+    elif all(word in image for word in ["huggingface-pytorch-inference", "gpu"]):
+        # The local test serves one small model on one GPU, and 4-GPU g5.12xlarge is often out of
+        # capacity.
+        return "g5.8xlarge"
     elif (
         all(word in image for word in ["pytorch", "training", "gpu"]) and "huggingface" not in image
     ):
