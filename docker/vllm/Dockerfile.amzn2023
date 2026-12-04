@@ -222,8 +222,10 @@ COPY --from=build /root/.cache/sccache/ /
 # still has x/net v0.60.0). Upstream fixed go.mod/go.sum (kvcache-ai/Mooncake#4707), so rebuild
 # the same wrapper source at MOONCAKE_VERSION with a current Go and the newest patch releases of
 # those modules (x/net 0.62.0 also fixes CVE-2026-78661 and CVE-2026-97045). The aarch64 0.3.14
-# wheel ships no wrapper, so the swap below is a no-op there. Built on AL2023 (glibc 2.34) like
-# the runtime image. Drop this stage once a PyPI release ships a patched wrapper.
+# wheels (both CUDA variants) ship no wrapper and no other Go code, so the swap below is a no-op
+# there; the stage still builds on arm64 so the swap applies if a later aarch64 wheel adds one.
+# Built on AL2023 (glibc 2.34) like the runtime image. Drop this stage once a PyPI release ships
+# a patched wrapper.
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS mooncake-etcd
 
 ARG MOONCAKE_VERSION

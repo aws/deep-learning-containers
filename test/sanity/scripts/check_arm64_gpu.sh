@@ -48,7 +48,9 @@ VLLM_DIR=$($PYTHON -c 'import importlib.util as u, os; print(os.path.dirname(u.f
 if [ -z "$VLLM_DIR" ]; then
   fail "vllm package not found"
 else
-  # The stable-ABI extension holds vLLM's main CUDA kernels.
+  # The stable-ABI extension holds vLLM's main CUDA kernels. This and the Mooncake symbol
+  # checks below are static proxies for GPU behavior: if upstream renames the file or
+  # classes, update the names here rather than suspecting the image.
   STABLE_SO=$(ls "$VLLM_DIR"/_C_stable_libtorch*.so 2>/dev/null | head -1)
   if [ -z "$STABLE_SO" ]; then
     fail "vllm._C_stable_libtorch missing"
