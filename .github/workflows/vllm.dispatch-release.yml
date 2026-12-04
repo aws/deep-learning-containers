@@ -1,8 +1,8 @@
 name: "Dispatch - vLLM Release"
 
-# Manual run for a single vLLM image. Releases only when the target config has
-# release.release: true (ec2-arm64-gpu-amzn2023 ships with it false until it is
-# validated on GB200), so until then a run builds and tests without publishing.
+# Manual release for a single vLLM image. Releases only when the target config has
+# release.release: true. ec2-arm64-gpu-amzn2023 has no autorelease: the CI GPU fleets
+# are x86, so each update is tested on GB200 first and then released from here.
 on:
   workflow_dispatch:
     inputs:
