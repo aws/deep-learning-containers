@@ -183,16 +183,10 @@ schedules:
   - cron: "30 19 * * 5"
     workflow: vllm.autorelease-sagemaker-arm64-amzn2023.yml
     gpu: minimal
-
   # Friday — Dynamo (all six images in one run)
   - cron: "00 21 * * 5"
     workflow: dynamo.autorelease-amzn2023.yml
     gpu: heavy
-
-  # Graviton build fleet only; GPU test fleets are x86.
-  - cron: "00 22 * * 5"
-    workflow: vllm.autorelease-ec2-arm64-gpu-amzn2023.yml
-    gpu: minimal
 
   # Friday — PyTorch 2.15 (Mon-Thu windows are full)
   - cron: "30 21 * * 5"
