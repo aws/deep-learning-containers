@@ -51,6 +51,21 @@ def test_nvcc_builds_a_cuda_program(tmp_path):
     assert (tmp_path / "program").is_file()
 
 
+def test_jit_builds_link_the_cuda_driver_api(tmp_path):
+    # FlashInfer's JIT links -lcuda. The host driver mounts only libcuda.so.1, so the
+    # link resolves against the CUDA toolkit's stub on LIBRARY_PATH.
+    source = tmp_path / "driver.cu"
+    source.write_text(
+        'extern "C" int cuDriverGetVersion(int* version);\n'
+        "int main() { int version = 0; return cuDriverGetVersion(&version); }\n"
+    )
+    subprocess.run(
+        ["nvcc", str(source), "-o", str(tmp_path / "driver"), "-lcuda"],
+        check=True,
+    )
+    assert (tmp_path / "driver").is_file()
+
+
 def test_torch_compile_builds_and_runs_a_cpu_kernel(tmp_path, monkeypatch):
     # A fresh cache forces TorchInductor's C++ codegen to build the kernel.
     monkeypatch.setenv("TORCHINDUCTOR_CACHE_DIR", str(tmp_path))

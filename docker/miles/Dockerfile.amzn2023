@@ -715,7 +715,7 @@ ENV LANG=C.UTF-8 \
   MILES_MOONCAKE_AVAILABLE=1 \
   MILES_SUPPORTED_CUDA_ARCHES="8.0,8.6,8.9,9.0,10.0,10.3" \
   PATH="/opt/venv/bin:/opt/ffmpeg/bin:/opt/amazon/openmpi/bin:/opt/amazon/efa/bin:/usr/local/cuda/bin:${PATH}" \
-  LIBRARY_PATH="/opt/venv/lib/python${PYTHON_SHORT_VERSION}/site-packages/nvidia/nccl/lib:/usr/local/cuda/lib64:/usr/local/lib:${LIBRARY_PATH}" \
+  LIBRARY_PATH="/opt/venv/lib/python${PYTHON_SHORT_VERSION}/site-packages/nvidia/nccl/lib:/usr/local/cuda/lib64:/usr/local/cuda/lib64/stubs:/usr/local/lib:${LIBRARY_PATH}" \
   LD_LIBRARY_PATH="/opt/ffmpeg/lib:/usr/local/nvidia/pip-lib:/opt/venv/lib/python${PYTHON_SHORT_VERSION}/site-packages/nvidia/cudnn/lib:/opt/venv/lib/python${PYTHON_SHORT_VERSION}/site-packages/nvidia/nccl/lib:/opt/amazon/ofi-nccl/lib64:/opt/amazon/openmpi/lib64:/opt/amazon/efa/lib64:/usr/local/cuda/lib64:/usr/local/lib:${LD_LIBRARY_PATH}"
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -726,6 +726,9 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # targets' security upgrade never picks up a newer forward-compat driver;
 # upgrade it here. The CUDA -devel packages also install about 1.7 GB of static
 # libraries that only static linking uses; the JIT toolchains link the shared
+# cuda-driver-devel provides the libcuda.so stub that JIT builds such as
+# FlashInfer's link with -lcuda: the host driver mounts only libcuda.so.1. The
+# stub directory is on LIBRARY_PATH, which the linker reads and the loader doesn't.
 # libraries. Keep libcudart_static.a, which nvcc links by default.
 RUN CUDA_DASH="$(echo "${CUDA_VERSION}" | cut -d. -f1,2 | tr '.' '-')" \
   && sed -i '/^\[cuda\]/a priority=50' /etc/yum.repos.d/cuda.repo \
@@ -739,6 +742,7 @@ RUN CUDA_DASH="$(echo "${CUDA_VERSION}" | cut -d. -f1,2 | tr '.' '-')" \
     rdma-core libibverbs librdmacm libnl3 infiniband-diags libfabric \
     libunwind boost-system boost-thread boost-filesystem \
     protobuf hiredis libcurl openssl openssl-libs zlib libffi \
+    cuda-driver-devel-${CUDA_DASH} \
     cuda-nvcc-${CUDA_DASH} \
     cuda-cudart-devel-${CUDA_DASH} \
     cuda-nvrtc-devel-${CUDA_DASH} \
