@@ -40,6 +40,7 @@ dependencies = [
     "tornado>=6.5.8",
     "msgpack>=1.2.4",
     "fsspec>=2026.6.0",
+    "pip>=26.1.2",  # CVE-2026-8643; transitive of sagemaker-containers
 ]
 
 [tool.uv]
