@@ -46,5 +46,29 @@ if ! [[ " ${ARGS[@]} " =~ " --model-path " ]]; then
     ARGS+=(--model-path "${SM_SGLANG_MODEL_PATH:-/opt/ml/model}")
 fi
 
-echo "Running command: exec python3 -m sglang.launch_server ${ARGS[@]}"
+# Mask secret values in the logged command. SGLang reads them only from argv.
+LOG_ARGS=()
+mask_next=false
+for arg in "${ARGS[@]}"; do
+    if [ "${mask_next}" = true ]; then
+        LOG_ARGS+=("***")
+        mask_next=false
+        continue
+    fi
+    case "${arg}" in
+        --api-key | --admin-api-key | --ssl-keyfile-password) mask_next=true ;;
+    esac
+    LOG_ARGS+=("${arg}")
+done
+
+# Keep each launch a literal `exec python3 ...` line: the shared sanity test
+# (test/sanity/scripts/test_sanity_vllm_sglang.py) dry-runs this script by
+# replacing lines that match it.
+# The amzn2023 image ships sagemaker_serve.py, which runs sglang.launch_server with
+# /invocations routing to the other SGLang routes (e.g. /v1/systemone for Clef).
+if [ -f /usr/local/bin/sagemaker_serve.py ]; then
+    echo "Running command: exec python3 /usr/local/bin/sagemaker_serve.py ${LOG_ARGS[*]}"
+    exec python3 /usr/local/bin/sagemaker_serve.py "${ARGS[@]}"
+fi
+echo "Running command: exec python3 -m sglang.launch_server ${LOG_ARGS[*]}"
 exec python3 -m sglang.launch_server "${ARGS[@]}"

@@ -1,7 +1,7 @@
 [
     {
-        "vulnerability_id": "CVE-2026-0994",
-        "reason": "protobuf pinned to 3.20.x \u2014 required by smdebug. Cannot upgrade to 6.x.",
-        "review_by": "2027-03-02"
+        "vulnerability_id": "CVE-2025-4565",
+        "reason": "protobuf 5.29.6 — not vulnerable. GHSA-8qvm-5x2c-j2w7 patches three branches (4.25.8, 5.29.5, 6.31.1); the installed 5.29.6 is above the 5.29.5 fix and outside every vulnerable range. Verified on the image: the recursion-depth guard is present in google/protobuf/internal/decoder.py, and the runtime uses the upb backend, which this pure-Python parser DoS does not affect. The scan cites only the 6.x fix (6.31.1); 5.29.6 is the newest 5.29.x release, and moving to 6.x would also require changing the protoc version used to build smdebug's protos.",
+        "review_by": "2027-02-03"
     }
 ]

@@ -1,5 +1,5 @@
 framework: strands-decider
-version: "1.0.0+0.3.1.dev1"
+version: "1.1.0+0.4.1.dev16"
 ecr_repository: strands-decider
 accelerator: gpu
 python: py313

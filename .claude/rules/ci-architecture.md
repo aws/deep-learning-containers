@@ -130,7 +130,7 @@ metadata:
   framework_version: "<version>"          # e.g., 0.22.1rc0, 2.11.0
   os_version: "<os>"                      # e.g., amzn2023, ubuntu22.04
   customer_type: "<ec2|sagemaker>"
-  arch_type: "x86"
+  arch_type: "<x86|arm64>"
   device_type: "<gpu|cpu>"
   job_type: "<general|training|inference>"
   prod_image: "<repo:tag>"                # Prod ECR destination (used by resolve-image-uri for test fallback)
@@ -245,6 +245,7 @@ sglang.pr-amzn2023.yml (trigger + gatekeeper + check-changes + discover-configs)
 - **Pipeline is per-framework:** one `sglang.pipeline.yml` handles all SGLang variants. A `ci-config` job parses the config to gate variant-specific tests (e.g., sagemaker test only runs for sagemaker configs, GPU tests only for GPU images).
 - **PR vs release:** identical pipeline call, different `release:` flag. Callers pass `release: false` (PR) or `release: true` (autorelease).
 - **Release gating:** pipelines use a `release-gate` job gated on three conditions: `github.ref == 'refs/heads/main'`, caller filename contains `.autorelease` or `.dispatch-release` (via `github.workflow_ref`), and `inputs.release == true`. This prevents accidental releases from PR workflows or non-main branches. The gate then checks `release.release` from config and generates the release spec. The actual release job calls `_reusable.release-image.yml`.
+- **Blocked days:** every autorelease caller starts with a `release-change-control-gate` job (`check-release-change-control` action, `BlockedDaysChecker` from the release package). On a blocked day `discover` is skipped, so build, tests and release are all skipped. `.dispatch-release` workflows are not gated.
 - **Test-only runs:** when build is skipped (only test files changed), test jobs receive empty `image-uri` → `resolve-image-uri` action falls back to prod image from `metadata.prod_image`.
 - **Graceful skip:** `check-image-exists` action probes ECR; if image not found (first release scenario), tests skip cleanly.
 - **PR change detection:** `dorny/paths-filter` outputs per-test-suite flags. The pipeline receives `run-*-test` booleans. If `build-change` is true, all tests run.
@@ -260,6 +261,7 @@ sglang.pr-amzn2023.yml (trigger + gatekeeper + check-changes + discover-configs)
 - `x86-pytorch-build-runner` — PyTorch builds (all variants)
 - `x86-vllm-build-runner` — GPU compilation (vLLM, vLLM-Omni)
 - `x86-sglang-build-runner` — GPU compilation (SGLang)
+- `arm64-graviton4-build-runner` — all arm64 builds (`arch_type: arm64`), plus arm64 sanity and telemetry tests. GPU test fleets are x86 only, so arm64 GPU images (e.g. vLLM `ec2-arm64-gpu-amzn2023`) skip the upstream, model, and EFA tests; `vllm.pipeline.yml` gates them on `ci-config.outputs.gpu-test-fleet`
 - `x86-g6xl-runner` — single-GPU tests (g6.xlarge, 1x L4)
 - `x86-g6exl-runner` — single-GPU tests needing more GPU memory (1x L40S 48 GB). Not a CodeBuild fleet: workflows map the name to the self-hosted runners below in `runs-on`
 - `x86-g6e48xl-runner` — multi-GPU tests (8x L40S). Not a CodeBuild fleet: a workflow that uses it must map the name to the self-hosted `gpu-l40s-8x` label in its own `runs-on` (only `strands-decider.tests-gpu.yml` does today); without that mapping the job waits for a CodeBuild fleet that doesn't exist

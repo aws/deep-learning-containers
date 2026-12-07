@@ -70,17 +70,18 @@ RUN pip install flask gunicorn
 # CVE remediation (run last so nothing reinstalls/downgrades the patched
 # versions): upgrade the vulnerable conda native libs in place (openssl stays on
 # 3.x, the ABI the locked env was built against), upgrade vulnerable pure-Python
-# utility libs in BOTH the base and openfold3 envs, then purge the conda package
-# cache — stale extracted tarballs under /opt/conda/pkgs keep the old versions'
-# METADATA that the ECR scanner flags. torch is upstream-pinned in OpenFold3's
-# conda lock and is tracked via the ECR scan allowlist instead.
+# utility libs in BOTH the base and openfold3 envs, then drop the conda records
+# the pip upgrades superseded and purge the conda package cache — both keep the
+# old versions' METADATA that the ECR scanner flags. torch is upstream-pinned in
+# OpenFold3's conda lock and is tracked via the ECR scan allowlist instead.
+COPY ./scripts/docker/openfold3/prune_stale_conda_meta.py /tmp/prune_stale_conda_meta.py
 RUN mamba install -n base -c conda-forge --yes \
     "openssl>=3.6.5,<4" "libcurl>=8.23.0" "brotli-python>=1.2.1" \
   && mamba install -n openfold3 -c conda-forge --yes \
     "openssl>=3.6.5,<4" "brotli>=1.2.1" "brotli-python>=1.2.1" "biopython>=1.87" \
   && for PIP in /opt/conda/bin/pip /opt/conda/envs/openfold3/bin/pip; do \
     "$PIP" install --upgrade \
-      "GitPython>=3.1.50" "urllib3>=2.7.0" "pillow>=12.2.0" \
+      "GitPython>=3.2.1" "urllib3>=2.8.0" "pillow>=13.0.0" \
       "dulwich>=1.2.5" "msgpack>=1.2.1" "click>=8.3.3" \
       "virtualenv>=21.7.13" "certifi>=2026.10.18" "filelock>=4.2.1" \
       "h2>=4.4.1" "hpack>=4.2.0" "idna>=3.15" "requests>=2.33.0" \
@@ -88,6 +89,9 @@ RUN mamba install -n base -c conda-forge --yes \
   done \
   && /opt/conda/envs/openfold3/bin/pip install --upgrade --no-deps \
     "pytorch-lightning>=2.6.6" "fsspec>=2026.6.0" \
+  && /opt/conda/envs/openfold3/bin/python /tmp/prune_stale_conda_meta.py \
+    /opt/conda /opt/conda/envs/openfold3 \
+  && rm -f /tmp/prune_stale_conda_meta.py \
   && rm -rf /opt/conda/pkgs/* \
   && /opt/conda/bin/conda clean --all --yes
 

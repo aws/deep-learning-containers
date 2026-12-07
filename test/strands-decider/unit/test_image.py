@@ -51,6 +51,17 @@ def test_torch_is_a_cuda_build():
     assert torch.version.cuda is not None
 
 
+def test_torchvision_is_built_for_the_same_cuda_as_torch():
+    # Both come from the cu128 index; a PyPI torchvision is built for another CUDA and its kernels fail on the GPU.
+    torch_version, torchvision_version = (
+        importlib.metadata.version(p) for p in ("torch", "torchvision")
+    )
+    torch_cuda, torchvision_cuda = (
+        v.partition("+")[2] for v in (torch_version, torchvision_version)
+    )
+    assert torch_cuda and torchvision_cuda == torch_cuda, (torch_version, torchvision_version)
+
+
 def test_causal_conv1d_is_the_compiled_kernel():
     import causal_conv1d
     import causal_conv1d_cuda  # noqa: F401  the compiled extension, not the PyTorch fallback
@@ -72,6 +83,8 @@ def test_sagemaker_defaults():
     assert os.environ["DECIDER_DEVICE"] == "cuda"
     assert os.environ["DECIDER_WARMUP"] == "1"
     assert os.environ["DECIDER_MAX_CONCURRENCY"] == "1"
+    # v2's 503 comes within a SageMaker invocation's 60 s.
+    assert os.environ["DECIDER_QUEUE_TIMEOUT"] == "45"
     assert os.environ["HF_HUB_OFFLINE"] == "1"
     assert "DECIDER_CHECKPOINT" not in os.environ  # found under /opt/ml/model at start
     assert "DECIDER_DEVICE_MAP" not in os.environ
@@ -141,6 +154,13 @@ def _checkpoint(path, base_model="org/base-model"):
     return path
 
 
+def _v2_checkpoint(path, interface="strands-decider"):
+    # A v2 checkpoint: decision_config.json, and every weight it loads (no base model next to it).
+    path.mkdir(parents=True)
+    (path / "decision_config.json").write_text(json.dumps({"interface": interface}))
+    return path
+
+
 def _entrypoint_command(tmp_path, *command, **env):
     """The `strands-decider` arguments the entrypoint runs, one per item."""
     result = _entrypoint(tmp_path, *(command or ("serve",)), **env)
@@ -175,6 +195,66 @@ def test_entrypoint_refuses_a_checkpoint_that_does_not_name_its_base_folder(tmp_
     result = _entrypoint(tmp_path, "serve")
     assert result.returncode != 0
     assert "base_model" in result.stderr and str(tmp_path / "model" / "base") in result.stderr
+
+
+@pytest.mark.parametrize("subfolder", ["", "strands-decider-E2B-gemma4-v2-2611"])
+def test_entrypoint_finds_a_v2_checkpoint(tmp_path, subfolder):
+    # At the model folder's root, or as its one subfolder, as for v1.
+    checkpoint = _v2_checkpoint(tmp_path / "model" / subfolder)
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint).rstrip("/")
+
+
+def test_entrypoint_serves_a_v2_checkpoint_without_a_base_folder_check(tmp_path):
+    # v2 has no base model to point at: a base/ folder next to it is not checked against its config.
+    checkpoint = _v2_checkpoint(tmp_path / "model" / "strands-decider-E2B-gemma4-v2-2611")
+    (tmp_path / "model" / "base").mkdir()
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint)
+
+
+def test_entrypoint_skips_the_base_check_for_a_v2_checkpoint_with_a_v1_config(tmp_path):
+    # A v2 checkpoint converted from v1 can keep its old config; v2 loads nothing from base/.
+    checkpoint = _v2_checkpoint(tmp_path / "model" / "strands-decider-E2B-gemma4-v2-2611")
+    (checkpoint / "strands_decider_config.json").write_text(
+        json.dumps({"base_model": "google/gemma-4-E2B-it"})
+    )
+    (tmp_path / "model" / "base").mkdir()
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint)
+
+
+def test_entrypoint_ignores_another_interfaces_decision_config(tmp_path):
+    # Other decision models ship a decision_config.json too: only strands-decider's counts.
+    _v2_checkpoint(tmp_path / "model" / "other", interface="someone-else")
+    checkpoint = _v2_checkpoint(tmp_path / "model" / "strands-decider-E2B-gemma4-v2-2611")
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint)
+
+
+def test_entrypoint_reads_a_v2_interface_written_over_several_lines(tmp_path):
+    checkpoint = tmp_path / "model" / "strands-decider-E2B-gemma4-v2-2611"
+    checkpoint.mkdir(parents=True)
+    (checkpoint / "decision_config.json").write_text('{\n  "interface":\n    "strands-decider"\n}')
+    assert _entrypoint_command(tmp_path)[1] == str(checkpoint)
+
+
+@pytest.mark.parametrize("v2", [True, False])
+def test_entrypoint_uncaps_concurrency_for_v1_and_v2_alike(tmp_path, v2):
+    # 0 removes the cap. v1 uncaps without --max-concurrency; v2 needs a number (without one it runs 1).
+    (_v2_checkpoint if v2 else _checkpoint)(tmp_path / "model")
+    args = _entrypoint_command(tmp_path, DECIDER_MAX_CONCURRENCY="0")
+    if v2:
+        assert args[args.index("--max-concurrency") + 1] == "40"
+    else:
+        assert "--max-concurrency" not in args
+
+
+def test_entrypoint_passes_the_queue_timeout(tmp_path):
+    # v2 refuses a request with a 503 after it; v1 ignores it (its requests wait).
+    _v2_checkpoint(tmp_path / "model")
+    # The image's default reaches the server; a value set replaces it; an empty one passes no option.
+    args = _entrypoint_command(tmp_path)
+    assert args[args.index("--queue-timeout") + 1] == os.environ["DECIDER_QUEUE_TIMEOUT"] == "45"
+    args = _entrypoint_command(tmp_path, DECIDER_QUEUE_TIMEOUT="30")
+    assert args[args.index("--queue-timeout") + 1] == "30"
+    assert "--queue-timeout" not in _entrypoint_command(tmp_path, DECIDER_QUEUE_TIMEOUT="")
 
 
 def test_entrypoint_refuses_an_unclear_model_folder(tmp_path):
