@@ -162,6 +162,4 @@ jobs:
       run-upstream-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.upstream-test-change == 'true' }}
       run-efa-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.efa-test-change == 'true' }}
       run-multi-node-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.multi-node-test-change == 'true' }}
-      # TEMP(#7126): gamma test release from this PR; revert before merge.
-      release: ${{ github.event.pull_request.number == 7126 }}
     secrets: inherit
