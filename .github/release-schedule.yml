@@ -13,6 +13,11 @@ schedules:
     workflow: vllm.autorelease-ec2-amzn2023.yml
     gpu: heavy
 
+  # Monday only — Miles is weekly (A100 and two-node p4d reservations)
+  - cron: "30 16 * * 1"
+    workflow: miles.autorelease-ec2-amzn2023.yml
+    gpu: heavy
+
   - cron: "00 17 * * 1,3"
     workflow: pytorch.autorelease-2.11-ec2.yml
     gpu: light
