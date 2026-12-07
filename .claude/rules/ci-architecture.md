@@ -130,7 +130,7 @@ metadata:
   framework_version: "<version>"          # e.g., 0.22.1rc0, 2.11.0
   os_version: "<os>"                      # e.g., amzn2023, ubuntu22.04
   customer_type: "<ec2|sagemaker>"
-  arch_type: "x86"
+  arch_type: "<x86|arm64>"
   device_type: "<gpu|cpu>"
   job_type: "<general|training|inference>"
   prod_image: "<repo:tag>"                # Prod ECR destination (used by resolve-image-uri for test fallback)
@@ -261,6 +261,7 @@ sglang.pr-amzn2023.yml (trigger + gatekeeper + check-changes + discover-configs)
 - `x86-pytorch-build-runner` — PyTorch builds (all variants)
 - `x86-vllm-build-runner` — GPU compilation (vLLM, vLLM-Omni)
 - `x86-sglang-build-runner` — GPU compilation (SGLang)
+- `arm64-graviton4-build-runner` — all arm64 builds (`arch_type: arm64`), plus arm64 sanity and telemetry tests. GPU test fleets are x86 only, so arm64 GPU images (e.g. vLLM `ec2-arm64-gpu-amzn2023`) skip the upstream, model, and EFA tests; `vllm.pipeline.yml` gates them on `ci-config.outputs.gpu-test-fleet`
 - `x86-g6xl-runner` — single-GPU tests (g6.xlarge, 1x L4)
 - `x86-g6exl-runner` — single-GPU tests needing more GPU memory (1x L40S 48 GB). Not a CodeBuild fleet: workflows map the name to the self-hosted runners below in `runs-on`
 - `x86-g6e48xl-runner` — multi-GPU tests (8x L40S). Not a CodeBuild fleet: a workflow that uses it must map the name to the self-hosted `gpu-l40s-8x` label in its own `runs-on` (only `strands-decider.tests-gpu.yml` does today); without that mapping the job waits for a CodeBuild fleet that doesn't exist
