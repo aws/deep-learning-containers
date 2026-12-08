@@ -16,6 +16,8 @@ Choose a framework to get started:
   calibrated probabilities, on {{ sagemaker }}
 - **[NVIDIA Dynamo](../dynamo/index.md)** — disaggregated LLM serving with vLLM, SGLang, or TensorRT-LLM, KV cache transfer over EFA, on
   {{ hyperpod }}
+- **[Miles](../miles/index.md)** — reinforcement-learning post-training of LLMs, with SGLang rollouts and Megatron-LM training on one Ray cluster, on
+  {{ ec2_short }} or {{ eks_short }}
 - **[PyTorch](../pytorch/index.md)** — distributed training with EFA, NCCL, flash-attn, and DeepSpeed pre-installed
 - **[TensorFlow Training](../tensorflow/training/index.md)** — training on {{ sagemaker }} with EFA-capable multi-node support on Amazon Linux 2023
 - **[TensorFlow Inference](../tensorflow/inference/index.md)** — serve TensorFlow SavedModels with TensorFlow Serving on {{ sagemaker }}

@@ -108,6 +108,14 @@ LLM serving is just one example. DLCs cover a range of AI/ML workloads — explo
 
     [PyTorch Guide](pytorch/index.md) · [TensorFlow Training Guide](tensorflow/training/index.md) · [Ray Train Guide](ray-train/index.md)
 
+-   **Post-Train LLMs with Reinforcement Learning**
+
+    ---
+
+    Run reinforcement-learning post-training with Miles: SGLang generates rollouts and Megatron-LM trains on them, on EC2 or EKS.
+
+    [Miles Guide](miles/index.md)
+
 -   **Run GPU Functions on Lambda**
 
     ---
