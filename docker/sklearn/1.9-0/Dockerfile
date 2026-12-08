@@ -92,6 +92,11 @@ RUN dnf remove -y kernel-headers gcc gcc-c++ make cpp || true \
 # Patch sagemaker-inference decoder.py (CWE-502 fix)
 COPY docker/sklearn/resources/patches/decoder.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_inference/decoder.py
 
+# protobuf>=4 can't load the old record_pb2 these packages ship (CVE-2026-0994 fix needs protobuf 5);
+# swap in one regenerated from patches/record.proto with protoc 25, which also loads on protobuf 3.x.
+COPY docker/sklearn/resources/patches/record_pb2.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_containers/record_pb2.py
+COPY docker/sklearn/resources/patches/record_pb2.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_training/record_pb2.py
+
 # Patch collections.Mapping deprecation in sagemaker-containers
 RUN sed -i 's/collections\.Mapping/collections.abc.Mapping/g' \
   /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_containers/_mapping.py
