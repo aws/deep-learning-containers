@@ -14,6 +14,7 @@ import concurrent.futures
 import io
 import logging
 import os
+import time
 
 import pytest
 from test_utils.efa_helpers import MASTER_CONTAINER_NAME, WORKER_CONTAINER_NAME, efa_instances
@@ -184,8 +185,13 @@ def test_grpo_across_two_nodes(nodes):
 
     run(head, RAY_HEAD.format(head_ip=head_ip))
     run(worker, RAY_WORKER.format(head_ip=head_ip, node_ip=node_ip))
-    status = run(head, "docker exec miles ray status")
-    assert "16.0 GPU" in output(status), "the Ray cluster does not see 16 GPUs"
+    # The autoscaler's view lags a node joining by a few seconds.
+    for _ in range(24):
+        status = output(run(head, "docker exec miles ray status", tail=40))
+        if "16.0 GPU" in status:
+            break
+        time.sleep(5)
+    assert "16.0 GPU" in status, "the Ray cluster does not see 16 GPUs"
 
     result = run(head, LAUNCH.format(head_ip=head_ip), timeout=5400, tail=1500)
     text = output(result)

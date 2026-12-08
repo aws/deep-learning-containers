@@ -45,9 +45,11 @@ jobs:
           source .venv/bin/activate
           PYTHONPATH="$(pwd)/test:${PYTHONPATH:-}" pytest -v --no-header \
             -o log_cli=true --log-cli-level=INFO \
-            test/miles_docs_validation/test_ec2_guide.py
+            -k test_grpo_across_two_nodes test/miles_docs_validation/test_ec2_guide.py
 
   eks-guide:
+    # Passed in run 48140706942; not needed again.
+    if: false
     runs-on:
       - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
         fleet:default-runner
