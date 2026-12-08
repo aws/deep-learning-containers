@@ -1,0 +1,69 @@
+name: "Miles - docs validation (temporary, do not merge)"
+
+# Runs the Miles EC2 and EKS guides' commands against the released image. Lives only on
+# a throwaway PR branch.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+    paths:
+      - ".github/workflows/miles.docs-validation.yml"
+      - "test/miles_docs_validation/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  RELEASED_IMAGE: "763104351884.dkr.ecr.us-west-2.amazonaws.com/miles:0.2.0-gpu-py312-cu130-amzn2023-ec2"
+
+jobs:
+  ec2-guide:
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup test dependencies
+        run: |
+          uv venv --python 3.12
+          source .venv/bin/activate
+          uv pip install -r test/requirements.txt
+
+      - name: Run the EC2 guide on two p4d.24xlarge
+        env:
+          TEST_IMAGE_URI: ${{ env.RELEASED_IMAGE }}
+          MULTI_NODE_INSTANCE_TYPE: "p4d.24xlarge"
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          source .venv/bin/activate
+          PYTHONPATH="$(pwd)/test:${PYTHONPATH:-}" pytest -v --no-header \
+            -o log_cli=true --log-cli-level=INFO \
+            test/miles_docs_validation/test_ec2_guide.py
+
+  eks-guide:
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install kubectl
+        run: |
+          curl -fsSL "https://dl.k8s.io/release/v1.35.0/bin/linux/amd64/kubectl" -o /usr/local/bin/kubectl
+          chmod +x /usr/local/bin/kubectl
+
+      - name: Run the EKS guide on dlc-shared-cluster
+        env:
+          IMAGE_URI: ${{ env.RELEASED_IMAGE }}
+          EKS_CLUSTER: "dlc-shared-cluster"
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: bash test/miles_docs_validation/eks/run_eks_guide.sh

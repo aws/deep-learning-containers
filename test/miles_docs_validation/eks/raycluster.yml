@@ -1,0 +1,70 @@
+# Temporary check of docs/miles/deployment/eks.md. Not for merge.
+# The guide's RayCluster, sized for dlc-shared-cluster's g6e.12xlarge nodes (4x L40S and
+# 1 EFA interface each) instead of p5.48xlarge, in the ray-train namespace whose FSx claim
+# it reuses. Also added: the pool's nodeSelector and tolerations, and a subPath prefix so
+# the run's files stay apart. FI_EFA_USE_DEVICE_RDMA is left out: g6e has no RDMA.
+apiVersion: ray.io/v1
+kind: RayCluster
+metadata:
+  name: miles-docs
+  namespace: ray-train
+spec:
+  rayVersion: "2.58.1"
+  headGroupSpec:
+    rayStartParams:
+      dashboard-host: "0.0.0.0"
+      num-gpus: "4"
+    template:
+      spec:
+        nodeSelector: &nodeSelector
+          node-type: g6-ray-train
+          node.kubernetes.io/instance-type: g6e.12xlarge
+        tolerations: &tolerations
+          - { key: nvidia.com/gpu, operator: Equal, value: "true", effect: NoSchedule }
+          - { key: aws.amazon.com/efa, operator: Equal, value: "true", effect: NoSchedule }
+        containers:
+          - name: ray-head
+            image: "${IMAGE_URI}"
+            env: &env
+              - { name: NCCL_SOCKET_IFNAME, value: "eth0" }
+            ports:
+              - { containerPort: 6379, name: gcs-server }
+              - { containerPort: 8265, name: dashboard }
+            resources: &resources
+              limits:   { nvidia.com/gpu: "4", vpc.amazonaws.com/efa: "1", hugepages-2Mi: 5120Mi, cpu: "40", memory: 200Gi }
+              requests: { nvidia.com/gpu: "4", vpc.amazonaws.com/efa: "1", hugepages-2Mi: 5120Mi, cpu: "40", memory: 200Gi }
+            securityContext: &securityContext
+              capabilities: { add: ["IPC_LOCK"] }
+            volumeMounts: &volumeMounts
+              - { name: fsx, mountPath: /root/models, subPath: miles-docs-validation/models }
+              - { name: fsx, mountPath: /root/datasets, subPath: miles-docs-validation/datasets }
+              - { name: fsx, mountPath: /root/shared_data, subPath: miles-docs-validation/shared_data }
+              - { name: dshm, mountPath: /dev/shm }
+              - { name: ray-logs, mountPath: /tmp/ray }
+            lifecycle: &lifecycle
+              preStop: { exec: { command: ["/bin/sh", "-c", "ray stop"] } }
+        volumes: &volumes
+          - name: fsx
+            persistentVolumeClaim:
+              claimName: fsx-lustre-pvc
+          - name: dshm
+            emptyDir: { medium: Memory, sizeLimit: 64Gi }
+          - { name: ray-logs, emptyDir: {} }
+  workerGroupSpecs:
+    - groupName: gpu-workers
+      replicas: 1
+      rayStartParams:
+        num-gpus: "4"
+      template:
+        spec:
+          nodeSelector: *nodeSelector
+          tolerations: *tolerations
+          containers:
+            - name: ray-worker
+              image: "${IMAGE_URI}"
+              env: *env
+              resources: *resources
+              securityContext: *securityContext
+              volumeMounts: *volumeMounts
+              lifecycle: *lifecycle
+          volumes: *volumes
