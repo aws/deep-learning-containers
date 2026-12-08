@@ -37,8 +37,8 @@ spec:
               - { containerPort: 6379, name: gcs-server }
               - { containerPort: 8265, name: dashboard }
             resources: &resources
-              limits:   { nvidia.com/gpu: "8", vpc.amazonaws.com/efa: "32", hugepages-2Mi: 5120Mi, cpu: "180", memory: 1800Gi }
-              requests: { nvidia.com/gpu: "8", vpc.amazonaws.com/efa: "32", hugepages-2Mi: 5120Mi, cpu: "180", memory: 1800Gi }
+              limits:   { nvidia.com/gpu: "8", vpc.amazonaws.com/efa: "32", cpu: "180", memory: 1800Gi }
+              requests: { nvidia.com/gpu: "8", vpc.amazonaws.com/efa: "32", cpu: "180", memory: 1800Gi }
             securityContext: &securityContext
               capabilities: { add: ["IPC_LOCK"] }
             volumeMounts: &volumeMounts
@@ -81,32 +81,32 @@ Four details matter:
 - Keep `rayStartParams.num-gpus` equal to the pod's `nvidia.com/gpu` limit, so Ray's view of capacity matches the kubelet's.
 - `/dev/shm` must be large: SGLang and Ray's object store share memory through it.
 
-`IPC_LOCK` and the huge pages are what EFA needs to register memory. Use `vpc.amazonaws.com/efa: "4"` on a `p4d.24xlarge` and `"16"` on a
-`p5en.48xlarge`.
+`IPC_LOCK` lets the processes lock the memory that EFA registers. Leave out a `hugepages-2Mi` request unless your nodes pre-allocate huge pages: a pod
+that requests them can't be scheduled on a node that has none. Use `vpc.amazonaws.com/efa: "4"` on a `p4d.24xlarge` and `"16"` on a `p5en.48xlarge`.
 
 Apply it and wait for the pods:
 
 ```bash
 kubectl apply -f raycluster.yml
-kubectl wait --for=condition=Ready pod -l ray.io/cluster=miles -n miles --timeout=900s
+kubectl wait --for=condition=Ready pod -l ray.io/cluster=miles -n miles --timeout=1800s
 HEAD_POD=$(kubectl get pod -n miles -l ray.io/cluster=miles,ray.io/node-type=head \
   -o jsonpath='{.items[0].metadata.name}')
 ```
 
 ## Staging the Model and Data
 
-Download and convert once from the head pod; every pod then reads the same files from the shared volume. The commands are those of the
-[EC2 quick start](ec2.md#quick-start-single-node), here for Qwen3-32B:
+Download and convert once from the head pod; every pod then reads the same files from the shared volume. The commands are the
+[EC2 quick start's](ec2.md#quick-start-single-node), with `torchrun` running the conversion on all 8 GPUs:
 
 ```bash
 kubectl exec -n miles "$HEAD_POD" -- bash -lc '
-  hf download Qwen/Qwen3-32B --local-dir /root/models/Qwen3-32B &&
+  hf download Qwen/Qwen3-4B --local-dir /root/models/Qwen3-4B &&
   hf download --repo-type dataset zhuzilin/dapo-math-17k --local-dir /root/datasets/dapo-math-17k &&
   hf download --repo-type dataset zhuzilin/aime-2024 --local-dir /root/datasets/aime-2024 &&
   cd /root/miles &&
-  read -ra MODEL_ARGS <<< "$(python3 miles/utils/external_utils/model_args_utils.py qwen3-32B)" &&
+  read -ra MODEL_ARGS <<< "$(python3 miles/utils/external_utils/model_args_utils.py qwen3-4B)" &&
   PYTHONPATH=/root/Megatron-LM torchrun --nproc-per-node 8 tools/convert_hf_to_torch_dist.py "${MODEL_ARGS[@]}" \
-    --hf-checkpoint /root/models/Qwen3-32B --save /root/models/Qwen3-32B_torch_dist'
+    --hf-checkpoint /root/models/Qwen3-4B --save /root/models/Qwen3-4B_torch_dist'
 ```
 
 ## Launching a Run
@@ -118,17 +118,19 @@ Launch the recipe from the head pod. `MILES_SCRIPT_EXTERNAL_RAY=1` makes the lau
 kubectl exec -n miles -it "$HEAD_POD" -- bash -lc '
   cd /root/miles &&
   MILES_SCRIPT_EXTERNAL_RAY=1 MASTER_ADDR=$(hostname -i) \
-    python scripts/run_qwen3_dense.py --model-name Qwen3-32B --num-nodes 2'
+    python scripts/run_qwen3_dense.py --model-name Qwen3-4B --num-nodes 2'
 ```
 
 Checkpoints go to `/root/shared_data/checkpoints` on the shared volume, so relaunching the same command resumes the run.
 
 ## Confirming EFA Is in Use
 
-The image's `/etc/nccl.conf` sets `NCCL_DEBUG=INFO`, so the first cross-node collective prints the transport NCCL chose:
+The image's `/etc/nccl.conf` sets `NCCL_DEBUG=INFO`, and Ray forwards every worker's output to the launcher, so the run's output shows the transport
+NCCL chose for each cross-node connection. `kubectl logs` doesn't: the pods log only `ray start`. Each pod also keeps the lines in its Ray logs:
 
 ```bash
-kubectl logs -n miles -l ray.io/cluster=miles --tail=-1 | grep -E "NET/OFI|via NET/"
+kubectl exec -n miles "$HEAD_POD" -- bash -c \
+  "grep -rhoE 'NET/OFI Selected provider is [a-z]+|via NET/[A-Za-z]+' /tmp/ray/session_latest/logs | sort | uniq -c"
 ```
 
 `NET/OFI Selected provider is efa` and `via NET/Libfabric` mean EFA carries the traffic; `via NET/Socket` means NCCL fell back to TCP. Then check that

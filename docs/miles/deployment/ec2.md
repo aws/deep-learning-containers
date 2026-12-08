@@ -96,6 +96,9 @@ docker run -d --name miles --gpus all \
   $IMAGE sleep infinity
 ```
 
+Download and convert the model into the shared filesystem once, from any one node's container, with the [quick start's](#quick-start-single-node)
+`hf download` and conversion commands (run them with `docker exec -it miles miles-entrypoint bash`).
+
 Start Ray on the head node, then join every other node to it, using each node's private IP. Run commands through `miles-entrypoint`, so the processes
 Ray starts get the CUDA forward-compatibility setup on hosts with older drivers:
 
@@ -111,13 +114,13 @@ docker exec miles miles-entrypoint ray start --address <head_private_ip>:6379 \
 
 Check that the cluster sees every GPU (`docker exec miles ray status`), then launch the recipe on the head node. `MILES_SCRIPT_EXTERNAL_RAY=1` tells
 the launcher to use the running cluster instead of starting its own, and `MASTER_ADDR` makes Ray and `torch.distributed` bind to the head's interface.
-`--num-nodes` sets how many nodes the trainer spans; the dense recipe below trains Qwen3-32B data-parallel across two nodes, and Miles'
-[model guides](https://github.com/radixark/miles/tree/main/docs/models) give the node counts of the larger recipes:
+`--num-nodes` sets how many nodes the trainer spans; the command below trains the quick start's Qwen3-4B recipe data-parallel across two nodes. Miles'
+[model guides](https://github.com/radixark/miles/tree/main/docs/models) give the node counts of the larger recipes, such as Qwen3-32B:
 
 ```bash
 docker exec -it -w /root/miles \
   -e MILES_SCRIPT_EXTERNAL_RAY=1 -e MASTER_ADDR=<head_private_ip> \
-  miles miles-entrypoint python scripts/run_qwen3_dense.py --model-name Qwen3-32B --num-nodes 2
+  miles miles-entrypoint python scripts/run_qwen3_dense.py --model-name Qwen3-4B --num-nodes 2
 ```
 
 With an external cluster, Miles cannot add the Ray worker-port flags it uses on hosts whose ephemeral port range overlaps Ray's; see "Ports on each
@@ -126,12 +129,38 @@ node" in Miles' [launch script guide](https://github.com/radixark/miles/blob/mai
 
 ### Verify EFA
 
-Run `all_reduce_perf` across the nodes before a long job. It is built against the image's EFA OpenMPI, so launch it with `mpirun` from the head
-container (with SSH between the containers, see below), or check the transport in a training job's output:
+Run `all_reduce_perf` across the nodes before a long job. `mpirun` starts the ranks on the other nodes over SSH, so first start an SSH server in every
+container. The image has no SSH host keys; generate them and use a spare port such as 2022, since `--network host` leaves port 22 to the host:
 
 ```bash
-docker exec miles mpirun -np 16 -N 8 -hostfile /root/shared_data/hosts.txt \
-  -x FI_PROVIDER=efa -x NCCL_DEBUG=INFO \
+# every node
+docker exec miles bash -c 'ssh-keygen -A && /usr/sbin/sshd -p 2022'
+```
+
+On the head node, create a key and point the SSH client at port 2022. Then authorize the key in every container; the shared filesystem carries it
+across:
+
+```bash
+# head node
+docker exec miles bash -c 'mkdir -p -m 700 /root/.ssh &&
+  ssh-keygen -q -t ed25519 -N "" -f /root/.ssh/id_ed25519 &&
+  cp /root/.ssh/id_ed25519.pub /root/shared_data/head_key.pub &&
+  printf "Host *\n  Port 2022\n  StrictHostKeyChecking accept-new\n" > /root/.ssh/config'
+
+# every node
+docker exec miles bash -c 'mkdir -p -m 700 /root/.ssh &&
+  cat /root/shared_data/head_key.pub >> /root/.ssh/authorized_keys'
+```
+
+Write a hostfile with every node's private IP, then run the test from the head node. `-x PATH -x LD_LIBRARY_PATH` pass the container's environment to
+the ranks that SSH starts on the other nodes:
+
+```bash
+docker exec miles bash -c 'printf "%s slots=8\n" <head_private_ip> <node_private_ip> > /root/shared_data/hosts.txt'
+
+docker exec miles miles-entrypoint mpirun -np 16 -N 8 --hostfile /root/shared_data/hosts.txt \
+  -x PATH -x LD_LIBRARY_PATH -x FI_PROVIDER=efa -x NCCL_DEBUG=INFO \
+  --mca pml '^cm' --mca btl tcp,self --mca btl_tcp_if_exclude lo,docker0 --bind-to none \
   /usr/local/bin/all_reduce_perf -b 8 -e 1G -f 2 -g 1
 ```
 
@@ -139,20 +168,12 @@ docker exec miles mpirun -np 16 -N 8 -hostfile /root/shared_data/hosts.txt \
 the `/dev/infiniband` devices and runs with `--network host`. Miles' own runs log the same lines, since the image's `/etc/nccl.conf` sets
 `NCCL_DEBUG=INFO`.
 
-## SSH Between Nodes
-
-The image ships an OpenSSH server for MPI launches but no host keys. Generate them and start the server on a spare port such as 2022 (`--network host`
-leaves port 22 to the host), and add your public key to `/root/.ssh/authorized_keys`:
-
-```bash
-docker exec miles bash -c 'ssh-keygen -A && /usr/sbin/sshd -p 2022'
-```
-
-Restrict access to the cluster's security group and supply your own keys and hardening.
+Only the head node's key is authorized. Restrict port 2022 to the cluster's security group.
 
 ## Using Your Own Miles Branch
 
-Mount your checkout over the bundled one; the packages are editable installs, so the mounted tree is imported as is:
+Mount your checkout over the bundled one, next to the quick start's other `docker run` flags. The packages are editable installs, so the mounted tree
+is imported as is:
 
 ```bash
 docker run ... -v $(pwd)/miles:/root/miles $IMAGE /bin/bash
