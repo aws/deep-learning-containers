@@ -87,6 +87,12 @@ if [ -f "${TEST_TXT}" ]; then
 fi
 cat "${IMAGE_FREEZE}" >> "${PREFERENCES}"
 
+# Strip torch-ecosystem local-version suffixes (+cu132, +cu130, etc.) from preferences.
+# uv pip compile with --torch-backend resolves these itself; a pinned local version like
+# torchaudio==2.11.1+cu132 makes the resolver fail ("no version of torchaudio==2.11.1")
+# because PyPI has no such exact version -- the +cu132 wheels live on the PyTorch index.
+sed -i -E 's/^(torch(audio|vision|codec|rec)?==.*)(\+cu[0-9]+)/\1/' "${PREFERENCES}"
+
 cp "${PREFERENCES}" "${TEST_TXT}"
 PYVER="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
 uv pip compile "${TEST_IN}" -o "${TEST_TXT}" --index-strategy unsafe-best-match --torch-backend cu130 --python-platform x86_64-manylinux_2_28 --python-version "${PYVER}" --prerelease=if-necessary
