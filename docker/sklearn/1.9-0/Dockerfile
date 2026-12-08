@@ -97,9 +97,9 @@ COPY docker/sklearn/resources/patches/decoder.py /opt/venv/lib64/python${PYTHON_
 # (CVE-2026-0994). Both ship the same aialgs.data schema and are regenerated from
 # resources/patches/record.proto with protoc 25 (byte-identical descriptor).
 # protoc 25 ("builder"-style) gencode is deliberate: it runs on protobuf 3.20.x
-# through 5.x, so the test image — where pip resolves protobuf back down to
-# 3.20.3 under sagemaker-training's <=3.20.3 cap — keeps working. protoc >=27
-# gencode would hard-fail there on `from google.protobuf import runtime_version`.
+# through 5.x, so it keeps working if a user's requirements pull protobuf back
+# down to 3.x. protoc >=27 gencode would hard-fail there on
+# `from google.protobuf import runtime_version`.
 COPY docker/sklearn/resources/patches/record_pb2.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_containers/record_pb2.py
 COPY docker/sklearn/resources/patches/record_pb2.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_training/record_pb2.py
 

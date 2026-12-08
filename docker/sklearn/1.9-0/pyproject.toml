@@ -18,7 +18,7 @@ dependencies = [
     "PyYAML==6.0.3",
     "requests==2.33.0",
     "setuptools>=80.9.0,<81",
-    "protobuf==5.29.6",  # CVE-2026-0994; record_pb2 regenerated with protoc 29 in the Dockerfile
+    "protobuf==5.29.6",  # CVE-2026-0994; record_pb2 regenerated with protoc 25 in the Dockerfile
     "cryptography>=50.0.0",
     "pillow>=13.0.0",
     "certifi>=2026.10.19",
