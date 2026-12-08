@@ -4,9 +4,9 @@ Changelog for the Amazon Linux 2023-based Miles DLC images.
 
 * * *
 
-## v1.0 — 2026-12-08
+## 0.2.0 — 2026-12-08
 
-**Miles:** 0.2.0 ([v0.2.0](https://github.com/radixark/miles/releases/tag/v0.2.0))
+**Miles release:** [v0.2.0](https://github.com/radixark/miles/releases/tag/v0.2.0) · **DLC version:** v1.0
 
 **Tags:** `0.2.0-gpu-py312-cu130-amzn2023-ec2` · `0.2.0-gpu-py312-cu130-amzn2023-ec2-v1.0` · `0.2-gpu-py312-cu130-amzn2023-ec2` ·
 `0.2-gpu-py312-cu130-amzn2023-ec2-v1`
