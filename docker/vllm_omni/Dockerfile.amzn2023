@@ -189,6 +189,8 @@ RUN --mount=type=cache,target=/root/.cache/ccache --mount=type=cache,target=/roo
 # Build the DeepEP wheel from the AWS EFA fork. Its setup.py compiles both the legacy NVSHMEM
 # backend and the NCCL/GIN (EFA) backend and finds them from pip-wheel metadata / EP_NCCL_ROOT_DIR,
 # so install those wheels first, then build into the dist dir the runtime stage copies from.
+# CUDA_HOME is pinned because the venv now has a pip nvcc in /opt/venv/bin; without it torch
+# picks CUDA_HOME=/opt/venv and mixes that nvcc with the /usr/local/cuda headers.
 ARG DEEPEP_REPO
 ARG DEEPEP_COMMIT_HASH
 ARG NCCL_VERSION
@@ -202,7 +204,8 @@ RUN --mount=type=cache,target=/root/.cache/uv CUDA_MAJOR=$(echo $CUDA_VERSION | 
   && git -C /tmp/deepep submodule update --init --recursive \
   && mkdir -p /tmp/ep_kernels_workspace/dist \
   && cd /tmp/deepep \
-  && EP_NCCL_ROOT_DIR="/opt/venv/lib/python${PYTHON_VERSION}/site-packages/nvidia/nccl" \
+  && CUDA_HOME=/usr/local/cuda \
+    EP_NCCL_ROOT_DIR="/opt/venv/lib/python${PYTHON_VERSION}/site-packages/nvidia/nccl" \
     LIBRARY_PATH="/opt/venv/lib/python${PYTHON_VERSION}/site-packages/nvidia/nccl/lib:/usr/local/cuda/lib64/stubs:/usr/local/cuda/targets/x86_64-linux/lib/stubs:${LIBRARY_PATH}" \
     LD_LIBRARY_PATH="/opt/venv/lib/python${PYTHON_VERSION}/site-packages/nvidia/nccl/lib:${LD_LIBRARY_PATH}" \
     DISABLE_AGGRESSIVE_PTX_INSTRS=1 \
