@@ -92,14 +92,8 @@ RUN dnf remove -y kernel-headers gcc gcc-c++ make cpp || true \
 # Patch sagemaker-inference decoder.py (CWE-502 fix)
 COPY docker/sklearn/resources/patches/decoder.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_inference/decoder.py
 
-# Replace the protoc-3.x record_pb2 gencode shipped by sagemaker-containers and
-# sagemaker-training, which protobuf>=4 rejects, so protobuf can be upgraded
-# (CVE-2026-0994). Both ship the same aialgs.data schema and are regenerated from
-# resources/patches/record.proto with protoc 25 (byte-identical descriptor).
-# protoc 25 ("builder"-style) gencode is deliberate: it runs on protobuf 3.20.x
-# through 5.x, so it keeps working if a user's requirements pull protobuf back
-# down to 3.x. protoc >=27 gencode would hard-fail there on
-# `from google.protobuf import runtime_version`.
+# protobuf>=4 can't load the old record_pb2 these packages ship (CVE-2026-0994 fix needs protobuf 5);
+# swap in one regenerated from patches/record.proto with protoc 25, which also loads on protobuf 3.x.
 COPY docker/sklearn/resources/patches/record_pb2.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_containers/record_pb2.py
 COPY docker/sklearn/resources/patches/record_pb2.py /opt/venv/lib64/python${PYTHON_VERSION}/site-packages/sagemaker_training/record_pb2.py
 
