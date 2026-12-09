@@ -9,6 +9,7 @@ ongoing security patching.
 | --- | --- | --- | --- | --- |
 | {{ ec2_short }} / {{ eks_short }} | x86_64 | GPU (CUDA) | `public.ecr.aws/deep-learning-containers/vllm:server-cuda` | 8000 |
 | {{ sagemaker }} | x86_64 | GPU (CUDA) | `public.ecr.aws/deep-learning-containers/vllm:server-sagemaker-cuda` | 8080 |
+| {{ ec2_short }} / {{ eks_short }} | ARM64 | GPU (CUDA) | `public.ecr.aws/deep-learning-containers/vllm-arm64:server-cuda` | 8000 |
 | {{ ec2_short }} / {{ eks_short }} | ARM64 (Graviton) | CPU | `public.ecr.aws/deep-learning-containers/vllm-arm64:server-cpu` | 8000 |
 | {{ sagemaker }} | ARM64 (Graviton) | CPU | `public.ecr.aws/deep-learning-containers/vllm-arm64:server-sagemaker-cpu` | 8080 |
 
@@ -27,6 +28,12 @@ In addition to vLLM and its core stack (PyTorch, CUDA 13.0, NCCL, Python 3.12), 
 
 The SageMaker image additionally includes [standard-supervisor](https://github.com/aws/model-hosting-container-standards) for process auto-recovery,
 custom handlers, and dependency installation. See [{{ sagemaker }} Deployment](deployment/sagemaker.md) for details.
+
+### ARM64 GPU Image
+
+The `vllm-arm64:server-cuda` image runs on arm64 GPU instances such as GB200. It is built from the same Dockerfile and vLLM source as the x86 GPU
+images, with FlashInfer, DeepEP, NIXL, Mooncake and EFA, and kernels for sm 9.0, 10.0 and 10.3. It is available for EC2 only. See
+[ARM64 GPU](deployment/ec2.md#arm64-gpu) for usage.
 
 ### Graviton (ARM64 CPU) Images
 

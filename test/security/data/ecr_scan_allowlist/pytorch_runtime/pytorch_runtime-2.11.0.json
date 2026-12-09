@@ -1,1 +1,7 @@
-[]
+[
+    {
+        "vulnerability_id": "CVE-2025-3000",
+        "reason": "torch 2.11.0 is the image's framework version, pinned in the image config and pyproject.toml; the fix is only in torch 2.13.0 (no 2.11.x patch release), so it can't be bumped without changing the framework version",
+        "review_by": "2027-03-09"
+    }
+]

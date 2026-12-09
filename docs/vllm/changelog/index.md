@@ -1,7 +1,27 @@
 # Changelog
 
 Changelog for the Amazon Linux 2023-based vLLM images (`vllm`: `server-cuda`, `server-sagemaker-cuda`; `vllm-arm64`: `server-cpu`,
-`server-sagemaker-cpu`).
+`server-sagemaker-cpu`, `server-cuda`).
+
+* * *
+
+## v1.0.0 — 2026-12-08 (ARM64 GPU)
+
+**Tags:** `server-cuda-v1.0`
+
+**vLLM source:** [v0.34.0](https://github.com/vllm-project/vllm/releases/tag/v0.34.0) (`0.34.0+amzn2023.62d4bc3c`)
+
+**Bundled versions:** CUDA 13.0.2 · Python 3.12 · FlashInfer 0.7.3 · DeepEP
+[874779c](https://github.com/amazon-contributing/DeepEP/commit/874779c9ccd2294b56304bd6cc5f138f1f71d097) · NCCL 2.31.2 · Mooncake 0.3.14
+
+### Highlights
+
+- **Initial release** of vLLM for arm64 GPU instances on EC2 (GB200), built from source from the same Dockerfile as the x86 images, with kernels for
+  sm 9.0, 10.0 and 10.3 ([#7082](https://github.com/aws/deep-learning-containers/pull/7082),
+  [#7125](https://github.com/aws/deep-learning-containers/pull/7125))
+- **64 KB page kernels:** every shared library is aligned for 64 KB pages, so the image runs on hosts with 64 KB page kernels
+- **Multi-node:** DeepEP over EFA, and Mooncake 0.3.14 with the EFA and MNNVL transports
+- **EC2 only:** there is no SageMaker AI variant of this image
 
 * * *
 

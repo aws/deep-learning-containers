@@ -1,6 +1,22 @@
 # Changelog
 
-Changelog for the Amazon Linux 2023-based PyTorch images (`2.14-cu133-amzn2023`, `2.14-cpu-amzn2023`, and the corresponding `*-sagemaker` variants).
+Changelog for the Amazon Linux 2023-based PyTorch images (`2.15-cu134-amzn2023`, `2.15-cpu-amzn2023`, and the corresponding `*-sagemaker` variants).
+
+* * *
+
+## PyTorch 2.15 — 2026-12-07
+
+**Tags:** `2.15-cu134-amzn2023` · `2.15-cpu-amzn2023` · `2.15-cu134-amzn2023-sagemaker` · `2.15-cpu-amzn2023-sagemaker`
+
+**Bundled versions:** PyTorch 2.15.0 · `torchvision` 0.29.2 · `torchaudio` 2.11.1 · CUDA 13.4.3 · Python 3.12 · NCCL 2.30.7 · EFA 1.52.0 · GDRCopy 2.7
+· flash-attn 2.8.3.post2 · Transformer Engine 2.21.0 · DeepSpeed 0.20.0
+
+### Highlights
+
+- Bumped PyTorch to 2.15.0, with `torchvision` 0.29.2 and `torchaudio` 2.11.1
+- GPU image moves to the `cu134` wheels on a CUDA 13.4.3 base; upstream no longer builds `cu130` wheels
+- EFA upgraded to 1.52.0 and GDRCopy to 2.7; flash-attn 2.8.3.post2
+- Transformer Engine upgraded to 2.21.0 and DeepSpeed to 0.20.0
 
 * * *
 

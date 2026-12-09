@@ -29,6 +29,8 @@ if [ $# -eq 0 ] || [ "$1" = "serve" ]; then
     fi
 
     # Start Ray cluster with detected GPU count
+    # Ray 2.61+ requires an auth token; create one and discard the printed copy so it isn't logged.
+    ray get-auth-token --generate >/dev/null
     ray start --head --port=6379 --include-dashboard=False --num-gpus=${NUM_GPUS}
     sleep 5
 

@@ -89,28 +89,10 @@ cat "${IMAGE_FREEZE}" >> "${PREFERENCES}"
 
 cp "${PREFERENCES}" "${TEST_TXT}"
 PYVER="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
-# Add the PyTorch index matching the image's torch build (2.14.0+cu130 -> cu130) as an EXTRA
-# index rather than passing --torch-backend. --torch-backend makes uv take torch, torchaudio and
-# torchvision from that one index only, which breaks whenever upstream pins a companion version
-# the image's index never got: vLLM 0.35.0 pins torchaudio==2.11.1 / torchvision==0.29.2, which
-# exist only on cu132 and as CUDA-agnostic py3-none wheels on PyPI, while the image ships
-# torch 2.14.0+cu130. With an extra index plus unsafe-best-match, torch stays on the image's
-# +cu130 build (it is a preference above) and the companions resolve from PyPI. Switching the
-# backend to upstream's cu132 instead would replace the torch under test.
-TORCH_BACKEND="$(python -c '
-import torch
-local = torch.__version__.partition("+")[2]
-if local.startswith(("cu", "cpu", "rocm", "xpu")):
-    print(local)
-elif torch.version.cuda:
-    print("cu" + "".join(torch.version.cuda.split(".")[:2]))
-else:
-    print("cpu")
-')"
-TORCH_INDEX="https://download.pytorch.org/whl/${TORCH_BACKEND}"
-echo "PyTorch extra index ${TORCH_INDEX} selected from torch $(python -c 'import torch; print(torch.__version__, torch.version.cuda)')"
-uv pip compile "${TEST_IN}" -o "${TEST_TXT}" --index-strategy unsafe-best-match --extra-index-url "${TORCH_INDEX}" --python-platform x86_64-manylinux_2_28 --python-version "${PYVER}" --prerelease=if-necessary
-uv pip install $UV_FLAGS -r vllm_source/requirements/dev.txt --index-strategy unsafe-best-match --extra-index-url "${TORCH_INDEX}"
+# cu130 as an extra index (not --torch-backend) so torch-family pins only on PyPI, e.g.
+# torchaudio 2.11.1, still resolve, matching how the image installs them.
+uv pip compile "${TEST_IN}" -o "${TEST_TXT}" --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cu130 --python-platform x86_64-manylinux_2_28 --python-version "${PYVER}" --prerelease=if-necessary
+uv pip install $UV_FLAGS -r vllm_source/requirements/dev.txt --torch-backend=auto
 uv pip install $UV_FLAGS pytest pytest-asyncio
 # vllm_test_utils may be a package or may not exist in newer versions
 if [ -d vllm_source/tests/vllm_test_utils ]; then
