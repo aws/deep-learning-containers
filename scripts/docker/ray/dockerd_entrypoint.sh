@@ -27,6 +27,8 @@ export RAY_SERVE_HTTP_HOST="${RAY_SERVE_HTTP_HOST:-127.0.0.1}"
 SERVE_PORT="${RAY_SERVE_HTTP_PORT:-8000}"
 
 # Start Ray cluster (env var must be set before this so Serve binds correctly)
+# Ray 2.61+ requires an auth token; create one and discard the printed copy so it isn't logged.
+ray get-auth-token --generate >/dev/null
 ray start --head --port=6379 --include-dashboard=False --num-gpus=${NUM_GPUS}
 sleep 5
 
