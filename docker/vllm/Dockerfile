@@ -45,6 +45,10 @@ RUN uv pip install --system \
   "dnspython>=2.9.2" \
   && uv cache clean
 
+# lmcache 0.5.6 is the last release with the adapter vLLM's LMCacheConnectorV1 imports.
+RUN uv pip install --system "lmcache==0.5.6" \
+  && uv cache clean
+
 # Audio deps for voxtral / ASR serving (mistral_common is an optional import in vLLM 0.24.0)
 RUN uv pip install --system \
   av scipy soundfile "mistral_common[audio]" \
