@@ -13,6 +13,7 @@ nav:
     - llama.cpp: llama-cpp
     - Strands Decider: strands-decider
     - NVIDIA Dynamo: dynamo
+    - Miles: miles
     - PyTorch: pytorch
     - TensorFlow: tensorflow
     - Base: base

@@ -88,6 +88,7 @@ display_names:
     llama-cpp-arm64: "llama.cpp ARM64"
     strands-decider: "Strands Decider"
     dynamo: "NVIDIA Dynamo"
+    miles: "Miles"
     pytorch-training: "PyTorch Training"
     pytorch-training-arm64: "PyTorch Training ARM64"
     pytorch-inference: "PyTorch Inference"
@@ -222,6 +223,7 @@ image_categories:
     repositories:
       - ray
       - ray-train
+      - miles
       - pytorch
       - pytorch-training
       - pytorch-inference
@@ -274,6 +276,7 @@ table_order:
   - ray
   - ray-llm
   - ray-train
+  - miles
   - sglang
   - sglang-server
   - vllm
