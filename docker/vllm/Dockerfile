@@ -43,6 +43,7 @@ RUN uv pip install --system \
   "certifi>=2026.10.18" \
   "uv>=0.13.4" \
   "dnspython>=2.9.2" \
+  "urllib3>=2.8.0" \
   && uv cache clean
 
 # Audio deps for voxtral / ASR serving (mistral_common is an optional import in vLLM 0.24.0)
