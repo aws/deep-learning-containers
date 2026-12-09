@@ -87,15 +87,14 @@ if [ -f "${TEST_TXT}" ]; then
 fi
 cat "${IMAGE_FREEZE}" >> "${PREFERENCES}"
 
-# Strip torch-ecosystem local-version suffixes (+cu132, +cu130, etc.) from preferences.
-# uv pip compile with --torch-backend resolves these itself; a pinned local version like
-# torchaudio==2.11.1+cu132 makes the resolver fail ("no version of torchaudio==2.11.1")
-# because PyPI has no such exact version -- the +cu132 wheels live on the PyTorch index.
-sed -i -E 's/^(torch(audio|vision|codec|rec)?==.*)(\+cu[0-9]+)/\1/' "${PREFERENCES}"
-
 cp "${PREFERENCES}" "${TEST_TXT}"
 PYVER="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
-uv pip compile "${TEST_IN}" -o "${TEST_TXT}" --index-strategy unsafe-best-match --torch-backend cu130 --python-platform x86_64-manylinux_2_28 --python-version "${PYVER}" --prerelease=if-necessary
+# Resolve torch-family packages against the PyTorch index matching the CUDA build the image
+# ships (e.g. torch 2.11 is cu132-only), not a hardcoded one: --torch-backend restricts
+# torch/torchaudio/torchvision to that single index, so a stale value makes upstream's
+# exact pins unsatisfiable ("no version of torchaudio==2.11.1").
+TORCH_BACKEND="$(python -c 'import torch; c = torch.version.cuda; print("cu" + "".join(c.split(".")[:2]) if c else "cpu")')"
+uv pip compile "${TEST_IN}" -o "${TEST_TXT}" --index-strategy unsafe-best-match --torch-backend "${TORCH_BACKEND}" --python-platform x86_64-manylinux_2_28 --python-version "${PYVER}" --prerelease=if-necessary
 uv pip install $UV_FLAGS -r vllm_source/requirements/dev.txt --torch-backend=auto
 uv pip install $UV_FLAGS pytest pytest-asyncio
 # vllm_test_utils may be a package or may not exist in newer versions
