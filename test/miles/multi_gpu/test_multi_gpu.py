@@ -3,7 +3,8 @@
 Launches one GPU instance from a capacity reservation (the first instance type in
 MULTI_GPU_INSTANCE_TYPES with free capacity wins), then runs each payload in scripts/
 inside the image under test, across every GPU the instance has, followed by upstream's
-short GRPO, checkpoint-resume and SFT runs from the Miles checkout in the image.
+short GRPO runs from the Miles checkout in the image and, for the EC2 image
+(MILES_CUSTOMER_TYPE=ec2), its checkpoint-resume and SFT runs.
 
 Usage:
     TEST_IMAGE_URI=<ecr-image-uri> MILES_TEST_MODEL_DIR=<hf-model-dir> [HF_TOKEN=<token>] \
@@ -140,6 +141,9 @@ def test_upstream_grpo_run(gpu_host, script):
     run_upstream_test(gpu_host, f"tests/e2e/short/{script}")
 
 
+# The SageMaker image has the same training stack, so only the EC2 image spends GPU time
+# on these.
+@pytest.mark.skipif(os.environ.get("MILES_CUSTOMER_TYPE") != "ec2", reason="EC2 image only")
 @pytest.mark.parametrize(
     "script",
     [

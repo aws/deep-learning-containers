@@ -40,6 +40,7 @@ jobs:
     outputs:
       image-uri: ${{ steps.image.outputs.image-uri }}
       image-exists: ${{ steps.check.outputs.exists }}
+      customer-type: ${{ steps.config.outputs.customer-type }}
     steps:
       - uses: actions/checkout@v6
 
@@ -59,11 +60,18 @@ jobs:
         with:
           image-uri: ${{ steps.image.outputs.image-uri }}
 
+      - name: Read customer type
+        id: config
+        env:
+          CONFIG_FILE: ${{ inputs.config-file }}
+        run: echo "customer-type=$(yq '.metadata.customer_type' "${CONFIG_FILE}")" >> "${GITHUB_OUTPUT}"
+
   # The runner launches two EFA instances and drives them over SSH; see
   # test/test_utils/efa_helpers.py. The GRPO run downloads its model and data from Hugging
-  # Face, as upstream CI does.
+  # Face, as upstream CI does. Only the EC2 image runs it: the SageMaker image has the
+  # same training stack.
   multi-node-test:
-    if: ${{ needs.preflight.outputs.image-exists == 'true' }}
+    if: ${{ needs.preflight.outputs.image-exists == 'true' && needs.preflight.outputs.customer-type == 'ec2' }}
     needs: [preflight]
     runs-on:
       - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}

@@ -2,9 +2,11 @@
 
 # Miles AL2023 training DLC.
 #
-# Target:
-#   ec2  EC2 training image that mirrors the radixark/miles release image. Other
-#        targets, such as a SageMaker Training one, build on the base stage.
+# Targets:
+#   ec2        EC2 training image that mirrors the radixark/miles release image.
+#   sagemaker  SageMaker Training image: ec2 plus MLflow tracking for SageMaker
+#              managed MLflow, from uv.lock's sagemaker group. The SageMaker
+#              Training adapter is added in a follow-up change.
 #
 # Third-party Python packages, including the Miles release wheels, install from
 # the hash-pinned docker/miles/v${MILES_VERSION}/uv.lock. Framework sources
@@ -663,6 +665,20 @@ RUN PATH="/opt/venv/bin:${PATH}" \
   && touch /root/THIRD_PARTY_SOURCE_CODE_URLS
 
 
+# ── Stage: builder-oss-sagemaker ─────────────────────────────────────────────
+# The sagemaker target's Python license record: it also covers the uv.lock
+# sagemaker group, which that target installs on top of the base set.
+FROM builder-oss AS builder-oss-sagemaker
+
+COPY --from=framework-final /opt/aws/dlc/python /opt/aws/dlc/python
+COPY scripts/docker/common/setup_oss_compliance.sh /tmp/setup_oss_compliance.sh
+
+RUN --mount=type=cache,target=/root/.cache/uv cd /opt/aws/dlc/python \
+  && export PATH="/opt/venv/bin:${PATH}" UV_PROJECT_ENVIRONMENT=/opt/venv \
+  && uv sync --frozen --inexact --only-group sagemaker --link-mode=copy \
+  && bash /tmp/setup_oss_compliance.sh python3
+
+
 # ── Stage: runtime-base ──────────────────────────────────────────────────────
 FROM nvidia/cuda:${CUDA_VERSION}-runtime-amzn2023 AS runtime-base
 
@@ -800,8 +816,8 @@ RUN git clone --filter=blob:none https://github.com/NVIDIA/nccl-tests.git \
 
 
 # ── Stage: base ──────────────────────────────────────────────────────────────
-# Everything the image targets share. Each target applies its own security
-# updates and runs the image gate after its last installer.
+# Everything the ec2 and sagemaker targets share. Each target applies its own
+# security updates and runs the image gate after its last installer.
 FROM runtime-base AS base
 
 ARG MILES_VERSION
@@ -961,6 +977,58 @@ RUN echo "security-cache-refresh=${CACHE_REFRESH}" >/dev/null \
 # Check the finished image, then drop the check scripts; they are build tooling.
 # The records they read stay in /opt/aws/dlc.
 RUN /opt/aws/dlc/validate_image.sh \
+  && rm -f /opt/aws/dlc/validate_image.sh /opt/aws/dlc/validate_pip_check.py \
+    /opt/aws/dlc/validate_uv_lock.py /opt/aws/dlc/validate_wheel_artifacts.py \
+  && rm -rf /root/.cache /tmp/* /var/cache/dnf
+
+
+# ── Stage: sagemaker ─────────────────────────────────────────────────────────
+# SageMaker Training mounts inputs, outputs and code under /opt/ml. The adapter
+# that maps the SageMaker Training contract onto a Miles launch is added in a
+# follow-up change. Install it before the final check step so the checks cover
+# it.
+FROM base AS sagemaker
+
+ARG MILES_VERSION
+ARG CACHE_REFRESH=0
+ARG SGLANG_COMMIT
+ARG TORCHTITAN_COMMIT
+ARG MOONCAKE_VERSION
+
+LABEL org.opencontainers.image.title="Miles ${MILES_VERSION} AL2023 SageMaker training DLC"
+LABEL org.opencontainers.image.description="Miles ${MILES_VERSION} SageMaker Training image with EFA and multi-architecture CUDA kernels"
+
+RUN mkdir -p /opt/ml/input/data /opt/ml/model /opt/ml/output /opt/ml/code
+
+# MLflow tracking, from uv.lock's sagemaker group: mlflow-skinny and
+# sagemaker-mlflow, the plugin that takes a SageMaker managed MLflow tracking
+# server's ARN as the tracking URI and signs each request with SigV4. Shared
+# dependencies are already installed at their locked versions, and --inexact
+# leaves the rest of the environment, source builds included, as it is.
+COPY --from=builder-oss-sagemaker /root/PYTHON_PACKAGES_LICENSES /root/PYTHON_PACKAGES_LICENSES
+RUN --mount=type=cache,target=/root/.cache/uv cd /opt/aws/dlc/python \
+  && UV_PROJECT_ENVIRONMENT=/opt/venv uv sync --frozen --inexact --only-group sagemaker \
+    --compile-bytecode --link-mode=copy
+
+# The license record copied above is the shared generator's again; fill its gaps
+# for this target's packages as the base stage did.
+COPY scripts/docker/miles/complete_oss_records.py /tmp/complete_oss_records.py
+RUN python -I /tmp/complete_oss_records.py \
+  --licenses-dir /usr/local/share/licenses/python-packages \
+  --sglang-commit "${SGLANG_COMMIT}" \
+  --torchtitan-commit "${TORCHTITAN_COMMIT}" \
+  --mooncake-version "${MOONCAKE_VERSION}" \
+  && rm /tmp/complete_oss_records.py
+
+# Apply security updates after every OS installer.
+RUN echo "security-cache-refresh=${CACHE_REFRESH}" >/dev/null \
+  && dnf upgrade -y --security --releasever latest \
+  && dnf clean all \
+  && rm -rf /var/cache/dnf
+
+# Check the finished image, then drop the check scripts; they are build tooling.
+# The records they read stay in /opt/aws/dlc.
+RUN /opt/aws/dlc/validate_image.sh --group sagemaker \
   && rm -f /opt/aws/dlc/validate_image.sh /opt/aws/dlc/validate_pip_check.py \
     /opt/aws/dlc/validate_uv_lock.py /opt/aws/dlc/validate_wheel_artifacts.py \
   && rm -rf /root/.cache /tmp/* /var/cache/dnf
