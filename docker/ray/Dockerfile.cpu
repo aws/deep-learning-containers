@@ -50,7 +50,10 @@ RUN --mount=type=cache,target=/root/.cache/uv cd /tmp/deps \
   && rm -rf /tmp/deps \
   # ray_dist.jar is for Ray Java workers, unused in this Python-only image. Dropped here
   # so it never reaches the runtime stage, along with its bundled Java dependencies.
-  && rm -f /usr/local/lib/python*/site-packages/ray/jars/ray_dist.jar
+  && rm -f /usr/local/lib/python*/site-packages/ray/jars/ray_dist.jar \
+  # Empty Ray's bundled agent deps so the runtime-env agent uses aiohttp from uv.lock.
+  && AGENT_LIBS=$(echo /usr/local/lib/python*/site-packages/ray/_private/runtime_env/agent/thirdparty_files) \
+  && test -d "${AGENT_LIBS}/aiohttp" && rm -r "${AGENT_LIBS}" && mkdir "${AGENT_LIBS}"
 
 
 #############
@@ -70,7 +73,7 @@ LABEL dlc_minor_version="${DLC_MINOR_VERSION}"
 ARG PYTHON_VERSION=3.13.12
 ARG PYTHON_SHORT_VERSION=3.13
 ARG FRAMEWORK="ray"
-ARG FRAMEWORK_VERSION="2.59.0"
+ARG FRAMEWORK_VERSION="2.61.0"
 ARG CONTAINER_TYPE="inference"
 ARG FFMPEG_VERSION=n8.0.1
 
