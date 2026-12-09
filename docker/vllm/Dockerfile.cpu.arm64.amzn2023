@@ -256,6 +256,6 @@ COPY ./scripts/docker/vllm/cpu_sagemaker_entrypoint.sh /usr/local/bin/sagemaker_
 COPY ./scripts/docker/vllm/sagemaker_serve.py /usr/local/bin/sagemaker_serve.py
 COPY ./scripts/docker/vllm/sagemaker_args.py /usr/local/bin/sagemaker_args.py
 RUN chmod +x /usr/local/bin/vllm_cpu_env.sh /usr/local/bin/sagemaker_entrypoint.sh
-ENV PYTHONPATH="/usr/local/bin:${PYTHONPATH}"
+ENV PYTHONPATH="/usr/local/bin${PYTHONPATH:+:${PYTHONPATH}}"
 
 ENTRYPOINT ["/usr/local/bin/sagemaker_entrypoint.sh"]
