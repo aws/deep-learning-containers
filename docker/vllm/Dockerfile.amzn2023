@@ -356,6 +356,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     if [ "$INSTALL_KV_CONNECTORS" = "true" ]; then \
         uv pip freeze | grep -E '^(torch|torchaudio|torchvision|triton|cuda-bindings|cuda-python|cuda-toolkit)==' >/tmp/kv-constraints.txt; \
         echo "mooncake-transfer-engine==${MOONCAKE_VERSION}" >>/tmp/kv-constraints.txt; \
+        # lmcache 0.5.6 is the last release with the adapter vLLM's LMCacheConnectorV1 imports.
+        echo "lmcache==0.5.6" >>/tmp/kv-constraints.txt; \
         uv pip install -c /tmp/kv-constraints.txt -r /tmp/kv_connectors.txt --no-build || ( \
             dnf install -y --setopt=install_weak_deps=False \
                 libcusparse-devel-${CUDA_DASH} \
