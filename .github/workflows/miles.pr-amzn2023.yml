@@ -137,11 +137,6 @@ jobs:
         with:
           pattern: ".github/config/image/miles/*-amzn2023.yml"
 
-  # Build on every run until the first release: without a build, the tests fall back
-  # to metadata.prod_image, which doesn't exist yet, so every suite would skip and
-  # pass. After the release, set build from build-change as the other callers do.
-  # Until then a test-only change still runs only the suites it touches, and the
-  # pipeline's check job skips suites that already passed on the same image.
   pipeline:
     needs: [check-changes, discover]
     strategy:
@@ -152,7 +147,7 @@ jobs:
     with:
       config-file: ${{ matrix.config_file }}
       tag-suffix: pr-${{ github.event.pull_request.number }}
-      build: true
+      build: ${{ needs.check-changes.outputs.build-change == 'true' }}
       run-sanity-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.sanity-test-change == 'true' }}
       run-security-test: ${{ needs.check-changes.outputs.build-change == 'true' || needs.check-changes.outputs.security-test-change == 'true' }}
       run-telemetry-test: ${{ needs.check-changes.outputs.build-change == 'true' }}
