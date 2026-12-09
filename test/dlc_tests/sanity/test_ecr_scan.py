@@ -299,6 +299,12 @@ def helper_function_for_leftover_vulnerabilities_from_enhanced_scanning(
     common_allowlist = ECREnhancedScanVulnerabilityList(
         minimum_severity=CVESeverity[minimum_sev_threshold]
     )
+    # The two allowlists above keep only entries at or above minimum_sev_threshold, because this
+    # test fails only on those. The daily scanner applies the allowlist uploaded below and also
+    # holds MEDIUM CVEs to an SLA, so it gets every entry from the same files.
+    daily_scan_allowlist = ECREnhancedScanVulnerabilityList(
+        minimum_severity=CVESeverity["UNDEFINED"]
+    )
     common_allowlist_path = os.path.join(
         os.sep, get_cloned_folder_path(), "data", "common-ecr-scan-allowlist.json"
     )
@@ -315,6 +321,7 @@ def helper_function_for_leftover_vulnerabilities_from_enhanced_scanning(
         # Check if image Scan Allowlist Path exists
         if os.path.exists(image_scan_allowlist_path) and allowlist_removal_enabled:
             image_scan_allowlist.construct_allowlist_from_file(image_scan_allowlist_path)
+            daily_scan_allowlist.construct_allowlist_from_file(image_scan_allowlist_path)
             LOGGER.info(
                 f"[Allowlist] Using allowlist at location {image_scan_allowlist_path} to skip {image_scan_allowlist.get_summarized_info()}"
             )
@@ -328,6 +335,7 @@ def helper_function_for_leftover_vulnerabilities_from_enhanced_scanning(
         and not is_generic_image()
     ):
         common_allowlist.construct_allowlist_from_file(common_allowlist_path)
+        daily_scan_allowlist.construct_allowlist_from_file(common_allowlist_path)
         image_scan_allowlist = image_scan_allowlist + common_allowlist
         LOGGER.info(
             f"[Common Allowlist] Extracted common allowlist from {common_allowlist_path} with vulns: {common_allowlist.get_summarized_info()}"
@@ -404,6 +412,8 @@ def helper_function_for_leftover_vulnerabilities_from_enhanced_scanning(
         and not is_generic_image()
         and not skip_upload(image)
     ):
+        # A union keeps only the left operand's severity range, so the full-severity list goes first.
+        allowlist_for_daily_scans = daily_scan_allowlist + allowlist_for_daily_scans
         upload_data = (
             allowlist_for_daily_scans.vulnerability_list if allowlist_for_daily_scans else []
         )
