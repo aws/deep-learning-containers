@@ -22,7 +22,7 @@ All images are also available on the [ECR Public Gallery](https://gallery.ecr.aw
 
 The images bundle a curated stack so you can ship a serving endpoint without building a custom image:
 
-- **[Ray Serve](https://docs.ray.io/en/latest/serve/index.html) 2.59** — scalable model serving with autoscaling, fractional GPU sharing, and
+- **[Ray Serve](https://docs.ray.io/en/latest/serve/index.html) 2.61** — scalable model serving with autoscaling, fractional GPU sharing, and
   multi-model composition
 - **[PyTorch](https://pytorch.org/) 2.10** with **CUDA 12.9** (GPU variant) — current stable PyTorch
 - **[Transformers](https://huggingface.co/docs/transformers) 5.19** — Hugging Face model loading and `pipeline()` API
