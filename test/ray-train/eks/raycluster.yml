@@ -5,6 +5,9 @@ metadata:
   namespace: ray-train
 spec:
   rayVersion: "${RAY_VERSION}"
+  # Ray 2.61+ enables token auth; KubeRay mints the secret and injects RAY_AUTH_TOKEN.
+  authOptions:
+    mode: token
   headGroupSpec:
     rayStartParams:
       dashboard-host: "0.0.0.0"
