@@ -1,0 +1,11 @@
+framework: vLLM-Omni
+version: "0.24.0.1.1.0"
+accelerator: neuronx
+python: py313
+sdk: "2.32.0"
+os: ubuntu24.04
+platform: sagemaker
+
+# Image tags (first tag is used in available_images.md)
+tags:
+  - "0.24.0.1.1.0-neuronx-py313-sdk2.32.0-ubuntu24.04"
