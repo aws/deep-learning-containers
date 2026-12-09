@@ -89,11 +89,14 @@ cat "${IMAGE_FREEZE}" >> "${PREFERENCES}"
 
 cp "${PREFERENCES}" "${TEST_TXT}"
 PYVER="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
-# Resolve torch-family packages against the PyTorch index the image's torch wheel came from,
-# not a hardcoded one: --torch-backend restricts torch/torchaudio/torchvision to that single
-# index, so a stale value makes upstream's exact pins unsatisfiable (torchaudio 2.11.1 exists
-# only on cu132: "no version of torchaudio==2.11.1"). Take it from the wheel's local version
-# tag (2.14.0+cu132 -> cu132), NOT torch.version.cuda: the cu132 wheel reports "13.0" there.
+# Add the PyTorch index matching the image's torch build (2.14.0+cu130 -> cu130) as an EXTRA
+# index rather than passing --torch-backend. --torch-backend makes uv take torch, torchaudio and
+# torchvision from that one index only, which breaks whenever upstream pins a companion version
+# the image's index never got: vLLM 0.35.0 pins torchaudio==2.11.1 / torchvision==0.29.2, which
+# exist only on cu132 and as CUDA-agnostic py3-none wheels on PyPI, while the image ships
+# torch 2.14.0+cu130. With an extra index plus unsafe-best-match, torch stays on the image's
+# +cu130 build (it is a preference above) and the companions resolve from PyPI. Switching the
+# backend to upstream's cu132 instead would replace the torch under test.
 TORCH_BACKEND="$(python -c '
 import torch
 local = torch.__version__.partition("+")[2]
@@ -104,9 +107,10 @@ elif torch.version.cuda:
 else:
     print("cpu")
 ')"
-echo "torch ${TORCH_BACKEND} backend selected from torch $(python -c 'import torch; print(torch.__version__, torch.version.cuda)')"
-uv pip compile "${TEST_IN}" -o "${TEST_TXT}" --index-strategy unsafe-best-match --torch-backend "${TORCH_BACKEND}" --python-platform x86_64-manylinux_2_28 --python-version "${PYVER}" --prerelease=if-necessary
-uv pip install $UV_FLAGS -r vllm_source/requirements/dev.txt --torch-backend=auto
+TORCH_INDEX="https://download.pytorch.org/whl/${TORCH_BACKEND}"
+echo "PyTorch extra index ${TORCH_INDEX} selected from torch $(python -c 'import torch; print(torch.__version__, torch.version.cuda)')"
+uv pip compile "${TEST_IN}" -o "${TEST_TXT}" --index-strategy unsafe-best-match --extra-index-url "${TORCH_INDEX}" --python-platform x86_64-manylinux_2_28 --python-version "${PYVER}" --prerelease=if-necessary
+uv pip install $UV_FLAGS -r vllm_source/requirements/dev.txt --index-strategy unsafe-best-match --extra-index-url "${TORCH_INDEX}"
 uv pip install $UV_FLAGS pytest pytest-asyncio
 # vllm_test_utils may be a package or may not exist in newer versions
 if [ -d vllm_source/tests/vllm_test_utils ]; then
