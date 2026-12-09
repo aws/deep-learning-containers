@@ -89,11 +89,22 @@ cat "${IMAGE_FREEZE}" >> "${PREFERENCES}"
 
 cp "${PREFERENCES}" "${TEST_TXT}"
 PYVER="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
-# Resolve torch-family packages against the PyTorch index matching the CUDA build the image
-# ships (e.g. torch 2.11 is cu132-only), not a hardcoded one: --torch-backend restricts
-# torch/torchaudio/torchvision to that single index, so a stale value makes upstream's
-# exact pins unsatisfiable ("no version of torchaudio==2.11.1").
-TORCH_BACKEND="$(python -c 'import torch; c = torch.version.cuda; print("cu" + "".join(c.split(".")[:2]) if c else "cpu")')"
+# Resolve torch-family packages against the PyTorch index the image's torch wheel came from,
+# not a hardcoded one: --torch-backend restricts torch/torchaudio/torchvision to that single
+# index, so a stale value makes upstream's exact pins unsatisfiable (torchaudio 2.11.1 exists
+# only on cu132: "no version of torchaudio==2.11.1"). Take it from the wheel's local version
+# tag (2.14.0+cu132 -> cu132), NOT torch.version.cuda: the cu132 wheel reports "13.0" there.
+TORCH_BACKEND="$(python -c '
+import torch
+local = torch.__version__.partition("+")[2]
+if local.startswith(("cu", "cpu", "rocm", "xpu")):
+    print(local)
+elif torch.version.cuda:
+    print("cu" + "".join(torch.version.cuda.split(".")[:2]))
+else:
+    print("cpu")
+')"
+echo "torch ${TORCH_BACKEND} backend selected from torch $(python -c 'import torch; print(torch.__version__, torch.version.cuda)')"
 uv pip compile "${TEST_IN}" -o "${TEST_TXT}" --index-strategy unsafe-best-match --torch-backend "${TORCH_BACKEND}" --python-platform x86_64-manylinux_2_28 --python-version "${PYVER}" --prerelease=if-necessary
 uv pip install $UV_FLAGS -r vllm_source/requirements/dev.txt --torch-backend=auto
 uv pip install $UV_FLAGS pytest pytest-asyncio

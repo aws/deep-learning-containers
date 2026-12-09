@@ -483,7 +483,7 @@ class TestPackageVersionConsistency(unittest.TestCase):
         self.assertEqual(actual, expected_mm, f"CUDA {actual} doesn't match expected {expected_mm}")
 
     def test_torch_cuda_matches_toolkit(self):
-        """torch.version.cuda major should agree with the installed CUDA toolkit."""
+        """torch.version.cuda should agree with the installed CUDA toolkit."""
         import torch
 
         torch_cuda = torch.version.cuda
@@ -499,22 +499,10 @@ class TestPackageVersionConsistency(unittest.TestCase):
                 if match:
                     toolkit_ver = match.group(1)
                     torch_mm = ".".join(torch_cuda.split(".")[:2])
-                    # torch is built against a specific CUDA minor (e.g. 13.0) but the
-                    # toolkit installed in the image may be a compatible newer minor
-                    # (e.g. 13.2). Only the major version must match exactly; the toolkit
-                    # minor must be >= the torch minor for forward compatibility.
-                    torch_parts = torch_mm.split(".")
-                    toolkit_parts = toolkit_ver.split(".")
                     self.assertEqual(
-                        torch_parts[0],
-                        toolkit_parts[0],
-                        f"torch CUDA major {torch_parts[0]} vs toolkit major {toolkit_parts[0]}",
-                    )
-                    self.assertGreaterEqual(
-                        int(toolkit_parts[1]),
-                        int(torch_parts[1]),
-                        f"toolkit CUDA minor {toolkit_parts[1]} < torch CUDA minor {torch_parts[1]} "
-                        f"(torch CUDA {torch_cuda} vs toolkit {toolkit_ver})",
+                        torch_mm,
+                        toolkit_ver,
+                        f"torch CUDA {torch_cuda} vs toolkit {toolkit_ver}",
                     )
                     return
         self.skipTest("Cannot find nvcc to determine toolkit version")
