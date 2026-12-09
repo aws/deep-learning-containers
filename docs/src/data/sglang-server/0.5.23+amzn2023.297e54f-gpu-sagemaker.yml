@@ -9,4 +9,4 @@ platform: sagemaker
 public_registry: true
 
 tags:
-  - "server-sagemaker-cuda-v1.5"
+  - "server-sagemaker-cuda-v1.6"
