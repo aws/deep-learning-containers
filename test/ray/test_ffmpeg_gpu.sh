@@ -160,7 +160,7 @@ else
 fi
 echo
 
-# 8. GPU rotation with transpose_cuda (replaces transpose_npp, removed in FFmpeg 9)
+# 8. GPU rotation with transpose_cuda (NPP filters were removed in FFmpeg 9)
 echo "[8/12] Testing GPU rotation with transpose_cuda..."
 
 if ffmpeg -y -hwaccel cuda -hwaccel_output_format cuda \
