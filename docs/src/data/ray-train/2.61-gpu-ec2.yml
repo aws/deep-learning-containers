@@ -1,5 +1,5 @@
 framework: Ray
-version: "2.58"
+version: "2.61"
 ecr_repository: ray
 accelerator: gpu
 python: py313
@@ -9,4 +9,4 @@ platform: default
 public_registry: true
 
 tags:
-  - "train-ml-cuda-v1.0"
+  - "train-ml-cuda-v1.2"
