@@ -4,6 +4,20 @@ Changelog for the Ray Serve DLC images.
 
 * * *
 
+## v1.6.0 — 2026-12-09
+
+**Tags:** `serve-ml-cuda-v1.6` · `serve-ml-cpu-v1.6` · `serve-ml-sagemaker-cuda-v1.6` · `serve-ml-sagemaker-cpu-v1.6`
+
+### Changes
+
+- Upgraded Ray from 2.59.0 to 2.61.0
+- Ray 2.61 requires an auth token for every cluster. The entrypoints now create one before starting Ray, so no action is needed, and requests to the
+  Ray Serve HTTP endpoint don't need it. If you override the entrypoint and run `ray start` yourself, run `ray get-auth-token --generate` first or set
+  `RAY_AUTH_TOKEN`
+- Removed the copy of aiohttp and its dependencies that Ray bundles for its runtime-env agent, so the agent uses the image's own aiohttp
+
+* * *
+
 ## v1.5.0 — 2026-10-08
 
 **Tags:** `serve-ml-cuda-v1.5` · `serve-ml-cpu-v1.5` · `serve-ml-sagemaker-cuda-v1.5` · `serve-ml-sagemaker-cpu-v1.5`
