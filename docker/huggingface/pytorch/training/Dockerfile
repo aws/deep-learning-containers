@@ -28,7 +28,7 @@ ARG FSSPEC_VERSION=2026.7.0
 # VLLM_VERSION must match the base image's torch. trl is installed without its
 # [vllm] extra because older trl releases cap vllm below the pinned version (trl
 # 1.8 caps it at 0.23); vllm itself provides the extra's remaining deps.
-ARG VLLM_VERSION=0.31.0
+ARG VLLM_VERSION=0.32.0
 ARG VENV_PYTHON=/opt/venv/bin/python
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -80,6 +80,7 @@ RUN uv pip install --python ${VENV_PYTHON} \
   "filelock>=4.2.1" \
   "mlflow>=3.17.2" \
   "oauthlib>=4.0.0" \
+  "tornado>=6.5.8" \
   "msgpack>=1.2.3" \
   "pyarrow<26" \
   "graphene>=3,<4" \
