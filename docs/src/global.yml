@@ -99,6 +99,8 @@ display_names:
     pytorch-training-neuronx: "PyTorch Training NeuronX"
     pytorch-inference-neuronx: "PyTorch Inference NeuronX"
     torch-neuronx: "PyTorch NeuronX"
+    pytorch-inference-vllm-neuronx: "vLLM Inference NeuronX"
+    pytorch-inference-vllm-omni-neuronx: "vLLM-Omni Inference NeuronX"
     tensorflow-inference-neuronx: "TensorFlow Inference NeuronX"
     huggingface-pytorch-training: "HuggingFace PyTorch Training"
     huggingface-pytorch-inference: "HuggingFace PyTorch Inference"
@@ -249,6 +251,8 @@ image_categories:
       - torch-neuronx
       - pytorch-training-neuronx
       - pytorch-inference-neuronx
+      - pytorch-inference-vllm-neuronx
+      - pytorch-inference-vllm-omni-neuronx
       - tensorflow-inference-neuronx
       - huggingface-vllm-inference-neuronx
       - huggingface-pytorch-training-neuronx
@@ -300,6 +304,8 @@ table_order:
   - torch-neuronx
   - pytorch-training-neuronx
   - pytorch-inference-neuronx
+  - pytorch-inference-vllm-neuronx
+  - pytorch-inference-vllm-omni-neuronx
   - tensorflow-inference-neuronx
   - huggingface-pytorch-training
   - huggingface-pytorch-inference
