@@ -39,11 +39,22 @@ For multi-node training on EFA-capable instances (e.g., `p5.48xlarge`, `p4d.24xl
 over EFA automatically.
 
 Run the containers with `--privileged` (or grant the EFA capabilities via `--device`) and use `--network host` so the workers can reach the head's
-GCS. Start the head on one instance:
+GCS.
+
+Ray 2.61.0 and later require an authentication token, and every node in the cluster must present the same one. Generate it once on the instance you
+will use as the head:
+
+```bash
+export RAY_AUTH_TOKEN=$(openssl rand -hex 32)
+```
+
+Then distribute that same value to the workers — through your orchestration tool, a file on the shared mount, or AWS Secrets Manager. Do not generate
+it again per node: a worker with a different token cannot join. Start the head on one instance:
 
 ```bash
 docker run -d --name ray-head --gpus all --privileged --network host \
   --shm-size=16g --ipc=host -v /shared:/shared \
+  -e RAY_AUTH_TOKEN \
   public.ecr.aws/deep-learning-containers/ray:train-ml-cuda \
   ray start --head --port=6379 --dashboard-host=0.0.0.0 --block
 ```
@@ -53,9 +64,14 @@ Then join each worker to it:
 ```bash
 docker run -d --name ray-worker --gpus all --privileged --network host \
   --shm-size=16g --ipc=host -v /shared:/shared \
+  -e RAY_AUTH_TOKEN \
   public.ecr.aws/deep-learning-containers/ray:train-ml-cuda \
   ray start --address=<head_private_ip>:6379 --block
 ```
+
+`-e RAY_AUTH_TOKEN` with no value passes the variable through from the host, which keeps the token out of your shell history and the container's
+`docker inspect` output. Omitting the token entirely makes `ray start` exit immediately with
+`Token authentication is enabled but no authentication token was found`.
 
 `--block` keeps `ray start` in the foreground so the container's lifetime matches the Ray node's. Confirm the cluster formed, then submit a job:
 
