@@ -28,7 +28,7 @@ RUN dnf install -y --setopt=install_weak_deps=False \
   && dnf clean all && rm -rf /var/cache/dnf
 
 # Build FFmpeg from source
-ARG FFMPEG_VERSION=n8.0.1
+ARG FFMPEG_VERSION=n9.1
 RUN git clone --depth 1 --branch ${FFMPEG_VERSION} https://github.com/FFmpeg/FFmpeg.git /tmp/ffmpeg \
   && cd /tmp/ffmpeg \
   && ./configure --prefix=/opt/ffmpeg --enable-shared --disable-static --disable-doc \
@@ -75,7 +75,7 @@ ARG PYTHON_SHORT_VERSION=3.13
 ARG FRAMEWORK="ray"
 ARG FRAMEWORK_VERSION="2.61.0"
 ARG CONTAINER_TYPE="inference"
-ARG FFMPEG_VERSION=n8.0.1
+ARG FFMPEG_VERSION=n9.1
 
 # Copy Python and packages from builder
 COPY --from=builder /usr/local/bin/ /usr/local/bin/

@@ -160,18 +160,22 @@ else
 fi
 echo
 
-# 8. NVIDIA Video Codec SDK §3.2 — GPU scaling with scale_npp
-echo "[8/12] Testing GPU scaling with scale_npp (§3.2)..."
+# 8. GPU rotation with transpose_cuda (replaces transpose_npp, removed in FFmpeg 9)
+echo "[8/12] Testing GPU rotation with transpose_cuda..."
 
 if ffmpeg -y -vsync 0 -hwaccel cuda -hwaccel_output_format cuda \
-    -i /tmp/gpu_sdk_src.mp4 -vf scale_npp=640:360 \
-    -c:v h264_nvenc -b:v 2M /tmp/gpu_sdk_32_npp.mp4 2>/dev/null; then
+    -i /tmp/gpu_sdk_src.mp4 -vf transpose_cuda=dir=clock \
+    -c:v h264_nvenc -b:v 2M /tmp/gpu_sdk_transpose.mp4 2>/dev/null; then
     RES=$(ffprobe -v error -select_streams v:0 \
         -show_entries stream=width,height -of csv=p=0 \
-        /tmp/gpu_sdk_32_npp.mp4 2>/dev/null || true)
-    pass "§3.2 scale_npp GPU scaling (1280x720 → ${RES})"
+        /tmp/gpu_sdk_transpose.mp4 2>/dev/null || true)
+    if [ "${RES}" = "720,1280" ]; then
+        pass "transpose_cuda GPU rotation (1280x720 → ${RES})"
+    else
+        fail "transpose_cuda produced ${RES:-no output}, expected 720,1280"
+    fi
 else
-    fail "§3.2 scale_npp GPU scaling"
+    fail "transpose_cuda GPU rotation"
 fi
 echo
 
