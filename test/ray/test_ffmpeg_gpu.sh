@@ -145,12 +145,12 @@ echo
 # 7. NVIDIA Video Codec SDK §3.2 — GPU scaling with scale_cuda
 echo "[7/12] Testing GPU scaling with scale_cuda (§3.2)..."
 
-ffmpeg -y -vsync 0 -f lavfi -i testsrc=duration=2:size=1280x720:rate=25 \
-    -c:v h264_nvenc -pix_fmt yuv420p /tmp/gpu_sdk_src.mp4 2>/dev/null || true
+ffmpeg -y -f lavfi -i testsrc=duration=2:size=1280x720:rate=25 \
+    -c:v h264_nvenc -fps_mode passthrough -pix_fmt yuv420p /tmp/gpu_sdk_src.mp4 2>/dev/null || true
 
-if ffmpeg -y -vsync 0 -hwaccel cuda -hwaccel_output_format cuda \
+if ffmpeg -y -hwaccel cuda -hwaccel_output_format cuda \
     -i /tmp/gpu_sdk_src.mp4 -vf scale_cuda=640:360 \
-    -c:v h264_nvenc -b:v 2M /tmp/gpu_sdk_32.mp4 2>/dev/null; then
+    -c:v h264_nvenc -fps_mode passthrough -b:v 2M /tmp/gpu_sdk_32.mp4 2>/dev/null; then
     RES=$(ffprobe -v error -select_streams v:0 \
         -show_entries stream=width,height -of csv=p=0 \
         /tmp/gpu_sdk_32.mp4 2>/dev/null || true)
@@ -163,9 +163,9 @@ echo
 # 8. GPU rotation with transpose_cuda (replaces transpose_npp, removed in FFmpeg 9)
 echo "[8/12] Testing GPU rotation with transpose_cuda..."
 
-if ffmpeg -y -vsync 0 -hwaccel cuda -hwaccel_output_format cuda \
+if ffmpeg -y -hwaccel cuda -hwaccel_output_format cuda \
     -i /tmp/gpu_sdk_src.mp4 -vf transpose_cuda=dir=clock \
-    -c:v h264_nvenc -b:v 2M /tmp/gpu_sdk_transpose.mp4 2>/dev/null; then
+    -c:v h264_nvenc -fps_mode passthrough -b:v 2M /tmp/gpu_sdk_transpose.mp4 2>/dev/null; then
     RES=$(ffprobe -v error -select_streams v:0 \
         -show_entries stream=width,height -of csv=p=0 \
         /tmp/gpu_sdk_transpose.mp4 2>/dev/null || true)
@@ -182,8 +182,8 @@ echo
 # 9. NVIDIA Video Codec SDK §4.3 — High-quality latency-tolerant preset
 echo "[9/12] Testing high-quality preset (§4.3)..."
 
-if ffmpeg -y -vsync 0 -hwaccel cuda -hwaccel_output_format cuda \
-    -i /tmp/gpu_sdk_src.mp4 -c:v h264_nvenc \
+if ffmpeg -y -hwaccel cuda -hwaccel_output_format cuda \
+    -i /tmp/gpu_sdk_src.mp4 -c:v h264_nvenc -fps_mode passthrough \
     -preset p6 -tune hq -b:v 5M -bufsize 5M -maxrate 10M \
     -qmin 0 -g 250 -bf 3 -b_ref_mode middle \
     -temporal-aq 1 -rc-lookahead 20 \
@@ -203,8 +203,8 @@ echo
 # 10. NVIDIA Video Codec SDK §4.4 — Low-latency preset
 echo "[10/12] Testing low-latency preset (§4.4)..."
 
-if ffmpeg -y -vsync 0 -hwaccel cuda -hwaccel_output_format cuda \
-    -i /tmp/gpu_sdk_src.mp4 -c:v h264_nvenc \
+if ffmpeg -y -hwaccel cuda -hwaccel_output_format cuda \
+    -i /tmp/gpu_sdk_src.mp4 -c:v h264_nvenc -fps_mode passthrough \
     -preset p2 -tune ll -b:v 5M -bufsize 167K -maxrate 10M -qmin 0 \
     /tmp/gpu_sdk_44.mp4 2>/dev/null; then
     BYTES=$(stat -c%s /tmp/gpu_sdk_44.mp4 2>/dev/null || echo 0)
@@ -221,8 +221,8 @@ echo
 # 11. NVIDIA Video Codec SDK §5.2 — Spatial AQ
 echo "[11/12] Testing spatial AQ (§5.2)..."
 
-if ffmpeg -y -vsync 0 -hwaccel cuda -hwaccel_output_format cuda \
-    -i /tmp/gpu_sdk_src.mp4 -c:v h264_nvenc \
+if ffmpeg -y -hwaccel cuda -hwaccel_output_format cuda \
+    -i /tmp/gpu_sdk_src.mp4 -c:v h264_nvenc -fps_mode passthrough \
     -preset p4 -spatial-aq 1 -aq-strength 8 -b:v 5M \
     /tmp/gpu_sdk_52.mp4 2>/dev/null; then
     BYTES=$(stat -c%s /tmp/gpu_sdk_52.mp4 2>/dev/null || echo 0)
