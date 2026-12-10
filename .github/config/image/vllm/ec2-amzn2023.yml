@@ -18,7 +18,7 @@ build:
   efa_version: "latest"
   python_version: "3.12"
   cuda_version: "13.0.2"
-  vllm_ref: "3e8d2867b46a52e75c5191c151ace1bb01d3ecfd"  # main past v0.35.0 (NemotronForDecision, vllm#69723; Ergo, vllm#71117)
+  vllm_ref: "dc7e38717f81c2a678d2e3adf26024196bfc71ac"  # main past v0.35.0 (NemotronForDecision vllm#69723 + DP-rank fix vllm#70847; Ergo vllm#71117)
   # 10.3 == B300 (SM103). Part of the wheel cache key, so changing it forces a recompile.
   torch_cuda_arch_list: "7.0 7.5 8.0 8.9 9.0 10.0 10.3 12.0"
   flashinfer_version: "0.7.6.post1"
