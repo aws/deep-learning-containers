@@ -557,8 +557,10 @@ RUN uv pip install --no-cache-dir botocore instanttensor modelexpress
 
 # Patch CVEs. pillow 12.3.0's CVEs are fixed only in 13.0.0. Don't add gradio: vllm-omni
 # lists it only under its `demo` extra, and every gradio release through 6.31.0 caps
-# pillow<13.0.
+# pillow<13.0. pip: `python -m venv` seeds /opt/venv with the interpreter's bundled
+# pip 23.2.1 (CVE-2025-8869, CVE-2026-3219, CVE-2026-6357, CVE-2026-8643).
 RUN uv pip install --no-cache-dir \
+  "pip>=26.1.2" \
   "pillow>=13.0.0" \
   "xgrammar>=0.1.32" \
   "PyJWT>=2.12.0" \
