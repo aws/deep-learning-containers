@@ -2,6 +2,6 @@
     {
         "vulnerability_id": "CVE-2026-24747",
         "reason": "False positive: Inspector matches torch==2.9.1 only in /opt/venv/lib/python3.12/site-packages/benchmarks/requirements.txt, a benchmark manifest shipped inside the PyNvVideoCodec 2.0.4 wheel (pinned exactly by vllm, the trl rollout backend). The installed torch is the base image's (2.11.0 or 2.13.0). PyNvVideoCodec 2.2.3 still ships the manifest with torch==2.9.1, so no upgrade clears it. Remove when vllm/PyNvVideoCodec stop shipping it.",
-        "review_by": "2026-11-30"
+        "review_by": "2027-01-10"
     }
 ]

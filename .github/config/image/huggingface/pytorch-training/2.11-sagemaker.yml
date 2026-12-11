@@ -25,7 +25,6 @@ build:
   hf_xet_version: "1.5.1"
   trl_version: "1.8.0"
   diffusers_version: "0.39.0"
-  hf_transfer_version: "0.1.9"
   datasets_version: "5.0.0"
   # The base's fsspec/s3fs version; datasets 5.0.0 caps fsspec <=2026.4.0, so
   # the CVE-2026-104851 fix (>=2026.6.0) is only reachable on the 2.13 line.
