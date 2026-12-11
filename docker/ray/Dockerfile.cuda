@@ -1,10 +1,10 @@
 # Multi-stage build for PyTorch Ray inference container (SageMaker + EC2)
-# GPU variant - NVIDIA CUDA 12.9 base on Amazon Linux 2023
+# GPU variant - NVIDIA CUDA 13.0 base on Amazon Linux 2023
 
 #############
 # Stage 1: FFmpeg builder - needs CUDA devel image for nvcc + CUDA headers
 #############
-FROM nvidia/cuda:12.9.1-devel-amzn2023 AS ffmpeg-builder
+FROM nvidia/cuda:13.0.2-devel-amzn2023 AS ffmpeg-builder
 
 RUN dnf install -y --setopt=install_weak_deps=False \
   gcc \
@@ -28,15 +28,15 @@ RUN git clone --depth 1 --branch n12.2.72.0 https://github.com/FFmpeg/nv-codec-h
 # Build FFmpeg with NVIDIA GPU acceleration
 # --nvccflags targets compute_75 (Turing/T4) as minimum -- forward-compatible with all newer GPUs
 ENV PATH="/usr/local/cuda/bin:${PATH}"
-ARG FFMPEG_VERSION=n8.0.1
+ARG FFMPEG_VERSION=n9.1
 RUN git clone --depth 1 --branch ${FFMPEG_VERSION} https://github.com/FFmpeg/FFmpeg.git /tmp/ffmpeg \
   && cd /tmp/ffmpeg \
   && PKG_CONFIG_PATH="/usr/local/lib/pkgconfig" \
     ./configure --prefix=/opt/ffmpeg \
     --enable-shared --disable-static --disable-doc \
-    --enable-nonfree --enable-cuda-nvcc --enable-libnpp \
+    --enable-nonfree --enable-cuda-nvcc \
     --extra-cflags=-I/usr/local/cuda/include \
-    --extra-ldflags="-L/usr/local/cuda/lib64 -L/usr/local/cuda-12.9/targets/x86_64-linux/lib" \
+    --extra-ldflags=-L/usr/local/cuda/lib64 \
     --nvccflags="-gencode arch=compute_75,code=sm_75 -O2" \
   && make -j$(nproc) \
   && make install \
@@ -88,13 +88,13 @@ RUN --mount=type=cache,target=/root/.cache/uv cd /tmp/deps \
 #############
 # Stage 3: Runtime base - shared by SageMaker and EC2
 #############
-FROM nvidia/cuda:12.9.1-runtime-amzn2023 AS base
+FROM nvidia/cuda:13.0.2-runtime-amzn2023 AS base
 
 ARG CACHE_REFRESH=0
-RUN echo "cache refresh: ${CACHE_REFRESH}" && dnf upgrade -y --security --releasever latest && dnf clean all && rm -rf /var/cache/dnf
+RUN echo "cache refresh: ${CACHE_REFRESH}" && dnf upgrade -y --security --releasever latest && dnf upgrade -y --setopt=cuda.skip_if_unavailable=False cuda-compat-* && dnf clean all && rm -rf /var/cache/dnf
 
-ARG DLC_MAJOR_VERSION=1
-ARG DLC_MINOR_VERSION=3
+ARG DLC_MAJOR_VERSION=2
+ARG DLC_MINOR_VERSION=0
 LABEL maintainer="Amazon AI"
 LABEL dlc_major_version="${DLC_MAJOR_VERSION}"
 LABEL dlc_minor_version="${DLC_MINOR_VERSION}"
@@ -104,7 +104,7 @@ ARG PYTHON_SHORT_VERSION=3.13
 ARG FRAMEWORK="ray"
 ARG FRAMEWORK_VERSION="2.61.0"
 ARG CONTAINER_TYPE="inference"
-ARG FFMPEG_VERSION=n8.0.1
+ARG FFMPEG_VERSION=n9.1
 
 # Enable video capability to mount NVENC/NVDEC driver libraries
 ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
@@ -145,9 +145,9 @@ RUN chmod +x /usr/local/bin/deep_learning_container.py \
   && echo 'source /usr/local/bin/bash_telemetry.sh' >>/root/.bashrc \
   && bash setup_oss_compliance.sh python \
   && printf '\n** FFmpeg; version %s -- https://github.com/FFmpeg/FFmpeg/tree/%s\n' "${FFMPEG_VERSION}" "${FFMPEG_VERSION}" >> /root/BUILD_FROM_SOURCE_PACKAGES_LICENCES \
-  && printf '\nFFmpeg %s https://github.com/FFmpeg/FFmpeg/tree/%s\n' "${FFMPEG_VERSION}" "${FFMPEG_VERSION}" >> /root/THIRD_PARTY_SOURCE_CODE_URLS \
+  && printf '\nFFmpeg %s https://github.com/FFmpeg/FFmpeg/archive/refs/tags/%s.tar.gz\n' "${FFMPEG_VERSION}" "${FFMPEG_VERSION}" >> /root/THIRD_PARTY_SOURCE_CODE_URLS \
   && printf '\n** FFprobe; version %s -- https://github.com/FFmpeg/FFmpeg/tree/%s\n' "${FFMPEG_VERSION}" "${FFMPEG_VERSION}" >> /root/BUILD_FROM_SOURCE_PACKAGES_LICENCES \
-  && printf '\nFFprobe %s https://github.com/FFmpeg/FFmpeg/tree/%s\n' "${FFMPEG_VERSION}" "${FFMPEG_VERSION}" >> /root/THIRD_PARTY_SOURCE_CODE_URLS \
+  && printf '\nFFprobe %s https://github.com/FFmpeg/FFmpeg/archive/refs/tags/%s.tar.gz\n' "${FFMPEG_VERSION}" "${FFMPEG_VERSION}" >> /root/THIRD_PARTY_SOURCE_CODE_URLS \
   && HAPROXY_VERSION=$(pip show ray-haproxy | awk '/^Version:/{print $2}') \
   && [ -n "$HAPROXY_VERSION" ] || { echo "ray-haproxy not installed" >&2; exit 1; } \
   && printf '\nray-haproxy %s https://github.com/ray-project/ray-haproxy/archive/refs/tags/v%s.tar.gz\n' "$HAPROXY_VERSION" "$HAPROXY_VERSION" >> /root/THIRD_PARTY_SOURCE_CODE_URLS \

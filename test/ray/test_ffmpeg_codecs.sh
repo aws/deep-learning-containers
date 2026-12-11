@@ -17,7 +17,7 @@ echo "=========================================="
 echo
 
 # 1. Binary check
-echo "[1/6] Verifying FFmpeg and ffprobe are available..."
+echo "[1/7] Verifying FFmpeg and ffprobe are available..."
 FFMPEG_VERSION=$(ffmpeg -version 2>&1 | head -1 || true)
 FFPROBE_VERSION=$(ffprobe -version 2>&1 | head -1 || true)
 
@@ -34,7 +34,7 @@ fi
 echo
 
 # 2. Video encode (CPU)
-echo "[2/6] Testing video encoding (CPU)..."
+echo "[2/7] Testing video encoding (CPU)..."
 VIDEO_ENCODERS=(
     "png:rgb24:PNG"
     "mjpeg:yuvj420p:MJPEG"
@@ -56,7 +56,7 @@ done
 echo
 
 # 3. Video decode (CPU)
-echo "[3/6] Testing video decoding (CPU)..."
+echo "[3/7] Testing video decoding (CPU)..."
 VIDEO_DECODE_TESTS=(
     "mjpeg:MJPEG"
     "png:PNG"
@@ -78,7 +78,7 @@ done
 echo
 
 # 4. Audio encode
-echo "[4/6] Testing audio encoding..."
+echo "[4/7] Testing audio encoding..."
 AUDIO_ENCODERS=(
     "aac:aac:AAC"
     "flac:flac:FLAC"
@@ -101,7 +101,7 @@ done
 echo
 
 # 5. Audio decode
-echo "[5/6] Testing audio decoding..."
+echo "[5/7] Testing audio decoding..."
 AUDIO_DECODE_TESTS=(
     "aac:AAC"
     "flac:FLAC"
@@ -123,7 +123,7 @@ done
 echo
 
 # 6. Roundtrip: video+audio -> container -> probe
-echo "[6/6] Testing full roundtrip (video + audio -> container -> probe)..."
+echo "[6/7] Testing full roundtrip (video + audio -> container -> probe)..."
 CONTAINERS=(
     "mp4:mjpeg:aac"
     "mkv:mjpeg:flac"
@@ -146,6 +146,25 @@ for entry in "${CONTAINERS[@]}"; do
         fail "${fmt}: roundtrip failed"
     fi
 done
+echo
+
+# 7. torchcodec decode (torchcodec loads the image's FFmpeg at runtime, so a version mismatch only shows here)
+echo "[7/7] Testing torchcodec video decode..."
+ffmpeg -y -f lavfi -i testsrc=duration=2:size=320x240:rate=10 \
+    -c:v mpeg4 /tmp/src_torchcodec.mp4 2>/dev/null || true
+if RESULT=$(python -c "
+from torchcodec.decoders import VideoDecoder
+d = VideoDecoder('/tmp/src_torchcodec.mp4')
+print(len(d), tuple(d[0].shape))
+" 2>/tmp/dec_torchcodec.err); then
+    if [ "${RESULT}" = "20 (3, 240, 320)" ]; then
+        pass "torchcodec decoded ${RESULT}"
+    else
+        fail "torchcodec returned '${RESULT}', expected '20 (3, 240, 320)'"
+    fi
+else
+    fail "torchcodec failed: $(tail -3 /tmp/dec_torchcodec.err)"
+fi
 echo
 
 # Summary

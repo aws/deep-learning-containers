@@ -20,7 +20,9 @@ metadata:
   name: ray-train-cluster
   namespace: ray-train
 spec:
-  rayVersion: "2.58.0"
+  rayVersion: "2.61.0"
+  authOptions:
+    mode: token
   headGroupSpec:
     rayStartParams:
       dashboard-host: "0.0.0.0"
@@ -76,9 +78,27 @@ spec:
                 claimName: fsx-lustre-pvc
 ```
 
-Four details matter: set `rayVersion` to the Ray in the image; leave the container `command` unset so KubeRay can inject `ray start`; keep
-`rayStartParams.num-gpus` equal to the pod's `nvidia.com/gpu` limit so Ray's view of capacity matches the kubelet's; and mount a volume at `/tmp/ray`,
-where Ray writes session logs and object-store spill.
+Five details matter: set `rayVersion` to the Ray in the image; set `authOptions.mode: token`, since Ray 2.61.0 and later require an authentication
+token and KubeRay mints one and injects it into every pod as `RAY_AUTH_TOKEN`; leave the container `command` unset so KubeRay can inject `ray start`;
+keep `rayStartParams.num-gpus` equal to the pod's `nvidia.com/gpu` limit so Ray's view of capacity matches the kubelet's; and mount a volume at
+`/tmp/ray`, where Ray writes session logs and object-store spill.
+
+`authOptions` needs **KubeRay 1.5.1 or newer**. On an older operator the field is silently dropped — the API server prunes fields the installed
+`RayCluster` CRD does not define, so `kubectl apply` succeeds and the head pod then never becomes Ready, because `ray start` has no token. Check the
+operator before applying:
+
+```bash
+kubectl get deploy kuberay-operator -n kuberay-system \
+  -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
+```
+
+If you upgrade the operator with Helm, upgrade its CRDs too. Helm installs the chart's `crds/` directory once and never upgrades it, so `helm upgrade`
+moves the operator without teaching the cluster the new schema:
+
+```bash
+helm pull kuberay/kuberay-operator --version <version> --untar -d /tmp/kuberay
+kubectl apply --server-side --force-conflicts -f /tmp/kuberay/kuberay-operator/crds
+```
 
 `NVIDIA_VISIBLE_DEVICES=void` on the head is worth keeping. When a cluster's default containerd runtime is `nvidia`, the NVML hook runs on every pod
 and hard-fails on a GPU-less node with `failed to initialize NVML: Driver Not Loaded`. Setting it to `void` tells the runtime to skip the hook for
