@@ -1,0 +1,11 @@
+framework: vLLM
+version: "0.35.0+amzn2023.4cc0dd4c"
+ecr_repository: vllm-arm64
+accelerator: cpu
+python: py312
+os: amzn2023
+platform: ec2
+public_registry: true
+
+tags:
+  - "server-cpu-v1.2"

@@ -5,6 +5,42 @@ Changelog for the Amazon Linux 2023-based vLLM images (`vllm`: `server-cuda`, `s
 
 * * *
 
+## v2.10.0 — 2026-12-10
+
+**Tags:** `server-cuda-v2.10` · `server-sagemaker-cuda-v2.10`
+
+**vLLM source:** [d6ee23f](https://github.com/vllm-project/vllm/commit/d6ee23fd2e8e9994ce05127c154f23822e8c1b50) (`0.35.0+amzn2023.d6ee23fd`)
+
+**Bundled versions:** CUDA 13.0.2 · Python 3.12 · PyTorch 2.14.0 · FlashInfer 0.7.6 · DeepEP
+[874779c](https://github.com/amazon-contributing/DeepEP/commit/874779c9ccd2294b56304bd6cc5f138f1f71d097) · NCCL 2.31.2 · Mooncake 0.3.14
+
+### Changes
+
+- vLLM 0.34.0 → 0.35.0, built from upstream `main` at `d6ee23f`, past the `v0.35.0` tag, to include Ergo support
+  ([vllm#71117](https://github.com/vllm-project/vllm/pull/71117)), which missed the v0.35.0 cut
+  ([#7138](https://github.com/aws/deep-learning-containers/pull/7138),
+  [upstream changes](https://github.com/vllm-project/vllm/compare/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca...d6ee23fd2e8e9994ce05127c154f23822e8c1b50)).
+- FlashInfer 0.7.3 → 0.7.6, the upstream pin at that commit.
+- The images stay on CUDA 13.0.2 and Python 3.12; upstream v0.35.0 images moved to CUDA 13.2.1 and Python 3.14.
+- SageMaker AI image: `PYTHONPATH` no longer ends in an empty entry, which put the working directory on `sys.path`.
+
+* * *
+
+## v1.2.0 — 2026-12-10 (ARM64 CPU)
+
+**Tags:** `server-cpu-v1.2` · `server-sagemaker-cpu-v1.2`
+
+**vLLM source:** [v0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) (`0.35.0+amzn2023.4cc0dd4c`)
+
+**Bundled versions:** Python 3.12 · GCC 14 · tcmalloc
+
+### Changes
+
+- vLLM 0.33.0 → 0.35.0, built from the upstream `v0.35.0` release tag ([#7138](https://github.com/aws/deep-learning-containers/pull/7138),
+  [upstream changes](https://github.com/vllm-project/vllm/compare/v0.33.0...v0.35.0)).
+
+* * *
+
 ## v1.0.0 — 2026-12-08 (ARM64 GPU)
 
 **Tags:** `server-cuda-v1.0`
@@ -22,6 +58,23 @@ Changelog for the Amazon Linux 2023-based vLLM images (`vllm`: `server-cuda`, `s
 - **64 KB page kernels:** every shared library is aligned for 64 KB pages, so the image runs on hosts with 64 KB page kernels
 - **Multi-node:** DeepEP over EFA, and Mooncake 0.3.14 with the EFA and MNNVL transports
 - **EC2 only:** there is no SageMaker AI variant of this image
+
+* * *
+
+## v2.9.0 — 2026-11-29
+
+**Tags:** `server-cuda-v2.9` · `server-sagemaker-cuda-v2.9`
+
+**vLLM source:** [v0.34.0](https://github.com/vllm-project/vllm/releases/tag/v0.34.0) (`0.34.0+amzn2023.62d4bc3c`)
+
+**Bundled versions:** CUDA 13.0.2 · Python 3.12 · PyTorch 2.14.0 · FlashInfer 0.7.3 · DeepEP
+[874779c](https://github.com/amazon-contributing/DeepEP/commit/874779c9ccd2294b56304bd6cc5f138f1f71d097) · NCCL 2.31.2 · Mooncake 0.3.14
+
+### Changes
+
+- vLLM 0.33.0 → 0.34.0, built from the upstream `v0.34.0` release tag ([#7094](https://github.com/aws/deep-learning-containers/pull/7094),
+  [upstream changes](https://github.com/vllm-project/vllm/compare/v0.33.0...v0.34.0)).
+- FlashInfer 0.7.2.post1 → 0.7.3, Mooncake 0.3.13.post1 → 0.3.14, Transformers 5.20.2 → 5.22.0.
 
 * * *
 
