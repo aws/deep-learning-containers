@@ -171,7 +171,7 @@ class TestImports(unittest.TestCase):
         for module in (
             "trl.generation.vllm_client",
             "trl.generation.vllm_generation",
-            "trl.experimental.async_grpo.weight_transfer",
+            "trl.scripts.vllm_serve",
         ):
             with self.subTest(module=module):
                 importlib.import_module(module)
@@ -298,13 +298,22 @@ class TestEntrypoint(unittest.TestCase):
         """Non-`train` args must run through the launch chain with hf_optimizations applied."""
         if not os.path.isfile(ENTRYPOINT):
             self.skipTest("not a Hugging Face PyTorch training image")
-        env = {k: v for k, v in os.environ.items() if k != "TOKENIZERS_PARALLELISM"}
+        env = os.environ.copy()
+        for name in (
+            "TOKENIZERS_PARALLELISM",
+            "HF_ENABLE_OPTIMIZATIONS",
+            "HF_ENABLE_XET_HIGH_PERFORMANCE",
+            "HF_XET_HIGH_PERFORMANCE",
+        ):
+            env.pop(name, None)
         # start_with_right_hostname.sh runs non-`train` args via `eval "$@"`, which
         # re-splits them; keep the command free of shell metacharacters.
         with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as probe:
             probe.write(
                 "import os, trl\n"
-                "print('HF-SANITY', os.environ['TOKENIZERS_PARALLELISM'], trl.__version__)\n"
+                "from huggingface_hub.constants import HF_XET_HIGH_PERFORMANCE\n"
+                "print('HF-SANITY', os.environ['TOKENIZERS_PARALLELISM'], "
+                "trl.__version__, HF_XET_HIGH_PERFORMANCE)\n"
             )
         try:
             result = subprocess.run(
@@ -318,7 +327,7 @@ class TestEntrypoint(unittest.TestCase):
             os.unlink(probe.name)
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
-        expected = f"HF-SANITY false {importlib.metadata.version('trl')}"
+        expected = f"HF-SANITY false {importlib.metadata.version('trl')} True"
         self.assertIn(expected, result.stdout, output)
 
 

@@ -14,9 +14,8 @@ LABEL dlc_major_version="${DLC_MAJOR_VERSION}"
 ARG TRANSFORMERS_VERSION=5.17.0
 ARG HUGGINGFACE_HUB_VERSION=1.33.0
 ARG HF_XET_VERSION=1.7.0
-ARG TRL_VERSION=1.15.0
+ARG TRL_VERSION=1.20.0
 ARG DIFFUSERS_VERSION=0.41.0
-ARG HF_TRANSFER_VERSION=0.1.9
 ARG DATASETS_VERSION=5.1.0
 ARG ACCELERATE_VERSION=1.15.0
 ARG PEFT_VERSION=0.21.2
@@ -29,7 +28,7 @@ ARG FSSPEC_VERSION=2026.7.0
 # VLLM_VERSION must match the base image's torch. trl is installed without its
 # [vllm] extra because older trl releases cap vllm below the pinned version (trl
 # 1.8 caps it at 0.23); vllm itself provides the extra's remaining deps.
-ARG VLLM_VERSION=0.31.0
+ARG VLLM_VERSION=0.32.0
 ARG VENV_PYTHON=/opt/venv/bin/python
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -56,7 +55,6 @@ RUN uv pip install --python ${VENV_PYTHON} \
   transformers==${TRANSFORMERS_VERSION} \
   huggingface-hub==${HUGGINGFACE_HUB_VERSION} \
   hf-xet==${HF_XET_VERSION} \
-  "hf-transfer==${HF_TRANSFER_VERSION}" \
   "datasets==${DATASETS_VERSION}" \
   "fsspec[http]==${FSSPEC_VERSION}" \
   "s3fs==${FSSPEC_VERSION}" \
@@ -82,6 +80,7 @@ RUN uv pip install --python ${VENV_PYTHON} \
   "filelock>=4.2.1" \
   "mlflow>=3.17.2" \
   "oauthlib>=4.0.0" \
+  "tornado>=6.5.8" \
   "msgpack>=1.2.3" \
   "pyarrow<26" \
   "graphene>=3,<4" \
