@@ -13,7 +13,8 @@ on:
       - "docker/sglang/Dockerfile.amzn2023"
       - "scripts/docker/common/**"
       - "scripts/docker/sglang/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/vllm_sglang/**"
       - "test/security/data/ecr_scan_allowlist/sglang_server/**"
       - "test/sglang/sagemaker/**"
       - "test/sglang/scripts/**"
@@ -69,7 +70,8 @@ jobs:
             sagemaker-test-change:
               - "test/sglang/sagemaker/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/vllm_sglang/**"
             unit-test-change:
               - "scripts/docker/sglang/**"
               - "test/sglang/unit/**"

@@ -20,7 +20,7 @@ metadata, mislabelling the shipped framework version.
 
 Runs on the CI host (needs network + the GitHub API), one config at a time:
 
-    python3 test/sanity/scripts/check_framework_version_currency.py \\
+    python3 test/sanity/vllm_sglang/check_framework_version_currency.py \\
         --config-file .github/config/image/sglang/ec2-amzn2023.yml
 
 Set ``GITHUB_TOKEN`` (or ``GH_TOKEN``) to raise the API rate limit.

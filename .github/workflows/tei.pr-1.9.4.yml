@@ -12,7 +12,7 @@ on:
       - "docker/tei/**"
       - "scripts/ci/build/tei/**"
       - "test/tei/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/tei/**"
       - "!docs/**"
 
@@ -58,7 +58,7 @@ jobs:
               - "test/tei/**"
               - ".github/workflows/tei.tests-sagemaker.yml"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
 
   discover:
     needs: [gatekeeper]

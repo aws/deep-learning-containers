@@ -13,7 +13,7 @@ on:
       - "docker/autogluon/**"
       - "scripts/docker/autogluon/**"
       - "scripts/docker/common/setup_oss_compliance.sh"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/autogluon/**"
       - "test/autogluon/**"
       - "!docs/**"
@@ -59,7 +59,7 @@ jobs:
               - "scripts/docker/common/setup_oss_compliance.sh"
               - "test/security/data/ecr_scan_allowlist/autogluon/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
             unit-test-change:
               - "scripts/docker/autogluon/**"
               - "test/autogluon/inference/test_*.py"

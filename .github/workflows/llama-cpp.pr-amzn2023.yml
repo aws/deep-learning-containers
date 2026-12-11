@@ -12,7 +12,7 @@ on:
       - "docker/llama_cpp/Dockerfile.*"
       - "scripts/docker/common/**"
       - "scripts/docker/llama_cpp/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/llama_cpp/**"
       - "test/llama_cpp/**"
       - "!docs/**"
@@ -62,7 +62,7 @@ jobs:
             sagemaker-test-change:
               - "test/llama_cpp/sagemaker/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
 
   discover:
     needs: [gatekeeper]

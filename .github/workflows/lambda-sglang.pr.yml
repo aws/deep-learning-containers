@@ -17,7 +17,7 @@ on:
       - "scripts/docker/lambda/extensions/**"
       - "scripts/docker/common/**"
       - "test/lambda/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/lambda/**"
       - "!docs/**"
 
@@ -71,7 +71,7 @@ jobs:
             upstream-test-change:
               - ".github/workflows/sglang.tests-upstream.yml"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
 
   discover:
     needs: [gatekeeper]

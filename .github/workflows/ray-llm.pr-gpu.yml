@@ -12,7 +12,7 @@ on:
       - "scripts/docker/common/**"
       - "scripts/docker/ray_llm/**"
       - "test/ray-llm/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/ray_llm/**"
       - "!docs/**"
 
@@ -59,7 +59,7 @@ jobs:
               - "scripts/docker/ray_llm/**"
               - "test/security/data/ecr_scan_allowlist/ray_llm/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
             unit-test-change:
               - "test/ray-llm/unit/**"
             ec2-test-change:

@@ -10,7 +10,8 @@ on:
       - ".github/workflows/base.pr-cu132.yml"
       - "docker/base/cu132/**"
       - "scripts/docker/common/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/base/**"
       - "test/security/data/ecr_scan_allowlist/base/**"
       - "!docs/**"
 
@@ -52,7 +53,8 @@ jobs:
               - "scripts/docker/common/**"
               - "test/security/data/ecr_scan_allowlist/base/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/base/**"
 
   discover:
     needs: [gatekeeper]
