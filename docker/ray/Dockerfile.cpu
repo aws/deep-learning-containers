@@ -64,8 +64,8 @@ FROM amazonlinux:2023 AS base
 ARG CACHE_REFRESH=0
 RUN echo "cache refresh: ${CACHE_REFRESH}" && dnf upgrade -y --security --releasever latest && dnf clean all && rm -rf /var/cache/dnf
 
-ARG DLC_MAJOR_VERSION=1
-ARG DLC_MINOR_VERSION=3
+ARG DLC_MAJOR_VERSION=2
+ARG DLC_MINOR_VERSION=0
 LABEL maintainer="Amazon AI"
 LABEL dlc_major_version="${DLC_MAJOR_VERSION}"
 LABEL dlc_minor_version="${DLC_MINOR_VERSION}"
