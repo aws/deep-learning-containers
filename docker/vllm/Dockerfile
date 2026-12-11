@@ -1,6 +1,6 @@
 # Declare the argument as default to use as input
 # base image: https://hub.docker.com/r/vllm/vllm-openai/tags
-ARG BASE_IMAGE=vllm/vllm-openai:v0.34.0
+ARG BASE_IMAGE=vllm/vllm-openai:v0.35.0
 
 # Use input argument as base image
 FROM $BASE_IMAGE AS base
@@ -43,6 +43,7 @@ RUN uv pip install --system \
   "certifi>=2026.10.18" \
   "uv>=0.13.4" \
   "dnspython>=2.9.2" \
+  "urllib3>=2.8.0" \
   && uv cache clean
 
 # Audio deps for voxtral / ASR serving (mistral_common is an optional import in vLLM 0.24.0)
