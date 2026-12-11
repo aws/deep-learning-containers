@@ -15,7 +15,7 @@ on:
       - "scripts/docker/common/**"
       - "scripts/docker/vllm/omni_*"
       - "scripts/docker/vllm/sagemaker_args.py"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/vllm_omni/**"
       - "test/test_utils/instance_capacity.py"
       - "test/test_utils/test_instance_capacity.py"
@@ -74,7 +74,7 @@ jobs:
               - "test/test_utils/instance_capacity.py"
               - "test/vllm-omni/sagemaker/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
             unit-test-change:
               - ".github/workflows/vllm-omni.tests-unit.yml"
               - "scripts/docker/vllm/omni_*"

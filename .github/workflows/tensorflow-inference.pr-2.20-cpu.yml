@@ -19,7 +19,8 @@ on:
       # scripts/docker/tensorflow/ root.
       - "scripts/docker/tensorflow/**"
       - "test/tensorflow/integration/inference/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/tf_inference/**"
       - "test/security/data/ecr_scan_allowlist/tensorflow/**"
       - "!docs/**"
 
@@ -70,11 +71,13 @@ jobs:
               # Sanity edits must trigger a rebuild too, otherwise the sanity job
               # runs against a prod tag that doesn't exist for this new family
               # and reports green without the edited test running.
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/tf_inference/**"
             sagemaker-test-change:
               - "test/tensorflow/integration/inference/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/tf_inference/**"
 
   discover:
     needs: [gatekeeper]

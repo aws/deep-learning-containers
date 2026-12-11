@@ -15,7 +15,7 @@ on:
       - "docker/strands-decider/**"
       - "scripts/docker/common/**"
       - "scripts/docker/strands_decider/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/strands-decider/**"
       - "test/security/data/ecr_scan_allowlist/strands_decider/**"
       - "!docs/**"
@@ -62,7 +62,7 @@ jobs:
               - "scripts/docker/strands_decider/**"
               - "test/security/data/ecr_scan_allowlist/strands_decider/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
             unit-test-change:
               - ".github/workflows/strands-decider.tests-unit.yml"
               - "test/strands-decider/unit/**"

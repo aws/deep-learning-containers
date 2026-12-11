@@ -16,7 +16,8 @@ on:
       - "scripts/docker/common/**"
       - "scripts/docker/vllm/**"
       - "!scripts/docker/vllm/omni_*"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/vllm_sglang/**"
       - "test/security/data/ecr_scan_allowlist/vllm_server/**"
       - "test/vllm/sagemaker/**"
       - "test/vllm/test_*.py"
@@ -73,7 +74,8 @@ jobs:
               - ".github/config/model-tests/vllm-cpu-sagemaker-endpoint-tests.yml"
               - "test/vllm/sagemaker/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/vllm_sglang/**"
             unit-test-change:
               - "scripts/docker/vllm/**"
               - "test/vllm/test_*.py"

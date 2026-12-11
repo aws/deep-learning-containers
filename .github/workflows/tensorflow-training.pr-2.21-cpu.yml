@@ -21,7 +21,8 @@ on:
       - "scripts/docker/tensorflow/**"
       - "test/tensorflow/integration/training/**"
       - "test/tensorflow/unit/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/training/**"
       - "test/security/data/ecr_scan_allowlist/tensorflow/**"
       - "!docs/**"
 
@@ -69,7 +70,8 @@ jobs:
             sagemaker-test-change:
               - "test/tensorflow/integration/training/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/training/**"
             unit-test-change:
               - "test/tensorflow/unit/**"
 

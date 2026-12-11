@@ -830,10 +830,9 @@ COPY --from=kube-tools /usr/local/share/licenses/kubectl /usr/local/share/licens
 COPY --from=nvtop-builder /artifacts/nvtop /usr/local/bin/nvtop
 COPY --from=nvtop-builder /artifacts/COPYING /usr/local/share/licenses/nvtop/COPYING
 
-# THIRD_PARTY_SOURCE_CODE_URLS entries are source tarballs: the sanity OSS step
-# (test/sanity/scripts/upload_oss_source.py) downloads tarball URLs and git-clones
-# anything else, and a /tree/ page URL is neither. The shared generator lists the
-# copyleft Python packages it knows of. psycopg and psycopg-binary (LGPL-3.0),
+# THIRD_PARTY_SOURCE_CODE_URLS entries are source tarballs: tarball URLs are
+# downloaded and anything else is git-cloned, and a /tree/ page URL is neither.
+# The shared generator lists the copyleft Python packages it knows of. psycopg and psycopg-binary (LGPL-3.0),
 # which upstream Miles requires, are added here at their installed version; both
 # build from the psycopg repository.
 RUN printf '\n** FFmpeg; version %s -- https://github.com/FFmpeg/FFmpeg/tree/%s\n' \

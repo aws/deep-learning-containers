@@ -137,7 +137,7 @@ jobs:
         run: |
           docker run --rm -v $(pwd):/workdir --workdir /workdir \
             --entrypoint python3 ${{ steps.image.outputs.image-uri }} \
-            test/sanity/scripts/test_sanity_huggingface_vllm.py
+            test/huggingface/vllm/test_sanity_vllm.py
 
   security-test:
     if: ${{ always() && !failure() && !cancelled() && inputs.run-security-test }}

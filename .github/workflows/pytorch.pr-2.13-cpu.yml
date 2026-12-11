@@ -13,7 +13,8 @@ on:
       - "scripts/docker/common/**"
       - "scripts/docker/pytorch/**"
       - "test/pytorch/unit/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/training/**"
       - "test/security/data/ecr_scan_allowlist/pytorch_runtime/pytorch_runtime-2.13.*.json"
       - "test/security/data/ecr_scan_allowlist/pytorch_runtime/framework_allowlist.json"
       - "!docs/**"
@@ -64,7 +65,8 @@ jobs:
               - "test/pytorch/integration/sagemaker/**"
               - ".github/workflows/pytorch.tests-sagemaker.yml"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/training/**"
             unit-test-change:
               - "test/pytorch/unit/**"
 

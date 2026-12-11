@@ -17,7 +17,7 @@ on:
       - "scripts/docker/lambda/extensions/**"
       - "scripts/docker/common/**"
       - "test/lambda/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/lambda/**"
       - "!docs/**"
 
@@ -69,7 +69,7 @@ jobs:
             validation-test-change:
               - "test/lambda/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
             upstream-test-change:
               - ".github/workflows/vllm.tests-upstream.yml"
 
