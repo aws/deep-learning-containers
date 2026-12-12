@@ -24,6 +24,12 @@ Changelog for the Amazon Linux 2023-based vLLM images (`vllm`: `server-cuda`, `s
 - The images stay on CUDA 13.0.2 and Python 3.12; upstream v0.35.0 images moved to CUDA 13.2.1 and Python 3.14.
 - SageMaker AI image: `PYTHONPATH` no longer ends in an empty entry, which put the working directory on `sys.path`.
 
+### Known Issues
+
+- LMCache doesn't work as shipped. The built-in `LMCacheConnectorV1` fails on vLLM 0.35
+  ([vllm#69358](https://github.com/vllm-project/vllm/issues/69358)). `LMCacheMPConnector`, with an `lmcache server` running next to vLLM, fails at
+  startup with the bundled lmcache 0.5.7.post1, which is upstream vLLM's pin. It works after upgrading lmcache to 0.5.9 or later.
+
 * * *
 
 ## v1.2.0 — 2026-12-10 (ARM64 CPU)
