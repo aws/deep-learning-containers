@@ -471,6 +471,8 @@ class TestPackageVersionConsistency(unittest.TestCase):
             self.skipTest("vllm not installed (sglang image)")
         if os.path.isfile("/usr/local/bin/hf_optimizations.sh"):
             self.skipTest("huggingface-vllm image manages its own Python packaging")
+        if sys.prefix != sys.base_prefix:
+            self.skipTest("running in a venv, where PEP 668 doesn't apply")
         marker = os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED")
         self.assertFalse(
             os.path.exists(marker),
