@@ -136,39 +136,22 @@ Each version stays supported for the period set in the [Support Policy](https://
 
 ### 🚀 Release Highlights
 
-| Date       | Release                                                                                                                                             | Highlights                                                                                               |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 2026/12/11 | [vLLM 0.35.0 (Ubuntu)](https://aws.github.io/deep-learning-containers/vllm/)                                                                        | Python 3.14, CUDA 13.2. Breaking: Mamba1 and `lm-format-enforcer` removed. LMCache needs lmcache 0.5.9+. |
-| 2026/12/10 | [vLLM Server v2.10](https://aws.github.io/deep-learning-containers/vllm/)                                                                           | vLLM 0.35.0 with Ergo support, FlashInfer 0.7.6.                                                         |
-| 2026/12/09 | [Ray Train v1.2](https://aws.github.io/deep-learning-containers/ray-train/) · [Ray Serve v1.6](https://aws.github.io/deep-learning-containers/ray/) | Ray 2.61.0. Breaking: clusters now need an auth token.                                                   |
-| 2026/12/08 | [vLLM Server ARM64 GPU v1.0](https://aws.github.io/deep-learning-containers/vllm/)                                                                  | Initial release: vLLM on GB200, with DeepEP over EFA.                                                    |
-| 2026/12/08 | [Miles 0.2.0](https://aws.github.io/deep-learning-containers/miles/)                                                                                | Initial release: RL post-training: SGLang rollouts with Megatron-LM training.                            |
-| 2026/12/07 | [PyTorch 2.15.0](https://aws.github.io/deep-learning-containers/pytorch/)                                                                           | CUDA 13.4, EFA 1.52.0, Transformer Engine 2.21.0, DeepSpeed 0.20.0.                                      |
+| Date       | Release                                                                                            | Highlights                                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 2026/12/11 | [vLLM 0.35.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/vllm)                      | Python 3.14, CUDA 13.2. Breaking: Mamba1 and `lm-format-enforcer` removed. LMCache needs lmcache 0.5.9+. |
+| 2026/12/10 | [vLLM Server v2.10 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm)                | vLLM 0.35.0 with Ergo support, FlashInfer 0.7.6.                                                         |
+| 2026/12/10 | [vLLM Server ARM64 CPU v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) | vLLM 0.35.0 on Graviton.                                                                                 |
+| 2026/12/09 | [Ray Train v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                    | Ray 2.61.0, EFA 1.52.0. Breaking: clusters now need an auth token.                                       |
+| 2026/12/09 | [Ray Serve v1.6 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                    | Ray 2.61.0. The entrypoints create the auth token at startup.                                            |
+| 2026/12/08 | [vLLM Server ARM64 GPU v1.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) | Initial release: vLLM 0.34.0 on GB200, with DeepEP over EFA.                                             |
+| 2026/12/08 | [Miles 0.2.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/miles)                     | Initial release: RL post-training with SGLang rollouts and Megatron-LM training.                         |
+| 2026/12/08 | Scikit-learn 1.9-0 (AL2023)                                                                        | protobuf 5.29.6 (CVE-2026-0994). Breaking: `*_pb2.py` from protoc older than 3.19 won't import.          |
+| 2026/12/07 | [PyTorch 2.15.0](https://gallery.ecr.aws/deep-learning-containers/pytorch)                         | CUDA 13.4, EFA 1.52.0, Transformer Engine 2.21.0, DeepSpeed 0.20.0.                                      |
+| 2026/12/05 | [SGLang 1.0.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/sglang)                   | First 1.x release. sgl-router replaces sgl-model-gateway. Breaking: deprecated 0.5 options removed.      |
+| 2026/12/04 | XGBoost 3.2-0 (AL2023)                                                                             | protobuf 5.29.6 (CVE-2026-0994). Breaking: `*_pb2.py` from protoc older than 3.19 won't import.          |
+| 2026/12/04 | [Strands Decider v1.1 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/strands-decider)  | Gemma 4 decider models, image input, multi-GPU serving.                                                  |
 
-<details>
-<summary><b>Earlier releases</b></summary>
-
-| Date       | Release                                                                                         | Highlights                                                                                          |
-| ---------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 2026/12/10 | [vLLM Server ARM64 CPU v1.2](https://aws.github.io/deep-learning-containers/vllm/)              | vLLM 0.35.0 on Graviton.                                                                            |
-| 2026/12/08 | Scikit-learn 1.9-0                                                                              | protobuf 5.29.6 (CVE-2026-0994). Breaking: `*_pb2.py` from protoc older than 3.19 won't import.     |
-| 2026/12/05 | [SGLang 1.0.0 (Ubuntu)](https://aws.github.io/deep-learning-containers/sglang/)                 | First 1.x release. sgl-router replaces sgl-model-gateway. Breaking: deprecated 0.5 options removed. |
-| 2026/12/04 | XGBoost 3.2-0                                                                                   | protobuf 5.29.6 (CVE-2026-0994). Breaking: `*_pb2.py` from protoc older than 3.19 won't import.     |
-| 2026/12/04 | [Strands Decider v1.1](https://aws.github.io/deep-learning-containers/strands-decider/)         | Gemma 4 decider models, image input, multi-GPU serving.                                             |
-| 2026/11/21 | [TensorFlow 2.21 training](https://aws.github.io/deep-learning-containers/tensorflow/training/) | Native Blackwell (`sm_120`) support for G7 and G7e.                                                 |
-| 2026/11/20 | [TensorFlow Serving 2.21](https://aws.github.io/deep-learning-containers/tensorflow/inference/) | TF Serving 2.21.0 with native Blackwell support.                                                    |
-| 2026/11/18 | [SGLang Server v1.5](https://aws.github.io/deep-learning-containers/sglang/)                    | SGLang 0.5.23, PyTorch 2.14.1.                                                                      |
-| 2026/11/18 | [vLLM 0.34.0 (Ubuntu)](https://aws.github.io/deep-learning-containers/vllm/)                    | Breaking: Model Runner V1 removed. Default `--block-size` is now 64.                                |
-| 2026/11/18 | [Lambda GPU v1.0](https://aws.github.io/deep-learning-containers/lambda/)                       | Initial release: GPU base images for Lambda Managed Instances: CUDA, CuPy, PyTorch, vLLM, SGLang.   |
-| 2026/11/14 | [vLLM-Omni v1.9](https://aws.github.io/deep-learning-containers/vllm-omni/)                     | vLLM-Omni 0.32.0. Breaking: diffusion models drop the LoRA env vars.                                |
-| 2026/11/13 | [vLLM Server ARM64 CPU v1.1](https://aws.github.io/deep-learning-containers/vllm/)              | vLLM 0.33.0 on Graviton.                                                                            |
-| 2026/11/12 | [NVIDIA Dynamo v1.0](https://aws.github.io/deep-learning-containers/dynamo/)                    | Initial release: Dynamo 1.6.2 with vLLM, SGLang, or TensorRT-LLM backends, NIXL over EFA.           |
-
-</details>
-
-Each image's changelog on the [docs site](https://aws.github.io/deep-learning-containers/)
-has the full notes. [Subscribe to the SNS topic](https://aws.github.io/deep-learning-containers/get_started/release_notifications/) to get
-notified of new releases.
+[Subscribe to the SNS topic](https://aws.github.io/deep-learning-containers/get_started/release_notifications/) to get notified of new releases.
 
 ### 📝 Blog Posts
 
@@ -176,22 +159,6 @@ notified of new releases.
 
 - **[2026/11/13]** [OpenFold3 on Amazon SageMaker JumpStart](https://aws.amazon.com/blogs/machine-learning/openfold3-on-amazon-sagemaker-jumpstart-predict-biomolecular-structures/) — Predict 3D structures of proteins, DNA, RNA, and ligand complexes with OpenFold3-preview on asynchronous SageMaker AI endpoints, including multi-GPU parallelism, bring-your-own MSAs, and scaling to zero.
 - **[2026/10/12]** [Multi-node Inference with Ray LLM DLCs](https://aws.amazon.com/blogs/machine-learning/run-multi-node-inference-workloads-using-ray-llm-deep-learning-containers/) — Serve one LLM across two GPU nodes on Amazon EKS with separate prefill and decode nodes behind a single OpenAI-compatible endpoint, using NIXL KV-cache transfer over EFA.
-
-**Training**
-
-- **[2026/10/28]** [Distributed Training with Ray Train DLCs and EFA on Amazon EKS](https://aws.amazon.com/blogs/machine-learning/distributed-training-with-ray-train-dlcs-and-efa-on-eks/) — Fine-tune Qwen2.5-1.5B with PyTorch FSDP across eight GPUs on two EFA-enabled `g6.12xlarge` instances using the Ray Train DLC and KubeRay — no image build required.
-- **[2025/10/15]** [Distributed Training on Amazon EKS](https://aws.amazon.com/blogs/machine-learning/configure-and-verify-a-distributed-training-cluster-with-aws-deep-learning-containers-on-amazon-eks/) — Configure and validate a distributed training cluster with DLCs on Amazon EKS.
-
-**Platform and tooling**
-
-- **[2026/06/03]** [Faster Container Cold Starts with SOCI on DLAMI and DLCs](https://aws.amazon.com/blogs/machine-learning/reducing-container-cold-start-times-using-soci-index-on-dlami-and-dlc/) — Cut vLLM container startup from about 7 minutes to about 21 seconds on EC2 with the SOCI snapshotter, using lazy loading and parallel pull.
-- **[2025/09/18]** [DLCs with Amazon SageMaker AI & MLflow](https://aws.amazon.com/blogs/machine-learning/use-aws-deep-learning-containers-with-amazon-sagemaker-ai-managed-mlflow/) — Use DLCs with SageMaker AI managed MLflow for experiment tracking and model management.
-
-<details>
-<summary><b>More blog posts (8)</b></summary>
-
-**Inference**
-
 - **[2026/10/12]** [Decision Models with llama.cpp on SageMaker AI](https://aws.amazon.com/blogs/machine-learning/deploy-decision-models-with-llama-cpp-on-amazon-sagemaker-ai/) — Deploy a quantized Qwen3.5-4B to a SageMaker AI real-time endpoint with the llama.cpp DLC, on CPU or GPU, including probabilities over a fixed option set.
 - **[2026/09/28]** [Real-time Voice with vLLM-Omni on SageMaker AI (Part 1)](https://aws.amazon.com/blogs/machine-learning/build-real-time-voice-applications-with-vllm-omni-on-sagemaker-ai-part-1/) — Deploy Qwen3-TTS with the vLLM-Omni DLC and stream generated speech over a persistent bidirectional connection from a Gradio application.
 - **[2026/09/28]** [Image and Video Generation with vLLM-Omni on SageMaker AI (Part 2)](https://aws.amazon.com/blogs/machine-learning/generate-images-and-video-with-vllm-omni-on-sagemaker-ai-part-2/) — Generate an image with FLUX.2-klein through real-time inference, then animate it to video with Wan2.1-VACE through asynchronous inference, from one vLLM-Omni DLC.
@@ -201,13 +168,15 @@ notified of new releases.
 
 **Training**
 
+- **[2026/10/28]** [Distributed Training with Ray Train DLCs and EFA on Amazon EKS](https://aws.amazon.com/blogs/machine-learning/distributed-training-with-ray-train-dlcs-and-efa-on-eks/) — Fine-tune Qwen2.5-1.5B with PyTorch FSDP across eight GPUs on two EFA-enabled `g6.12xlarge` instances using the Ray Train DLC and KubeRay — no image build required.
+- **[2025/10/15]** [Distributed Training on Amazon EKS](https://aws.amazon.com/blogs/machine-learning/configure-and-verify-a-distributed-training-cluster-with-aws-deep-learning-containers-on-amazon-eks/) — Configure and validate a distributed training cluster with DLCs on Amazon EKS.
 - **[2025/07/29]** [Fine-tuning Meta Llama 3.2 Vision](https://aws.amazon.com/blogs/machine-learning/fine-tune-and-deploy-meta-llama-3-2-vision-for-generative-ai-powered-web-automation-using-aws-dlcs-amazon-eks-and-amazon-bedrock/) — Fine-tune and deploy Llama 3.2 Vision for web automation using DLCs, Amazon EKS, and Amazon Bedrock.
 
 **Platform and tooling**
 
+- **[2026/06/03]** [Faster Container Cold Starts with SOCI on DLAMI and DLCs](https://aws.amazon.com/blogs/machine-learning/reducing-container-cold-start-times-using-soci-index-on-dlami-and-dlc/) — Cut vLLM container startup from about 7 minutes to about 21 seconds on EC2 with the SOCI snapshotter, using lazy loading and parallel pull.
+- **[2025/09/18]** [DLCs with Amazon SageMaker AI & MLflow](https://aws.amazon.com/blogs/machine-learning/use-aws-deep-learning-containers-with-amazon-sagemaker-ai-managed-mlflow/) — Use DLCs with SageMaker AI managed MLflow for experiment tracking and model management.
 - **[2025/07/22]** [DLCs with Amazon Q Developer and MCP](https://aws.amazon.com/blogs/machine-learning/streamline-deep-learning-environments-with-amazon-q-developer-and-mcp/) — Streamline deep learning environments with Amazon Q Developer and Model Context Protocol.
-
-</details>
 
 ### 🎓 Workshop
 
