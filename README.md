@@ -170,7 +170,7 @@ Each image's changelog on the [docs site](https://aws.github.io/deep-learning-co
 has the full notes. [Subscribe to the SNS topic](https://aws.github.io/deep-learning-containers/get_started/release_notifications/) to get
 notified of new releases.
 
-## Blog Posts
+### 📝 Blog Posts
 
 - **[2026/11/13]** [OpenFold3 on Amazon SageMaker JumpStart](https://aws.amazon.com/blogs/machine-learning/openfold3-on-amazon-sagemaker-jumpstart-predict-biomolecular-structures/) — Predict 3D structures of proteins, DNA, RNA, and ligand complexes with OpenFold3-preview on asynchronous SageMaker AI endpoints, including multi-GPU parallelism, bring-your-own MSAs, and scaling to zero.
 - **[2026/10/28]** [Distributed Training with Ray Train DLCs and EFA on Amazon EKS](https://aws.amazon.com/blogs/machine-learning/distributed-training-with-ray-train-dlcs-and-efa-on-eks/) — Fine-tune Qwen2.5-1.5B with PyTorch FSDP across eight GPUs on two EFA-enabled `g6.12xlarge` instances using the Ray Train DLC and KubeRay — no image build required.
@@ -187,10 +187,10 @@ notified of new releases.
 - **[2025/07/29]** [Fine-tuning Meta Llama 3.2 Vision](https://aws.amazon.com/blogs/machine-learning/fine-tune-and-deploy-meta-llama-3-2-vision-for-generative-ai-powered-web-automation-using-aws-dlcs-amazon-eks-and-amazon-bedrock/) — Fine-tune and deploy Llama 3.2 Vision for web automation using DLCs, Amazon EKS, and Amazon Bedrock.
 - **[2025/07/22]** [DLCs with Amazon Q Developer and MCP](https://aws.amazon.com/blogs/machine-learning/streamline-deep-learning-environments-with-amazon-q-developer-and-mcp/) — Streamline deep learning environments with Amazon Q Developer and Model Context Protocol.
 
-## Workshops and Tutorials
+### 🎓 Workshop
 
-- **[LLM Deployment on Amazon EKS](https://catalog.us-east-1.prod.workshops.aws/workshops/c22b50fb-64b1-4e18-8d0f-ce990f87eed3/en-US)** — Deploy and optimize LLMs on Amazon EKS using vLLM DLCs ([sample code](https://github.com/aws-samples/sample-vllm-on-eks-with-dlc)).
-- **[Tutorials](https://aws.github.io/deep-learning-containers/tutorials/)** — Step-by-step guides for EKS, SageMaker AI, and more.
+- **[LLM Deployment on Amazon EKS](https://catalog.us-east-1.prod.workshops.aws/workshops/c22b50fb-64b1-4e18-8d0f-ce990f87eed3/en-US)** - Deploy and optimize LLMs on Amazon EKS using vLLM DLCs.
+  See also: [Sample Code](https://github.com/aws-samples/sample-vllm-on-eks-with-dlc)
 
 ## Security and Support
 
