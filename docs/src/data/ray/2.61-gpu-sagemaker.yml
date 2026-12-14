@@ -2,10 +2,10 @@ framework: Ray
 version: "2.61"
 accelerator: gpu
 python: py313
-cuda: cu129
+cuda: cu130
 os: amzn2023
 platform: sagemaker
 public_registry: true
 
 tags:
-  - "serve-ml-sagemaker-cuda-v1"
+  - "serve-ml-sagemaker-cuda-v2"
