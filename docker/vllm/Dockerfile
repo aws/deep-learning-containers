@@ -108,7 +108,10 @@ RUN dpkg -l | grep -E "cuda|nvidia|libnv" | awk '{print $2}' | xargs apt-mark ho
   && apt-get update \
   && apt-get upgrade -y \
   && apt-get clean \
-  && rm -rf /tmp/*
+  && rm -rf /tmp/* \
+  # Ubuntu python3.x updates restore the PEP 668 marker, which blocks installing extra
+  # packages. Everything we ship lives in /usr/local, which apt doesn't manage.
+  && rm -f /usr/lib/python3*/EXTERNALLY-MANAGED
 
 COPY ./scripts/docker/vllm/dockerd_entrypoint.sh /usr/local/bin/dockerd_entrypoint.sh
 RUN chmod +x /usr/local/bin/dockerd_entrypoint.sh
@@ -123,7 +126,10 @@ RUN dpkg -l | grep -E "cuda|nvidia|libnv" | awk '{print $2}' | xargs apt-mark ho
   && apt-get update \
   && apt-get upgrade -y \
   && apt-get clean \
-  && rm -rf /tmp/*
+  && rm -rf /tmp/* \
+  # Ubuntu python3.x updates restore the PEP 668 marker, which blocks installing extra
+  # packages. Everything we ship lives in /usr/local, which apt doesn't manage.
+  && rm -f /usr/lib/python3*/EXTERNALLY-MANAGED
 
 COPY ./scripts/docker/vllm/sagemaker_entrypoint.sh /usr/local/bin/sagemaker_entrypoint.sh
 COPY ./scripts/docker/vllm/sagemaker_args.py /usr/local/bin/sagemaker_args.py

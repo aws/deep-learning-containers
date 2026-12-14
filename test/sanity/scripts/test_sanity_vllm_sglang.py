@@ -456,6 +456,27 @@ class TestPackageVersionConsistency(unittest.TestCase):
             f"torchcodec failed to load its FFmpeg runtime:\n{result.stderr}",
         )
 
+    def test_python_not_externally_managed(self):
+        """Customers must be able to pip/uv install extra packages without extra flags.
+
+        pip and uv refuse to install into an interpreter whose stdlib dir has a
+        PEP 668 EXTERNALLY-MANAGED marker. Ubuntu's python3.x security updates
+        restore it on rebuild, which silently broke installs on patch releases.
+        """
+        import sysconfig
+
+        try:
+            import vllm  # noqa: F401
+        except ImportError:
+            self.skipTest("vllm not installed (sglang image)")
+        if os.path.isfile("/usr/local/bin/hf_optimizations.sh"):
+            self.skipTest("huggingface-vllm image manages its own Python packaging")
+        marker = os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED")
+        self.assertFalse(
+            os.path.exists(marker),
+            f"{marker} exists; `pip install` / `uv pip install --system` will be refused",
+        )
+
     def test_python_version(self):
         """Python major.minor should match the declared version."""
         expected = os.environ.get("EXPECTED_PYTHON_VERSION", "")
