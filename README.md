@@ -127,13 +127,6 @@ Each version stays supported for the period set in the [Support Policy](https://
 
 ## What's New
 
-### 📢 Support Updates
-
-- **[2026/04/28]** We cannot guarantee security patching on Ubuntu-based vLLM and SGLang images due to the lack of Ubuntu Pro licensing. Customers may continue using these images at their own discretion and risk. We recommend migrating to our Amazon Linux-based images.
-- **[2026/02/10]** Extended support for PyTorch 2.6 Inference containers until June 30, 2026
-  - PyTorch 2.6 Inference images will continue to receive security patches and updates through end of June 2026
-  - For complete framework support timelines, see our [Support Policy](https://aws.github.io/deep-learning-containers/reference/support_policy/)
-
 ### 🚀 Release Highlights
 
 | Date       | Release                                                                                            | Highlights                                                                                               |
@@ -189,6 +182,8 @@ Each version stays supported for the period set in the [Support Policy](https://
   becoming available. See the [CVE Patching SLA](https://aws.github.io/deep-learning-containers/security/cve-patching-sla/).
 - **Lifecycle:** the [Support Policy](https://aws.github.io/deep-learning-containers/reference/support_policy/) lists each framework version's
   end-of-support date.
+- **Ubuntu images:** we cannot guarantee security patching on Ubuntu-based vLLM and SGLang images due to the lack of Ubuntu Pro licensing.
+  Customers may continue using these images at their own discretion and risk. We recommend migrating to our Amazon Linux-based images.
 - **Reporting a vulnerability:** use the [AWS vulnerability reporting page](https://aws.amazon.com/security/vulnerability-reporting/). Do not
   open a public GitHub issue.
 
