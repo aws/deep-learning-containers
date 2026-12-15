@@ -3,13 +3,13 @@
 GPU-free sanity tests for vLLM and SGLang DLC images.
 
 Run inside the container:
-    docker run --rm --entrypoint python3 <image> /workdir/test/sanity/scripts/test_sanity_vllm_sglang.py
+    docker run --rm --entrypoint python3 <image> /workdir/test/sanity/vllm_sglang/test_sanity_vllm_sglang.py
 
 With version consistency checks (env vars from image config):
     docker exec -e EXPECTED_FRAMEWORK_VERSION=0.22.1rc0 \
                 -e EXPECTED_PYTHON_VERSION=3.12 \
                 -e EXPECTED_CUDA_VERSION=13.0.2 \
-                <container> python3 /workdir/test/sanity/scripts/test_sanity_vllm_sglang.py
+                <container> python3 /workdir/test/sanity/vllm_sglang/test_sanity_vllm_sglang.py
 
 Test categories:
     1. TestCudaJitDependencies  - CUDA binaries required by JIT libraries

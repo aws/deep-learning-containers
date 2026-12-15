@@ -26,7 +26,8 @@ on:
       - "test/tensorflow/integration/training/**"
       - "test/tensorflow/single_gpu/**"
       - "test/tensorflow/unit/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/training/**"
       - "test/security/data/ecr_scan_allowlist/tensorflow/**"
       - "!docs/**"
 
@@ -106,7 +107,8 @@ jobs:
               - "test/tensorflow/integration/training/**"
               - ".github/workflows/tensorflow-training.tests-sagemaker.yml"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/training/**"
             single-gpu-test-change:
               - "test/tensorflow/single_gpu/**"
             unit-test-change:

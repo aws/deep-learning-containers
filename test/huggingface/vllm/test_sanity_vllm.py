@@ -4,12 +4,13 @@ Sanity tests for the Hugging Face-contributed vLLM DLC images.
 
 Scoped to the huggingface-vllm family and invoked only by
 .github/workflows/huggingface-vllm.pipeline.yml — these are not part of the
-shared vLLM/SGLang sanity suite.
+shared vLLM/SGLang sanity suite. Kept out of test/sanity/ so edits here
+trigger only the huggingface-vllm PR workflow.
 
 Run inside the container:
     docker run --rm -v $(pwd):/workdir --workdir /workdir \
         --entrypoint python3 <image> \
-        test/sanity/scripts/test_sanity_huggingface_vllm.py
+        test/huggingface/vllm/test_sanity_vllm.py
 
 The image is identified by its HF entrypoint; every test skips cleanly when the
 container is not a Hugging Face vLLM SageMaker image.

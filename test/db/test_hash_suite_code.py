@@ -107,3 +107,51 @@ def test_moving_a_file_changes_hash(repo):
     (repo / "test" / "suitea" / "renamed.py").write_text(content)
     after = suite_hasher.hash_suite_code("suitea")
     assert before != after
+
+
+@pytest.fixture
+def framework_repo(repo):
+    """Adds a suite whose extra code paths depend on the image's framework."""
+    for rel in ("common/c.sh", "base/b.sh", "train/t.py"):
+        (repo / "test" / "fw" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / "test" / "fw" / rel).write_text(f"# {rel}\n")
+    (repo / ".github" / "config" / "test-suites.yml").write_text(
+        "suites:\n"
+        "  fw:\n"
+        "    skip_eligible: true\n"
+        "    code_paths:\n"
+        "      - test/fw/common/**\n"
+        "    framework_code_paths:\n"
+        "      base: [test/fw/base/**]\n"
+        "      tf/training: [test/fw/train/**]\n"
+    )
+    return repo
+
+
+def test_framework_paths_scope_the_hash(framework_repo):
+    base_before = suite_hasher.hash_suite_code("fw", "base")
+    other_before = suite_hasher.hash_suite_code("fw", "other")
+    (framework_repo / "test" / "fw" / "base" / "b.sh").write_text("# changed\n")
+    assert suite_hasher.hash_suite_code("fw", "base") != base_before
+    assert suite_hasher.hash_suite_code("fw", "other") == other_before
+
+
+def test_common_paths_are_in_every_framework_hash(framework_repo):
+    before = {fw: suite_hasher.hash_suite_code("fw", fw) for fw in ("base", "other")}
+    (framework_repo / "test" / "fw" / "common" / "c.sh").write_text("# changed\n")
+    for fw, h in before.items():
+        assert suite_hasher.hash_suite_code("fw", fw) != h
+
+
+def test_framework_job_type_key(framework_repo):
+    training = suite_hasher.hash_suite_code("fw", "tf", "training")
+    inference = suite_hasher.hash_suite_code("fw", "tf", "inference")
+    (framework_repo / "test" / "fw" / "train" / "t.py").write_text("# changed\n")
+    assert suite_hasher.hash_suite_code("fw", "tf", "training") != training
+    assert suite_hasher.hash_suite_code("fw", "tf", "inference") == inference
+
+
+def test_no_framework_hashes_every_path(framework_repo):
+    before = suite_hasher.hash_suite_code("fw")
+    (framework_repo / "test" / "fw" / "train" / "t.py").write_text("# changed\n")
+    assert suite_hasher.hash_suite_code("fw") != before

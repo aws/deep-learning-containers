@@ -14,7 +14,8 @@ on:
       - "docker/xgboost/uv.lock"
       - "scripts/docker/common/**"
       - "scripts/docker/xgboost/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/training/**"
       - "test/security/data/ecr_scan_allowlist/xgboost/**"
       - "test/xgboost/**"
       - "!docs/**"
@@ -64,7 +65,8 @@ jobs:
             integ-test-change:
               - "test/xgboost/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/training/**"
             unit-test-change:
               - "docker/xgboost/Dockerfile"
 

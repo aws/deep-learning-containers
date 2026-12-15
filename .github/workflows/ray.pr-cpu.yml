@@ -17,7 +17,7 @@ on:
       - "test/ray/sagemaker/**"
       - "test/ray/test_ffmpeg_codecs.sh"
       - "test/ray/test_ffmpeg_gpu.sh"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/ray/**"
       - "!docs/**"
 
@@ -72,7 +72,7 @@ jobs:
             sagemaker-test-change:
               - "test/ray/sagemaker/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
 
   discover:
     needs: [gatekeeper]

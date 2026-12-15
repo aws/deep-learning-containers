@@ -12,7 +12,8 @@ on:
       - "docker/sglang/Dockerfile"
       - "scripts/docker/common/**"
       - "scripts/docker/sglang/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/vllm_sglang/**"
       - "test/security/data/ecr_scan_allowlist/sglang/**"
       - "test/sglang/sagemaker/**"
       - "test/sglang/scripts/**"
@@ -66,7 +67,8 @@ jobs:
             sagemaker-test-change:
               - "test/sglang/sagemaker/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/vllm_sglang/**"
             upstream-test-change:
               - "test/sglang/scripts/**"
 

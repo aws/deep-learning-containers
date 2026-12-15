@@ -4,6 +4,28 @@ Changelog for the Ray Serve DLC images.
 
 * * *
 
+## v2.0.0 — 2026-12-14
+
+**Tags:** `serve-ml-cuda-v2.0` · `serve-ml-cpu-v2.0` · `serve-ml-sagemaker-cuda-v2.0` · `serve-ml-sagemaker-cpu-v2.0`
+
+**Bundled versions:** Ray 2.61.0 · CUDA 13.0.2 (GPU) · Python 3.13.12 · PyTorch 2.15.0 · torchaudio 2.11.1 · torchvision 0.29.2 · torchcodec 1.0.0 ·
+FFmpeg 9.1 · Transformers 5.19.0
+
+### Highlights
+
+- CUDA 12.9.1 → 13.0.2 in the GPU images. CUDA 13 needs NVIDIA driver 580 or newer; on hosts with an older driver, the entrypoint switches to the
+  bundled CUDA forward-compatibility libraries
+- PyTorch 2.10.0 → 2.15.0
+- FFmpeg 8.0.1 → 9.1
+
+### Notes
+
+- FFmpeg 9 removed the NPP filters. Use `scale_cuda` instead of `scale_npp` and `transpose_cuda` instead of `transpose_npp`
+- FFmpeg 9 removed the `-vsync` option. Use the output option `-fps_mode` instead, for example `-fps_mode passthrough` for `-vsync 0`
+- The v1 images (`serve-ml-*-v1`) no longer receive updates. Move to `serve-ml-*-v2`
+
+* * *
+
 ## v1.6.0 — 2026-12-09
 
 **Tags:** `serve-ml-cuda-v1.6` · `serve-ml-cpu-v1.6` · `serve-ml-sagemaker-cuda-v1.6` · `serve-ml-sagemaker-cpu-v1.6`

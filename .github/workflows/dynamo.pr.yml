@@ -16,7 +16,7 @@ on:
       - "scripts/docker/dynamo/**"
       - "test/dynamo/**"
       - "test/efa/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/dynamo/**"
       - "!docs/**"
 
@@ -69,7 +69,7 @@ jobs:
               - ".github/workflows/dynamo.tests-image.yml"
               - "test/dynamo/test_image.py"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
             serving-test-change:
               - ".github/workflows/dynamo.tests-serving.yml"
               - "test/dynamo/test_serving.py"

@@ -132,6 +132,7 @@ Each version stays supported for the period set in the [Support Policy](https://
 
 | Date       | Release                                                                                            | Highlights                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 2026/12/14 | [Ray Serve v2.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                    | Ray 2.61.0, CUDA 13.0.2, PyTorch 2.15.0, FFmpeg 9.1. Breaking: FFmpeg NPP filters and `-vsync` removed.  |
 | 2026/12/11 | [vLLM 0.35.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/vllm)                      | Python 3.14, CUDA 13.2. Breaking: Mamba1 and `lm-format-enforcer` removed. LMCache needs lmcache 0.5.9+. |
 | 2026/12/10 | [vLLM Server v2.10 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm)                | vLLM 0.35.0 with Ergo support, FlashInfer 0.7.6.                                                         |
 | 2026/12/10 | [vLLM Server ARM64 CPU v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) | vLLM 0.35.0 on Graviton.                                                                                 |

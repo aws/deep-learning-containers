@@ -13,7 +13,22 @@ suites:
   sanity:
     skip_eligible: true
     code_paths:
-      - test/sanity/**
+      - test/sanity/common/**
+    # Extra paths per image, keyed by metadata.framework or framework/job_type.
+    # Must match the step conditions in _reusable.sanity-tests.yml, which
+    # test_config_matches_workflows.py checks.
+    framework_code_paths:
+      base: [test/sanity/base/**]
+      vllm: [test/sanity/vllm_sglang/**]
+      vllm_server: [test/sanity/vllm_sglang/**]
+      huggingface-vllm: [test/sanity/vllm_sglang/**]
+      sglang: [test/sanity/vllm_sglang/**]
+      sglang_server: [test/sanity/vllm_sglang/**]
+      pytorch_runtime: [test/sanity/training/**]
+      xgboost: [test/sanity/training/**]
+      ray_train: [test/sanity/training/**]
+      tensorflow/training: [test/sanity/training/**]
+      tensorflow/inference: [test/sanity/tf_inference/**]
 
   security:
     skip_eligible: false

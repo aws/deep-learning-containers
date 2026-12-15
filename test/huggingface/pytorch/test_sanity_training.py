@@ -4,8 +4,7 @@ CPU-only sanity tests for the Hugging Face PyTorch training DLC.
 
 Scoped to the huggingface-pytorch-training family. Hermetic: no GPU, no Hub
 access — the tiny model and tokenizer are built in a temp dir. Kept out of
-test/sanity/ on purpose: ~40 image families' PR workflows trigger on
-test/sanity/** changes.
+test/sanity/ so edits here don't trigger other image families' PR workflows.
 
 Run inside the container on a host without a GPU driver. transformer_engine
 (from the base) dlopens libcuda.so.1 on import, so expose the image's CUDA
