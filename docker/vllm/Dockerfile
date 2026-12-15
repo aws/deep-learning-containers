@@ -33,7 +33,6 @@ RUN uv pip install --system \
   && uv cache clean
 
 # patch CVEs and sauron
-# --upgrade-package: the base image already ships mhcs, so a floor alone never upgrades it
 RUN uv pip install --system --upgrade-package model-hosting-container-standards \
   "cbor2>=5.9.0" \
   "pillow>=12.1.1" \
