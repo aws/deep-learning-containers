@@ -124,8 +124,6 @@ Most images publish a floating tag plus pinned versions. Pin to a version in pro
 | `server-cuda-vX.Y`   | Patch releases (security fixes) only        |
 | `server-cuda-vX.Y.Z` | Never moves                                 |
 
-Each version stays supported for the period set in the [Support Policy](https://aws.github.io/deep-learning-containers/reference/support_policy/).
-
 ## What's New
 
 ### 🚀 Release Highlights
