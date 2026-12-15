@@ -117,11 +117,12 @@ and versions.
 
 Most images publish a floating tag plus pinned versions. Pin to a version in production:
 
-| Tag                | Moves when                                      |
-| ------------------ | ----------------------------------------------- |
-| `server-cuda`      | Any new release, including framework upgrades   |
-| `server-cuda-vX`   | Minor and patch releases within major version X |
-| `server-cuda-vX.Y` | Patch releases only (security fixes)            |
+| Tag                  | Moves when                                   |
+| -------------------- | -------------------------------------------- |
+| `server-cuda`        | Any new release, including breaking changes  |
+| `server-cuda-vX`     | New releases, including framework upgrades   |
+| `server-cuda-vX.Y`   | Patch releases (security fixes) only         |
+| `server-cuda-vX.Y.Z` | Never moves                                  |
 
 Each version stays supported for the period set in the [Support Policy](https://aws.github.io/deep-learning-containers/reference/support_policy/).
 
