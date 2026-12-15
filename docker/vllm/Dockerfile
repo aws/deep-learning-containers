@@ -38,7 +38,7 @@ RUN uv pip install --system \
   "pillow>=12.1.1" \
   "xgrammar>=0.1.32" \
   "PyJWT>=2.12.0" \
-  "model-hosting-container-standards>=0.1.16,<1.0.0" \
+  "model-hosting-container-standards>=0.1.17,<1.0.0" \
   "pyasn1>=0.6.3" \
   "certifi>=2026.10.18" \
   "uv>=0.13.4" \
