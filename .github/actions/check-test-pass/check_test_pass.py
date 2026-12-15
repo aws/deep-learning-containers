@@ -12,6 +12,8 @@ import os
 import sys
 from pathlib import Path
 
+import yaml
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci" / "test_skip"))
 
@@ -22,7 +24,25 @@ import hash_suite_code  # noqa: E402
 DEFAULT_PLATFORM = "linux/amd64"
 
 
-def compute_skips(image_uri, suites, platform=DEFAULT_PLATFORM):
+def image_framework(config_file):
+    """Return (framework, job_type) from an image config, or (None, None) if unreadable.
+
+    None makes per-framework suites hash every image's paths, which can only cause
+    an extra test run, never a wrong skip.
+    """
+    try:
+        metadata = yaml.safe_load(Path(config_file).read_text()).get("metadata") or {}
+        return metadata.get("framework"), metadata.get("job_type")
+    except Exception as e:
+        print(
+            f"::warning::could not read the framework from {config_file!r} ({e}); "
+            "hashing every image's suite paths",
+            file=sys.stderr,
+        )
+        return None, None
+
+
+def compute_skips(image_uri, suites, platform=DEFAULT_PLATFORM, framework=None, job_type=None):
     """Return (skips, image_content_hash, suite_code_hashes) for the eligible suites."""
     eligible = [s for s in dict.fromkeys(suites) if hash_suite_code.is_skip_eligible(s)]
     # Skip the image hash + DB call and run everything.
@@ -34,7 +54,7 @@ def compute_skips(image_uri, suites, platform=DEFAULT_PLATFORM):
     suite_code_hashes = {}
     for s in eligible:
         try:
-            suite_code_hashes[s] = hash_suite_code.hash_suite_code(s)
+            suite_code_hashes[s] = hash_suite_code.hash_suite_code(s, framework, job_type)
         except (KeyError, ValueError) as e:
             print(f"::warning::skipping test-pass check for {s!r} ({e})", file=sys.stderr)
 
@@ -100,7 +120,10 @@ def main():
         suites = json.loads(suites_raw)
         if not isinstance(suites, list):
             raise ValueError(f"SUITES must be a JSON array, got {type(suites).__name__}")
-        skips, image_content_hash, suite_code_hashes = compute_skips(image_uri, suites)
+        framework, job_type = image_framework(os.environ.get("CONFIG_FILE", ""))
+        skips, image_content_hash, suite_code_hashes = compute_skips(
+            image_uri, suites, framework=framework, job_type=job_type
+        )
     except Exception as e:
         print(f"::warning::test-pass check failed ({e}); running all suites", file=sys.stderr)
         skips, image_content_hash, suite_code_hashes = {}, "", {}

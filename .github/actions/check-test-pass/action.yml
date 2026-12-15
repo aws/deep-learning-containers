@@ -9,7 +9,7 @@ inputs:
     required: false
     default: ''
   config-file:
-    description: 'Path to image config YAML (used for the prod-image fallback).'
+    description: 'Path to image config YAML (used for the prod-image fallback and the image framework).'
     required: true
   suites:
     description: 'JSON array of test suites to check for this pipeline.'
@@ -64,6 +64,7 @@ runs:
       env:
         CI_IMAGES_TABLE_ACCOUNT_ID: ${{ inputs.ci-images-table-account-id }}
         IMAGE_URI: ${{ steps.image.outputs.image-uri }}
+        CONFIG_FILE: ${{ inputs.config-file }}
         SUITES: ${{ inputs.suites }}
       run: |
         set +e
