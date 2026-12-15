@@ -61,9 +61,8 @@ for arg in "${ARGS[@]}"; do
     LOG_ARGS+=("${arg}")
 done
 
-# Keep each launch a literal `exec python3 ...` line: the shared sanity test
-# (test/sanity/scripts/test_sanity_vllm_sglang.py) dry-runs this script by
-# replacing lines that match it.
+# Keep each launch a literal `exec python3 ...` line: sanity tests dry-run this
+# script by replacing lines that match it.
 # The amzn2023 image ships sagemaker_serve.py, which runs sglang.launch_server with
 # /invocations routing to the other SGLang routes (e.g. /v1/systemone for Clef).
 if [ -f /usr/local/bin/sagemaker_serve.py ]; then

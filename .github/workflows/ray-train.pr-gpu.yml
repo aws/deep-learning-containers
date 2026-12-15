@@ -13,7 +13,8 @@ on:
       - "scripts/docker/common/**"
       - "scripts/docker/ray-train/**"
       - "test/ray-train/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/training/**"
       - "test/security/data/ecr_scan_allowlist/ray_train/**"
       - "test/efa/**"
       - "!docs/**"
@@ -62,7 +63,8 @@ jobs:
               - "scripts/docker/ray-train/**"
               - "test/security/data/ecr_scan_allowlist/ray_train/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/training/**"
             unit-test-change:
               - "test/ray-train/unit/**"
             single-gpu-test-change:

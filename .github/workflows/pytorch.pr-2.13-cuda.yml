@@ -16,7 +16,8 @@ on:
       - "test/pytorch/multi_gpu/**"
       - "test/pytorch/single_gpu/**"
       - "test/pytorch/unit/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
+      - "test/sanity/training/**"
       - "test/security/data/ecr_scan_allowlist/pytorch_runtime/pytorch_runtime-2.13.*.json"
       - "test/security/data/ecr_scan_allowlist/pytorch_runtime/framework_allowlist.json"
       - "!docs/**"
@@ -71,7 +72,8 @@ jobs:
             multi-gpu-test-change:
               - "test/pytorch/multi_gpu/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
+              - "test/sanity/training/**"
             single-gpu-test-change:
               - "test/pytorch/single_gpu/**"
             sagemaker-test-change:

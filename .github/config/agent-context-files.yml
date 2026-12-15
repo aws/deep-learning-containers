@@ -18,7 +18,7 @@ jobs:
 
   sanity-test:
     - "scripts/docker/{framework}/dockerd_entrypoint.sh"
-    - "test/sanity/scripts/test_sanity_vllm_sglang.py"
+    - "test/sanity/vllm_sglang/test_sanity_vllm_sglang.py"
 
   security-test:
     - "test/security/data/ecr_scan_allowlist/{framework}/framework_allowlist.json"

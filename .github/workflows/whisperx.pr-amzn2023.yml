@@ -16,7 +16,7 @@ on:
       - "scripts/docker/whisperx/**"
       - "scripts/docker/common/**"
       - "scripts/ci/build/whisperx/**"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/whisperx/**"
       - "test/security/data/ecr_scan_allowlist/whisperx/**"
       - "!docs/**"
@@ -64,7 +64,7 @@ jobs:
               - "scripts/ci/build/whisperx/**"
               - "test/security/data/ecr_scan_allowlist/whisperx/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
             unit-test-change:
               - "scripts/docker/whisperx/**"
               - "test/whisperx/test_*.py"

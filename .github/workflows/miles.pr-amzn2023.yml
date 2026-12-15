@@ -24,7 +24,7 @@ on:
       - "test/efa/**"
       - "test/miles/**"
       - "test/requirements.txt"
-      - "test/sanity/**"
+      - "test/sanity/common/**"
       - "test/security/data/ecr_scan_allowlist/miles/**"
       - "test/test_utils/__init__.py"
       - "test/test_utils/aws.py"
@@ -84,7 +84,7 @@ jobs:
             security-test-change:
               - "test/security/data/ecr_scan_allowlist/miles/**"
             sanity-test-change:
-              - "test/sanity/**"
+              - "test/sanity/common/**"
             unit-test-change:
               - "test/miles/unit/**"
               - ".github/workflows/miles.tests-unit.yml"
