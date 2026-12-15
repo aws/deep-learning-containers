@@ -172,7 +172,8 @@ WORKDIR /
 RUN uv pip install --no-cache-dir botocore
 
 # Patch CVEs (device-agnostic Python deps; mirrors the GPU vLLM image).
-RUN uv pip install --no-cache-dir \
+# --upgrade-package: mhcs is already installed with vLLM, so a floor alone never upgrades it
+RUN uv pip install --no-cache-dir --upgrade-package model-hosting-container-standards \
   "pillow>=13.0.0" \
   "xgrammar>=0.1.32" \
   "PyJWT>=2.12.0" \
