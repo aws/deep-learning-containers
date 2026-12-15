@@ -182,3 +182,51 @@ def test_record_test_pass_inputs_are_wired():
         "record-test-pass call sites must thread every store attribute correctly "
         f"(missing/misspelled inputs write broken or tagless rows): {problems}"
     )
+
+
+SANITY_WORKFLOW = WORKFLOWS_DIR / "_reusable.sanity-tests.yml"
+_SANITY_SCRIPT_RE = re.compile(r"test/sanity/([\w-]+)/")
+_FRAMEWORK_GATE_RE = re.compile(
+    r"framework == '([^']+)'(?:\s*&&\s*needs\.preflight\.outputs\.job-type == '([^']+)')?"
+)
+
+
+def test_sanity_paths_cover_every_sanity_script():
+    """With no framework given, the sanity hash must cover every file under test/sanity."""
+    cfg = suite_hasher.load_config()["sanity"]
+    hashed = set(suite_hasher.resolve_files(suite_hasher.suite_code_paths(cfg)))
+    on_disk = {p for p in (REPO_ROOT / "test" / "sanity").rglob("*") if p.is_file()}
+    missing = sorted(p.relative_to(REPO_ROOT).as_posix() for p in on_disk - hashed)
+    assert not missing, f"sanity files not in any sanity code path in test-suites.yml: {missing}"
+
+
+def test_sanity_framework_paths_match_workflow_gates():
+    """Each image's sanity hash must include every test/sanity group its steps run.
+
+    A step gated on `framework == 'x'` (optionally `&& job-type == 'y'`) must have its
+    group in framework_code_paths for that image; an ungated step must use common/.
+    Otherwise editing that script would not invalidate the image's cached sanity pass.
+    """
+    cfg = suite_hasher.load_config()["sanity"]
+    workflow = yaml.safe_load(SANITY_WORKFLOW.read_text())
+    problems = []
+    for job_name, job in workflow["jobs"].items():
+        for step in job.get("steps", []) or []:
+            groups = set(_SANITY_SCRIPT_RE.findall(str(step.get("run", ""))))
+            if not groups:
+                continue
+            conditions = f"{job.get('if', '')} {step.get('if', '')}"
+            gates = _FRAMEWORK_GATE_RE.findall(conditions) or [(None, None)]
+            for framework, job_type in gates:
+                if framework is None:
+                    paths = cfg.get("code_paths", [])
+                else:
+                    paths = suite_hasher.suite_code_paths(cfg, framework, job_type or None)
+                for group in groups:
+                    if not any(p.startswith(f"test/sanity/{group}/") for p in paths):
+                        image = framework if not job_type else f"{framework}/{job_type}"
+                        problems.append((job_name, step.get("name"), image or "every image", group))
+    assert not problems, (
+        "sanity steps run scripts whose group is missing from that image's sanity "
+        f"code paths in test-suites.yml (job, step, image, group): {problems}"
+    )

@@ -50,16 +50,32 @@ def resolve_files(code_paths):
     return sorted(matched, key=lambda p: p.relative_to(REPO_ROOT).as_posix())
 
 
-def hash_suite_code(suite):
+def suite_code_paths(suite_cfg, framework=None, job_type=None):
+    """Return the code_paths globs that make up a suite for one image.
+
+    framework_code_paths adds globs keyed by the image's framework or
+    framework/job_type. With framework=None every key is included, so a caller
+    that doesn't know the image hashes the whole suite.
+    """
+    paths = list(suite_cfg.get("code_paths", []))
+    extra = suite_cfg.get("framework_code_paths", {})
+    keys = list(extra) if framework is None else [framework, f"{framework}/{job_type}"]
+    for key in keys:
+        paths.extend(extra.get(key, []))
+    return paths
+
+
+def hash_suite_code(suite, framework=None, job_type=None):
     """Return the suite_code_hash (``sha256:<hex>``) for one suite.
 
-    Raises KeyError if the suite is not in the config, or ValueError if its
-    code_paths match no files.
+    framework and job_type pick the image's framework_code_paths; see
+    suite_code_paths. Raises KeyError if the suite is not in the config, or
+    ValueError if its code_paths match no files.
     """
     suites = load_config()
     if suite not in suites:
         raise KeyError(f"unknown suite: {suite!r} (not in {CONFIG_REL})")
-    code_paths = suites[suite].get("code_paths", [])
+    code_paths = suite_code_paths(suites[suite], framework, job_type)
     files = resolve_files(code_paths)
     if not files:
         raise ValueError(f"suite {suite!r} matched no files (code_paths={code_paths!r})")
