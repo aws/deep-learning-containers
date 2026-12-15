@@ -1,80 +1,174 @@
-<div align="center"> <img src="https://aws.github.io/deep-learning-containers/assets/logos/AWS_logo_RGB.svg" alt="AWS Logo" width="30%"> </div>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://aws.github.io/deep-learning-containers/assets/logos/AWS_logo_RGB_REV.svg">
+    <img alt="AWS" src="https://aws.github.io/deep-learning-containers/assets/logos/AWS_logo_RGB.svg" width="20%">
+  </picture>
+</p>
 
 <h1 align="center">AWS Deep Learning Containers</h1>
 
-<p align="center"><strong>One stop shop for running AI/ML on AWS</strong></p>
-
-<p align="center"><a href="https://aws.github.io/deep-learning-containers/"><strong>Docs</strong></a> ·
-<a href="https://aws.github.io/deep-learning-containers/reference/available_images/"><strong>Available Images</strong></a> · <a href="https://aws.github.io/deep-learning-containers/tutorials/"><strong>Tutorials</strong></a></p>
+<p align="center">
+  <strong>Production-ready Docker images for AI/ML on AWS.</strong><br>
+  Built, tested on real hardware, and security-patched by AWS. Free to use.
+</p>
 
 <p align="center">
-  <a href="https://github.com/aws/deep-learning-containers/actions/workflows/pytorch.autorelease-2.15-ec2.yml"><img src="https://github.com/aws/deep-learning-containers/actions/workflows/pytorch.autorelease-2.15-ec2.yml/badge.svg" alt="Auto Release - PyTorch 2.15"></a>
-  <a href="https://github.com/aws/deep-learning-containers/actions/workflows/tensorflow-training.autorelease-2.21-sagemaker.yml"><img src="https://github.com/aws/deep-learning-containers/actions/workflows/tensorflow-training.autorelease-2.21-sagemaker.yml/badge.svg" alt="Auto Release - TensorFlow Training 2.21"></a>
-  <a href="https://github.com/aws/deep-learning-containers/actions/workflows/tensorflow-inference.autorelease-2.21-sagemaker.yml"><img src="https://github.com/aws/deep-learning-containers/actions/workflows/tensorflow-inference.autorelease-2.21-sagemaker.yml/badge.svg" alt="Auto Release - TensorFlow Inference 2.21"></a>
-  <a href="https://github.com/aws/deep-learning-containers/actions/workflows/vllm.autorelease-ec2-amzn2023.yml"><img src="https://github.com/aws/deep-learning-containers/actions/workflows/vllm.autorelease-ec2-amzn2023.yml/badge.svg" alt="Auto Release - vLLM"></a>
-  <a href="https://github.com/aws/deep-learning-containers/actions/workflows/vllm-omni.autorelease-ec2.yml"><img src="https://github.com/aws/deep-learning-containers/actions/workflows/vllm-omni.autorelease-ec2.yml/badge.svg" alt="Auto Release - vLLM-Omni"></a>
-  <a href="https://github.com/aws/deep-learning-containers/actions/workflows/sglang.autorelease-ec2-amzn2023.yml"><img src="https://github.com/aws/deep-learning-containers/actions/workflows/sglang.autorelease-ec2-amzn2023.yml/badge.svg" alt="Auto Release - SGLang"></a>
-  <a href="https://github.com/aws/deep-learning-containers/actions/workflows/ray.autorelease-ec2.yml"><img src="https://github.com/aws/deep-learning-containers/actions/workflows/ray.autorelease-ec2.yml/badge.svg" alt="Auto Release - Ray"></a>
-  <a href="https://github.com/aws/deep-learning-containers/actions/workflows/base.autorelease-cu130.yml"><img src="https://github.com/aws/deep-learning-containers/actions/workflows/base.autorelease-cu130.yml/badge.svg" alt="Auto Release - Base cu130"></a>
-  <a href="https://github.com/aws/deep-learning-containers/actions/workflows/base.autorelease-cu132.yml"><img src="https://github.com/aws/deep-learning-containers/actions/workflows/base.autorelease-cu132.yml/badge.svg" alt="Auto Release - Base cu132"></a>
+  <a href="https://aws.github.io/deep-learning-containers/"><b>Documentation</b></a> ·
+  <a href="https://aws.github.io/deep-learning-containers/reference/available_images/"><b>Available Images</b></a> ·
+  <a href="https://aws.github.io/deep-learning-containers/tutorials/"><b>Tutorials</b></a> ·
+  <a href="https://aws.github.io/deep-learning-containers/blogs/"><b>Blog Posts</b></a> ·
+  <a href="https://gallery.ecr.aws/deep-learning-containers/"><b>ECR Public Gallery</b></a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+  <a href="https://aws.github.io/deep-learning-containers/security/cve-patching-sla/"><img src="https://img.shields.io/badge/CVE%20patching-SLA--backed-success" alt="CVE patching: SLA-backed"></a>
+  <a href="https://aws.github.io/deep-learning-containers/get_started/release_notifications/"><img src="https://img.shields.io/badge/releases-subscribe%20via%20SNS-orange" alt="Release notifications"></a>
 </p>
 
 ______________________________________________________________________
 
-## About
+## Why Deep Learning Containers
 
-AWS Deep Learning Containers (DLCs) are pre-built Docker images for running AI/ML workloads on AWS. Each image is tested and patched for security vulnerabilities. For more details, visit our [documentation](https://aws.github.io/deep-learning-containers/).
+- **Ready to run.** Each image pins a framework with a matching CUDA, NCCL, and Python stack. You don't have to debug driver or wheel mismatches.
+- **Built for AWS.** EFA for multi-node training and inference, SageMaker AI serving integration, and model weights streamed from S3 are built in.
+- **Tested before release.** Every image runs functional, model, and benchmark tests on EC2 instances before it ships.
+- **Kept secure.** Supported images are rebuilt about weekly. Critical CVEs are fixed within 14 days and High within 28
+  ([SLA](https://aws.github.io/deep-learning-containers/security/cve-patching-sla/)).
 
-______________________________________________________________________
+## Quick Start
 
-## 🔥 What's New
+Pull from ECR Public with no AWS credentials, and serve an LLM on any GPU machine:
+
+```bash
+docker run --gpus all -p 8000:8000 \
+  public.ecr.aws/deep-learning-containers/vllm:server-cuda \
+  --model openai/gpt-oss-20b
+
+curl http://localhost:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model": "openai/gpt-oss-20b", "messages": [{"role": "user", "content": "Hello!"}]}'
+```
+
+<details>
+<summary><b>Deploy the same model to an Amazon SageMaker AI endpoint</b></summary>
+
+```python
+from sagemaker.model import Model
+from sagemaker.predictor import Predictor
+from sagemaker.serializers import JSONSerializer
+
+model = Model(
+    image_uri="763104351884.dkr.ecr.us-west-2.amazonaws.com/vllm:server-sagemaker-cuda",
+    role="arn:aws:iam::<account_id>:role/<role_name>",
+    predictor_cls=Predictor,
+    env={"SM_VLLM_MODEL": "openai/gpt-oss-20b"},
+)
+
+predictor = model.deploy(
+    instance_type="ml.g5.2xlarge",
+    initial_instance_count=1,
+    inference_ami_version="al2-ami-sagemaker-inference-gpu-3-1",
+    serializer=JSONSerializer(),
+)
+
+print(
+    predictor.predict(
+        {
+            "model": "openai/gpt-oss-20b",
+            "messages": [{"role": "user", "content": "Hello!"}],
+        }
+    )
+)
+```
+
+The registry account ID differs by region. See [Region Availability](https://aws.github.io/deep-learning-containers/reference/region_availability/).
+For more deployment options (Boto3, EKS, ECS), see [Using DLCs](https://aws.github.io/deep-learning-containers/get_started/using_dlcs/).
+
+</details>
+
+## Find Your Image
+
+| Use case                                     | Container                                                                                            | Platforms                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| **Serve LLMs**                               | [vLLM](https://aws.github.io/deep-learning-containers/vllm/)                                         | EC2 · EKS · SageMaker AI · Graviton |
+|                                              | [SGLang](https://aws.github.io/deep-learning-containers/sglang/)                                     | EC2 · EKS · SageMaker AI            |
+|                                              | [Ray LLM](https://aws.github.io/deep-learning-containers/ray-llm/)                                   | EC2 · EKS                           |
+|                                              | [NVIDIA Dynamo](https://aws.github.io/deep-learning-containers/dynamo/) (disaggregated)              | SageMaker HyperPod                  |
+|                                              | [llama.cpp](https://aws.github.io/deep-learning-containers/llama-cpp/) (GGUF, CPU or GPU)            | EC2 · SageMaker AI · Graviton       |
+| **Serve multimodal, speech, and embeddings** | [vLLM-Omni](https://aws.github.io/deep-learning-containers/vllm-omni/) (TTS, image, video)           | EC2 · EKS · SageMaker AI            |
+|                                              | [WhisperX](https://aws.github.io/deep-learning-containers/whisperx/) (transcription)                 | EC2 · SageMaker AI                  |
+|                                              | [TEI](https://aws.github.io/deep-learning-containers/tei/) (embeddings)                              | SageMaker AI                        |
+| **Serve classic ML models**                  | [Ray Serve](https://aws.github.io/deep-learning-containers/ray/)                                     | EC2 · EKS · SageMaker AI            |
+|                                              | [TensorFlow Serving](https://aws.github.io/deep-learning-containers/tensorflow/inference/)           | SageMaker AI                        |
+|                                              | [Strands Decider](https://aws.github.io/deep-learning-containers/strands-decider/) (decision models) | SageMaker AI                        |
+| **Train models**                             | [PyTorch](https://aws.github.io/deep-learning-containers/pytorch/)                                   | EC2 · EKS · SageMaker AI            |
+|                                              | [TensorFlow](https://aws.github.io/deep-learning-containers/tensorflow/training/)                    | SageMaker AI                        |
+|                                              | [Ray Train](https://aws.github.io/deep-learning-containers/ray-train/)                               | EC2 · EKS                           |
+| **Post-train LLMs with RL**                  | [Miles](https://aws.github.io/deep-learning-containers/miles/)                                       | EC2 · EKS                           |
+| **Run GPU functions**                        | [Lambda GPU](https://aws.github.io/deep-learning-containers/lambda/)                                 | Lambda Managed Instances            |
+| **Build my own image**                       | [Base](https://aws.github.io/deep-learning-containers/base/) (CUDA + Python on AL2023)               | Anywhere                            |
+
+Images for Hugging Face, AWS Neuron (Trainium and Inferentia), AutoGluon, DJL, Triton, OpenFold3, XGBoost, and scikit-learn are also published
+from this repo. [Available Images](https://aws.github.io/deep-learning-containers/reference/available_images/) lists every image with its tags
+and versions.
+
+### Choosing a tag
+
+Most images publish a floating tag plus pinned versions. Pin to a version in production:
+
+| Tag                  | Moves when                                  |
+| -------------------- | ------------------------------------------- |
+| `server-cuda`        | Any new release, including breaking changes |
+| `server-cuda-vX`     | New releases, including framework upgrades  |
+| `server-cuda-vX.Y`   | Patch releases (security fixes) only        |
+| `server-cuda-vX.Y.Z` | Never moves                                 |
+
+## What's New
 
 ### 🚀 Release Highlights
 
-- **[2026/12/14]** [Ray Serve v2.0 (2.61.0, AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray) — EC2: `serve-ml-cuda-v2.0` · `serve-ml-cpu-v2.0` · SageMaker: `serve-ml-sagemaker-cuda-v2.0` · `serve-ml-sagemaker-cpu-v2.0` · CUDA 13.0.2 (up from 12.9.1), PyTorch 2.15.0 (up from 2.10.0), FFmpeg 9.1 (up from 8.0.1). CUDA 13 needs NVIDIA driver 580+; on older drivers the entrypoint uses the bundled CUDA forward-compatibility libraries. Breaking: FFmpeg 9 removed the NPP filters (use `scale_cuda` / `transpose_cuda`) and `-vsync` (use `-fps_mode`). The v1 images no longer receive updates.
-- **[2026/12/11]** [vLLM v0.35.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/vllm) — EC2: `0.35.0-gpu-py314-ec2` · SageMaker: `0.35.0-gpu-py314` · Upgrades: Python 3.14, CUDA 13.2. New models include Kimi K3.1 Pro, Tencent HY4, Thinking Machines Inkling 2, NVIDIA Nemotron Shortcut, Liquid AI LFM3-Omni, MiniCPM5-15B-A2.5B, IBM Granite Docling, ShieldGemma 2. Breaking: Mamba1 models and the `lm-format-enforcer` structured-outputs backend are removed; embedding/lm_head LoRA is now opt-in. Known issue: LMCache doesn't work as shipped. The built-in `LMCacheConnectorV1` fails on vLLM 0.35 ([vllm#69358](https://github.com/vllm-project/vllm/issues/69358)), and `LMCacheMPConnector` fails at startup with the bundled lmcache 0.5.7.post1 (upstream's pin); upgrade lmcache to 0.5.9 or later to use `LMCacheMPConnector`.
-- **[2026/12/10]** [vLLM Server v2.10 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm) — EC2: `server-cuda-v2.10` · SageMaker: `server-sagemaker-cuda-v2.10` · vLLM `0.35.0` (up from 0.34.0), built from upstream `main` past the `v0.35.0` tag to include Ergo support. New upstream models: Kimi K3.1 Pro, Tencent HY4 and HY4 Flash, Thinking Machines Inkling 2 Small and Mini, NVIDIA Nemotron Shortcut, Liquid AI LFM3-Omni, MiniCPM5-15B-A2.5B, IBM Granite Docling, ShieldGemma 2. Breaking: Mamba1 models and the `lm-format-enforcer` structured-outputs backend are removed, and embedding/lm_head LoRA is now opt-in. FlashInfer 0.7.6; the image stays on CUDA 13.0.2 and Python 3.12.
-- **[2026/12/10]** [vLLM Server ARM64 CPU v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) — EC2: `server-cpu-v1.2` · SageMaker: `server-sagemaker-cpu-v1.2` · vLLM `0.35.0` (up from 0.33.0) on AWS Graviton, built from the `v0.35.0` release tag.
-- **[2026/12/09]** [Ray Train v1.2 (2.61.0, AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray) — EC2/EKS: `train-ml-cuda-v1.2` · Ray 2.61.0 (up from 2.58.0), EFA 1.52.0 (up from 1.49.0). Ray 2.61 requires an authentication token for every cluster, and every node must present the same one: on EKS set `spec.authOptions.mode: token` on the `RayCluster` and KubeRay 1.5.1+ injects it into every pod; on EC2, where you run `ray start` yourself, pass one `RAY_AUTH_TOKEN` to the head and all workers. Scripts that only call `ray.init()` need no change. Also drops `ray_dist.jar`, which Ray ships for Java workers and this Python-only image never loads.
-- **[2026/12/09]** [Ray Serve v1.6 (2.61.0, AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray) — EC2: `serve-ml-cuda-v1.6` · `serve-ml-cpu-v1.6` · SageMaker: `serve-ml-sagemaker-cuda-v1.6` · `serve-ml-sagemaker-cpu-v1.6` · Ray 2.61.0 (up from 2.59.0); Ray now requires an auth token, which the entrypoints create at startup; the runtime-env agent uses the image's aiohttp instead of a bundled copy.
-- **[2026/12/08]** [vLLM Server ARM64 GPU v1.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) — EC2: `server-cuda-v1.0` · Initial release: vLLM `0.34.0` for arm64 GPU instances (GB200), built from source for sm 9.0/10.0/10.3 with CUDA 13.0.2; DeepEP over EFA, Mooncake 0.3.14 with the EFA and MNNVL transports, FlashInfer 0.7.3, NCCL 2.31.2. EC2 only.
-- **[2026/12/08]** [Miles 0.2.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/miles) — EC2/EKS: `0.2.0-gpu-py312-cu130-amzn2023-ec2-v1.0` · Initial release: reinforcement-learning post-training of LLMs with Miles 0.2.0, matching the upstream `radixark/miles` image — SGLang 0.5.24.dev96 generates rollouts and Megatron-LM core 0.19.0 trains on them on one Ray cluster, with EFA for multi-node training; PyTorch 2.14.1, CUDA 13.0, Python 3.12.
-- **[2026/12/08]** Scikit-learn v1.9-0 (AL2023) — SageMaker: `1.9-0` · `1.9-0-1.0.6.0` · protobuf `5.29.6` (up from 3.20.2) to fix CVE-2026-0994. Starting with `1.9-0-1.0.6.0`, code that ships `*_pb2.py` files generated by protoc older than 3.19 won't import; regenerate them with a newer protoc. As a short-term workaround, pin `protobuf==3.20.*` in your own requirements (this reintroduces CVE-2026-0994 but keeps the image's other fixes), or stay on the previous build `1.9-0-1.0.5.0`. ECR account IDs are per-region (see [Region Availability](https://aws.github.io/deep-learning-containers/reference/region_availability/#sagemaker-algorithm-registry-xgboost-scikit-learn-huggingface-tei)).
-- **[2026/12/07]** [PyTorch v2.15.0](https://gallery.ecr.aws/deep-learning-containers/pytorch) — EC2: `2.15-cu134-amzn2023` · SageMaker: `2.15-cu134-amzn2023-sagemaker` · PyTorch 2.15.0 with `torchvision` 0.29.2; CUDA 13.4.3, EFA 1.52.0, TE 2.21.0, DeepSpeed 0.20.0. Upstream dropped the `cu130` wheel build, so the GPU image moves to the `cu134` wheels on a matching CUDA 13.4 base.
-- **[2026/12/05]** [SGLang v1.0.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/sglang) — EC2: `1.0.0-gpu-py312-ec2` · SageMaker: `1.0.0-gpu-py312` · First 1.x release. New models: Kimi-K3.1-Pro, ERNIE-5.5-Flash, LFM3 (text, VL, audio, omni), Unlimited-OCR-2, MiniMax-H3-Image, HiDream-O1-Image, Praxis-1; sgl-router 0.1.0 replaces sgl-model-gateway; up to 59% more throughput per GPU for DeepSeek-V4.1-Flash PD on GB300; experimental Rust frontend server (`SGLANG_RUST_SERVER=1`). Breaking: options deprecated in 0.5 are removed, settings SGLang cannot honor now fail at startup instead of being ignored, and admin routes require `--admin-api-key`.
-- **[2026/12/04]** XGBoost v3.2-0 (AL2023) — SageMaker: `3.2-0` · `3.2-0-1.0.16.0` · protobuf `5.29.6` (up from 3.20.3) to fix CVE-2026-0994. Breaking: `*_pb2.py` files generated by protoc older than 3.19 no longer import; regenerate them with a newer protoc. Pinning `protobuf==3.20.*` stops training and serving from starting, because the image's own generated code needs protobuf 5; to keep protobuf 3.20, use `3.2-0-1.0.15.0`. ECR account IDs are per-region (see [Region Availability](https://aws.github.io/deep-learning-containers/reference/region_availability/#sagemaker-algorithm-registry-xgboost-scikit-learn-huggingface-tei)).
-- **[2026/12/04]** [Strands Decider v1.1 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/strands-decider) — SageMaker: `serve-sagemaker-cuda-v1` · Adds the strands-decider v2 models (Gemma 4 E2B, E4B, 12B, 26B-A4B and 31B), with image input and multi-GPU serving for the larger ones; strands-decider 0.4.1.dev16, torchvision 0.22.1.
-- **[2026/11/21]** [TensorFlow 2.21 training (AL2023)](https://gallery.ecr.aws/deep-learning-containers/tensorflow-training) — SageMaker: `2.21-gpu-py312-cu129-amzn2023-sagemaker` · The GPU image's TensorFlow 2.21.0 wheel is now built from source with native NVIDIA Blackwell (`sm_120`) support, so training runs on G7 and G7e without PTX JIT compilation.
-- **[2026/11/20]** [TensorFlow Serving 2.21 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/tensorflow-inference) — SageMaker: `2.21-gpu-py312-cu129-amzn2023-sagemaker` · `2.21-cpu-py312-amzn2023-sagemaker` · TensorFlow Serving `2.21.0` (up from 2.20.0); the GPU model server is built from source with native NVIDIA Blackwell (`sm_120`) support for G7 and G7e, and ships `ptxas` and `libdevice` for runtime-compiled kernels such as BatchNorm. CUDA 12.9.1, cuDNN 9.24.0.43.
-- **[2026/11/18]** [SGLang Server v1.5 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/sglang) — EC2: `server-cuda-v1.5` · SageMaker: `server-sagemaker-cuda-v1.5` · SGLang `0.5.23` (up from 0.5.19), built from `297e54f`; PyTorch 2.14.1, sgl-kernel 0.4.10, FlashInfer 0.7.2.
-- **[2026/11/18]** [vLLM v0.34.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/vllm) — EC2: `0.34.0-gpu-py312-ec2` · SageMaker: `0.34.0-gpu-py312` · New models: Mistral Large 4, MiniMax-M3.1-Flash, NVIDIA Nemotron-3.5-Transcribe, Zyphra ZAYA1, Liquid AI LFM3 (text, VL, audio), NVIDIA Canary-1B-v2; extensible KV cache on by default; checkpoint/restore endpoints; fault-tolerant DP+EP scale-down. Breaking: Model Runner V1 removed, default `--block-size` is now 64 (up from 16), `gpu_memory_utilization` defaults to 1.0 when unset.
-- **[2026/11/18]** [Lambda GPU v1.0 (AL2023)](https://gallery.ecr.aws/lambda) — Lambda: `base:cuda` · `cupy:cuda` · `pytorch:cuda` · `vllm:cuda` · `sglang:cuda` · Initial release: five GPU base images for GPU-accelerated Event Functions on Lambda Managed Instances, built from one multi-stage Dockerfile with CUDA 13.0.3, Python 3.13 and `awslambdaric` 4.2.2; PyTorch 2.14.1, vLLM 0.33.0, SGLang 0.5.23, CuPy 14.0.1. A Lambda extension owns the engine on the vLLM and SGLang images, FlashInfer kernels ship prebuilt for sm80/sm89/sm120f, and weights stream from Amazon S3 straight into GPU memory via the Run:ai Model Streamer.
-- **[2026/11/14]** [vLLM-Omni v1.9 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm) — EC2: `omni-cuda-v1.9` · SageMaker: `omni-sagemaker-cuda-v1.9` · vLLM-Omni `0.32.0` (up from 0.29.0rc1) on vLLM 0.32.0; FlashInfer 0.7.0.post1, Transformers 5.19.0, Pillow 13.0.0. Breaking: diffusion models no longer accept `SM_VLLM_ENABLE_LORA` / `SM_VLLM_MAX_LORA_RANK`, and `SM_VLLM_API_KEY` takes a single key.
-- **[2026/11/13]** [vLLM Server ARM64 CPU v1.1 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) — EC2: `server-cpu-v1.1` · SageMaker: `server-sagemaker-cpu-v1.1` · vLLM `0.33.0` (up from 0.30.0) on AWS Graviton, built from the `v0.33.0` release tag.
-- **[2026/11/12]** [NVIDIA Dynamo v1.0 (1.6.2, AL2023)](https://gallery.ecr.aws/deep-learning-containers/dynamo) — SageMaker HyperPod (EKS): `1.6.2-efa-vllm-runtime-v1` · `1.6.2-efa-sglang-runtime-v1` · `1.6.2-efa-trtllm-runtime-v1` (and non-EFA `1.6.2-<backend>-runtime-v1`) · Initial release: NVIDIA Dynamo 1.6.2 built from source with vLLM 0.31.0, SGLang 0.5.21, or TensorRT-LLM 1.3.0rc29, NIXL KV cache transfer over EFA, CUDA 13.0, Python 3.12.
+| Date       | Release                                                                                            | Highlights                                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 2026/12/14 | [Ray Serve v2.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                    | Ray 2.61.0, CUDA 13.0.2, PyTorch 2.15.0, FFmpeg 9.1. Breaking: FFmpeg NPP filters and `-vsync` removed.  |
+| 2026/12/11 | [vLLM 0.35.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/vllm)                      | Python 3.14, CUDA 13.2. Breaking: Mamba1 and `lm-format-enforcer` removed. LMCache needs lmcache 0.5.9+. |
+| 2026/12/10 | [vLLM Server v2.10 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm)                | vLLM 0.35.0 with Ergo support, FlashInfer 0.7.6.                                                         |
+| 2026/12/10 | [vLLM Server ARM64 CPU v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) | vLLM 0.35.0 on Graviton.                                                                                 |
+| 2026/12/09 | [Ray Train v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                    | Ray 2.61.0, EFA 1.52.0. Breaking: clusters now need an auth token.                                       |
+| 2026/12/09 | [Ray Serve v1.6 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                    | Ray 2.61.0. The entrypoints create the auth token at startup.                                            |
+| 2026/12/08 | [vLLM Server ARM64 GPU v1.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) | Initial release: vLLM 0.34.0 on GB200, with DeepEP over EFA.                                             |
+| 2026/12/08 | [Miles 0.2.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/miles)                     | Initial release: RL post-training with SGLang rollouts and Megatron-LM training.                         |
+| 2026/12/08 | Scikit-learn 1.9-0 (AL2023)                                                                        | protobuf 5.29.6 (CVE-2026-0994). Breaking: `*_pb2.py` from protoc older than 3.19 won't import.          |
+| 2026/12/07 | [PyTorch 2.15.0](https://gallery.ecr.aws/deep-learning-containers/pytorch)                         | CUDA 13.4, EFA 1.52.0, Transformer Engine 2.21.0, DeepSpeed 0.20.0.                                      |
+| 2026/12/05 | [SGLang 1.0.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/sglang)                   | First 1.x release. sgl-router replaces sgl-model-gateway. Breaking: deprecated 0.5 options removed.      |
+| 2026/12/04 | XGBoost 3.2-0 (AL2023)                                                                             | protobuf 5.29.6 (CVE-2026-0994). Breaking: `*_pb2.py` from protoc older than 3.19 won't import.          |
+| 2026/12/04 | [Strands Decider v1.1 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/strands-decider)  | Gemma 4 decider models, image input, multi-GPU serving.                                                  |
 
-### 📢 Support Updates
-
-- **[2026/04/28]** We cannot guarantee security patching on Ubuntu-based vLLM and SGLang images due to the lack of Ubuntu Pro licensing. Customers may continue using these images at their own discretion and risk. We recommend migrating to our Amazon Linux-based images.
-- **[2026/02/10]** Extended support for PyTorch 2.6 Inference containers until June 30, 2026
-  - PyTorch 2.6 Inference images will continue to receive security patches and updates through end of June 2026
-  - For complete framework support timelines, see our [Support Policy](https://aws.github.io/deep-learning-containers/reference/support_policy/)
+[Subscribe to the SNS topic](https://aws.github.io/deep-learning-containers/get_started/release_notifications/) to get notified of new releases.
 
 ### 📝 Blog Posts
 
+**Inference**
+
 - **[2026/11/13]** [OpenFold3 on Amazon SageMaker JumpStart](https://aws.amazon.com/blogs/machine-learning/openfold3-on-amazon-sagemaker-jumpstart-predict-biomolecular-structures/) — Predict 3D structures of proteins, DNA, RNA, and ligand complexes with OpenFold3-preview on asynchronous SageMaker AI endpoints, including multi-GPU parallelism, bring-your-own MSAs, and scaling to zero.
-- **[2026/10/28]** [Distributed Training with Ray Train DLCs and EFA on Amazon EKS](https://aws.amazon.com/blogs/machine-learning/distributed-training-with-ray-train-dlcs-and-efa-on-eks/) — Fine-tune Qwen2.5-1.5B with PyTorch FSDP across eight GPUs on two EFA-enabled `g6.12xlarge` instances using the Ray Train DLC and KubeRay — no image build required.
 - **[2026/10/12]** [Multi-node Inference with Ray LLM DLCs](https://aws.amazon.com/blogs/machine-learning/run-multi-node-inference-workloads-using-ray-llm-deep-learning-containers/) — Serve one LLM across two GPU nodes on Amazon EKS with separate prefill and decode nodes behind a single OpenAI-compatible endpoint, using NIXL KV-cache transfer over EFA.
 - **[2026/10/12]** [Decision Models with llama.cpp on SageMaker AI](https://aws.amazon.com/blogs/machine-learning/deploy-decision-models-with-llama-cpp-on-amazon-sagemaker-ai/) — Deploy a quantized Qwen3.5-4B to a SageMaker AI real-time endpoint with the llama.cpp DLC, on CPU or GPU, including probabilities over a fixed option set.
 - **[2026/09/28]** [Real-time Voice with vLLM-Omni on SageMaker AI (Part 1)](https://aws.amazon.com/blogs/machine-learning/build-real-time-voice-applications-with-vllm-omni-on-sagemaker-ai-part-1/) — Deploy Qwen3-TTS with the vLLM-Omni DLC and stream generated speech over a persistent bidirectional connection from a Gradio application.
 - **[2026/09/28]** [Image and Video Generation with vLLM-Omni on SageMaker AI (Part 2)](https://aws.amazon.com/blogs/machine-learning/generate-images-and-video-with-vllm-omni-on-sagemaker-ai-part-2/) — Generate an image with FLUX.2-klein through real-time inference, then animate it to video with Wan2.1-VACE through asynchronous inference, from one vLLM-Omni DLC.
 - **[2026/09/24]** [Speaker-labeled Transcription with WhisperX on SageMaker AI](https://aws.amazon.com/blogs/machine-learning/speaker-labeled-transcription-with-whisperx-on-sagemaker-ai/) — Deploy the WhisperX DLC — Whisper, wav2vec2 forced alignment, and speaker diarization — to SageMaker AI real-time and asynchronous endpoints for word-level, speaker-labeled transcription.
 - **[2026/09/09]** [TorchServe to Ray Serve DLCs](https://aws.amazon.com/blogs/machine-learning/simplify-and-support-your-torchserve-workloads-using-ray-serve-deep-learning-containers/) — Migrate TorchServe inference workloads to Ray Serve DLCs — AWS-managed, pre-tested containers without manual CUDA or version maintenance.
-- **[2026/06/03]** [Faster Container Cold Starts with SOCI on DLAMI and DLCs](https://aws.amazon.com/blogs/machine-learning/reducing-container-cold-start-times-using-soci-index-on-dlami-and-dlc/) — Cut vLLM container startup from about 7 minutes to about 21 seconds on EC2 with the SOCI snapshotter, using lazy loading and parallel pull.
-- **[2025/10/15]** [Distributed Training on Amazon EKS](https://aws.amazon.com/blogs/machine-learning/configure-and-verify-a-distributed-training-cluster-with-aws-deep-learning-containers-on-amazon-eks/) — Configure and validate a distributed training cluster with DLCs on Amazon EKS.
-- **[2025/09/18]** [DLCs with Amazon SageMaker AI & MLflow](https://aws.amazon.com/blogs/machine-learning/use-aws-deep-learning-containers-with-amazon-sagemaker-ai-managed-mlflow/) — Use DLCs with SageMaker AI managed MLflow for experiment tracking and model management.
 - **[2025/08/14]** [LLM Serving on Amazon EKS with vLLM](https://aws.amazon.com/blogs/architecture/deploy-llms-on-amazon-eks-using-vllm-deep-learning-containers/) — Deploy and serve LLMs on Amazon EKS using vLLM DLCs.
+
+**Training**
+
+- **[2026/10/28]** [Distributed Training with Ray Train DLCs and EFA on Amazon EKS](https://aws.amazon.com/blogs/machine-learning/distributed-training-with-ray-train-dlcs-and-efa-on-eks/) — Fine-tune Qwen2.5-1.5B with PyTorch FSDP across eight GPUs on two EFA-enabled `g6.12xlarge` instances using the Ray Train DLC and KubeRay — no image build required.
+- **[2025/10/15]** [Distributed Training on Amazon EKS](https://aws.amazon.com/blogs/machine-learning/configure-and-verify-a-distributed-training-cluster-with-aws-deep-learning-containers-on-amazon-eks/) — Configure and validate a distributed training cluster with DLCs on Amazon EKS.
 - **[2025/07/29]** [Fine-tuning Meta Llama 3.2 Vision](https://aws.amazon.com/blogs/machine-learning/fine-tune-and-deploy-meta-llama-3-2-vision-for-generative-ai-powered-web-automation-using-aws-dlcs-amazon-eks-and-amazon-bedrock/) — Fine-tune and deploy Llama 3.2 Vision for web automation using DLCs, Amazon EKS, and Amazon Bedrock.
+
+**Platform and tooling**
+
+- **[2026/06/03]** [Faster Container Cold Starts with SOCI on DLAMI and DLCs](https://aws.amazon.com/blogs/machine-learning/reducing-container-cold-start-times-using-soci-index-on-dlami-and-dlc/) — Cut vLLM container startup from about 7 minutes to about 21 seconds on EC2 with the SOCI snapshotter, using lazy loading and parallel pull.
+- **[2025/09/18]** [DLCs with Amazon SageMaker AI & MLflow](https://aws.amazon.com/blogs/machine-learning/use-aws-deep-learning-containers-with-amazon-sagemaker-ai-managed-mlflow/) — Use DLCs with SageMaker AI managed MLflow for experiment tracking and model management.
 - **[2025/07/22]** [DLCs with Amazon Q Developer and MCP](https://aws.amazon.com/blogs/machine-learning/streamline-deep-learning-environments-with-amazon-q-developer-and-mcp/) — Streamline deep learning environments with Amazon Q Developer and Model Context Protocol.
 
 ### 🎓 Workshop
@@ -82,8 +176,22 @@ ______________________________________________________________________
 - **[LLM Deployment on Amazon EKS](https://catalog.us-east-1.prod.workshops.aws/workshops/c22b50fb-64b1-4e18-8d0f-ce990f87eed3/en-US)** - Deploy and optimize LLMs on Amazon EKS using vLLM DLCs.
   See also: [Sample Code](https://github.com/aws-samples/sample-vllm-on-eks-with-dlc)
 
-______________________________________________________________________
+## Security and Support
+
+- **Patching:** supported images are rebuilt about weekly. CVEs are fixed within 14 days (Critical), 28 days (High), or 180 days (Medium) of a fix
+  becoming available. See the [CVE Patching SLA](https://aws.github.io/deep-learning-containers/security/cve-patching-sla/).
+- **Lifecycle:** the [Support Policy](https://aws.github.io/deep-learning-containers/reference/support_policy/) lists each framework version's
+  end-of-support date.
+- **Ubuntu images:** we cannot guarantee security patching on Ubuntu-based vLLM and SGLang images due to the lack of Ubuntu Pro licensing.
+  Customers may continue using these images at their own discretion and risk. We recommend migrating to our Amazon Linux-based images.
+- **Reporting a vulnerability:** use the [AWS vulnerability reporting page](https://aws.amazon.com/security/vulnerability-reporting/). Do not
+  open a public GitHub issue.
+
+## Contributing
+
+We are not accepting external contributions at this time ([CONTRIBUTING.md](CONTRIBUTING.md)). For bugs and feature requests,
+[open an issue](https://github.com/aws/deep-learning-containers/issues).
 
 ## License
 
-This project is licensed under the Apache-2.0 License.
+This project is licensed under the [Apache-2.0 License](LICENSE).
