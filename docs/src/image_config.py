@@ -1,6 +1,7 @@
 """ImageConfig class and image loading utilities."""
 
 import logging
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -9,6 +10,9 @@ from constants import DATA_DIR, GLOBAL_CONFIG, LEGACY_DIR
 from utils import build_ecr_uri, build_public_ecr_uri, flatten_group_repos, load_yaml, parse_version
 
 LOGGER = logging.getLogger(__name__)
+
+# DLC version suffix of a tag, e.g. "server-cuda-v2.11" or "server-cuda-v2.7.4".
+DLC_VERSION_TAG_RE = re.compile(r"-v(\d+)(?:\.(\d+))?(?:\.(\d+))?$")
 
 
 class ImageConfig:
@@ -242,15 +246,31 @@ def load_legacy_images() -> dict[str, list[ImageConfig]]:
     }
 
 
+def dlc_version_key(img: ImageConfig) -> tuple[int, int, int]:
+    """Sort key that puts the newest DLC version first, read from the first tag's -vX[.Y[.Z]] suffix.
+
+    Two builds can share a framework version, e.g. vLLM Server v2.10 and v2.11 are both 0.35.0, built
+    from different upstream commits. Their versions differ only by the commit hash, which has no order.
+    Tags without the suffix tie, so they keep their load order.
+    """
+    tags = img.get("tags") or []
+    tag = tags[0] if isinstance(tags, list) and tags else ""
+    match = DLC_VERSION_TAG_RE.search(tag)
+    if not match:
+        return (0, 0, 0)
+    major, minor, patch = (int(part or 0) for part in match.groups())
+    return (-major, -minor, -patch)
+
+
 def sort_by_version(
     images: list[ImageConfig],
     tiebreakers: list[callable] | None = None,
 ) -> list[ImageConfig]:
-    """Sort ImageConfig objects by version descending with optional tiebreakers."""
+    """Sort ImageConfig objects by version descending, then DLC version descending, with optional tiebreakers."""
 
     def sort_key(img: ImageConfig):
         ver = parse_version(img.get("version"))
-        keys = [-ver.major, -ver.minor, -ver.micro]
+        keys = [-ver.major, -ver.minor, -ver.micro, dlc_version_key(img)]
         if tiebreakers:
             keys.extend(fn(img) for fn in tiebreakers)
         return tuple(keys)
