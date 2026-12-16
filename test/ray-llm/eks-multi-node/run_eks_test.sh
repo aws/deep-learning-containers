@@ -174,12 +174,16 @@ echo "distinct nodes: ${DISTINCT_NODES}"
 echo "=== Sharding check C: each worker joined a size-${EXPECTED_TP} TP group with a distinct rank ==="
 RANKS=""
 for w in "${WORKER_PODS[@]}"; do
-    RANK=$(kubectl exec -n "${NAMESPACE}" "${w}" -c ray-worker -- bash -c "
-        grep -rhE 'world_size=${EXPECTED_TP} rank=[0-9]+' /tmp/ray/session_*/logs 2>/dev/null \
-            | grep -oE 'rank=[0-9]+' | head -1
+    # Ray copies remote actors' log lines into the driver's log with an "(..., ip=<node>)" prefix, so
+    # skip those and keep only this node's own init line.
+    LINES=$(kubectl exec -n "${NAMESPACE}" "${w}" -c ray-worker -- bash -c "
+        grep -rhE 'world_size=${EXPECTED_TP} rank=[0-9]+' /tmp/ray/session_*/logs 2>/dev/null | grep -v 'ip='
     " 2>/dev/null || echo "")
-    echo "  ${w}: ${RANK}"
+    echo "${LINES}" | head -3 | sed "s|^|    ${w}: |"
+    RANK=$(echo "${LINES}" | grep -oE 'rank=[0-9]+' | sort -u)
+    echo "  ${w}: ${RANK:-none}"
     [[ -n "${RANK}" ]] || { echo "FAIL: ${w} did not join a size-${EXPECTED_TP} distributed group"; exit 1; }
+    [[ $(echo "${RANK}" | wc -l) -eq 1 ]] || { echo "FAIL: ${w} logged more than one rank: ${RANK}"; exit 1; }
     RANKS="${RANKS}${RANK}\n"
 done
 DISTINCT_RANKS=$(printf "${RANKS}" | sort -u | grep -c 'rank=')
