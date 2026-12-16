@@ -6,8 +6,8 @@ runs the head and worker pods and applies the Ray Serve config; vLLM's tensor pa
 ## Prerequisites
 
 - An {{ eks }} cluster with GPU nodes.
-- The [KubeRay operator](https://docs.ray.io/en/latest/cluster/kubernetes/getting-started.html) installed on the cluster — it reconciles the
-  `RayService` into head and worker pods.
+- The [KubeRay operator](https://docs.ray.io/en/latest/cluster/kubernetes/getting-started.html) 1.5.1 or newer installed on the cluster — it
+  reconciles the `RayService` into head and worker pods, and 1.5.1 adds the `authOptions` field the manifest uses.
 - The [EFA device plugin](https://github.com/aws/eks-charts/tree/master/stable/aws-efa-k8s-device-plugin) for multi-node serving, so worker pods can
   request `vpc.amazonaws.com/efa`.
 - A shared filesystem such as [FSx for Lustre](https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html) for the model cache.
@@ -50,6 +50,8 @@ spec:
                 strategy: STRICT_SPREAD
   rayClusterConfig:
     rayVersion: "2.60.0"
+    authOptions:
+      mode: token
     headGroupSpec:
       rayStartParams:
         dashboard-host: "0.0.0.0"
@@ -141,6 +143,21 @@ The following are specific to the example cluster — change them to match yours
 | Storage | `fsx-lustre-pvc` at `/fsx`, `HF_HOME=/fsx/hf-cache` | your shared filesystem (FSx for Lustre, EFS, or drop it and let each node download to local cache) |
 
 The head pod runs the GCS, dashboard, and Serve proxy, so it needs no GPU (`num-gpus: "0"`). Keep `rayVersion` equal to the Ray in the image.
+
+### Token authentication
+
+`authOptions.mode: token` turns on Ray's [token authentication](https://docs.ray.io/en/latest/ray-security/token-auth.html), which Ray 2.60 supports
+but doesn't enable by default. KubeRay generates a token, stores it in a Secret, and injects it into every pod as `RAY_AUTH_TOKEN`. Keep it on:
+`dashboard-host: "0.0.0.0"` makes the dashboard and job-submission API on port 8265 reachable from anywhere in the cluster network, and without a
+token anything that can reach the head pod can submit jobs. The Serve endpoint on port 8000 doesn't use the token, so the queries below are unchanged.
+
+`authOptions` needs KubeRay 1.5.1 or newer. An older operator silently drops the field, and the cluster then starts without authentication. Check the
+operator before applying:
+
+```bash
+kubectl get deploy kuberay-operator -n kuberay-system \
+  -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
+```
 
 ## Deploy and Query
 
