@@ -4,6 +4,25 @@ Changelog for the Amazon Linux 2023-based SGLang images (`server-cuda`, `server-
 
 * * *
 
+## v1.6.0 — 2026-12-08
+
+**Tags:** `server-sagemaker-cuda-v1.6` (SageMaker only; the EC2 image stays at `server-cuda-v1.5`)
+
+**SGLang source:** [297e54f](https://github.com/sgl-project/sglang/commit/297e54fd105e974cdf401e5b4d20253a22c16f90) (`0.5.23+amzn2023.297e54f`),
+unchanged from v1.5.0
+
+**Bundled versions:** CUDA 13.0.3 · Python 3.12 · PyTorch 2.14.1 · sgl-kernel 0.4.10 · FlashInfer 0.7.2 · Mooncake 0.3.13.post1 · DeepEP
+[874779c](https://github.com/amazon-contributing/DeepEP/commit/874779c9ccd2294b56304bd6cc5f138f1f71d097) · NCCL 2.31.2 · cuDNN 9.24.0.43
+
+### Changes
+
+- SageMaker `/invocations` can be routed to other SGLang routes: per request with `CustomAttributes="route=<path>"`, per endpoint with
+  `SAGEMAKER_INVOCATIONS_ROUTE`, and automatically to `/v1/systemone` for decision models such as
+  [Clef](../deployment/sagemaker.md#decision-models-clef). SGLang's admin routes stay unreachable through `/invocations`
+  ([#7108](https://github.com/aws/deep-learning-containers/pull/7108))
+
+* * *
+
 ## v1.5.0 — 2026-11-18
 
 **Tags:** `server-cuda-v1.5` · `server-sagemaker-cuda-v1.5`
