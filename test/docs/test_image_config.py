@@ -238,6 +238,72 @@ class TestSortByVersion:
         images = [ImageConfig("repo", version="invalid"), ImageConfig("repo", version="1.0")]
         assert sort_by_version(images)[0].version == "1.0"
 
+    def test_same_version_newest_dlc_version_first(self):
+        # Two builds of one framework version, e.g. vLLM Server v2.10 and v2.11 (both 0.35.0, from
+        # different upstream commits). They load in file-name order, and the commit hash in the version
+        # has no order, so the DLC version in the tag decides.
+        images = [
+            ImageConfig("repo", version="0.35.0+amzn2023.d6ee23fd", tags=["server-cuda-v2.10"]),
+            ImageConfig("repo", version="0.35.0+amzn2023.dc7e3871", tags=["server-cuda-v2.11"]),
+        ]
+        tags = [img.display_tag for img in sort_by_version(images)]
+        assert tags == ["server-cuda-v2.11", "server-cuda-v2.10"]
+
+    def test_dlc_version_compares_numerically(self):
+        images = [
+            ImageConfig("repo", version="0.35.0+amzn2023.aaaaaaaa", tags=["server-cuda-v2.9"]),
+            ImageConfig("repo", version="0.35.0+amzn2023.bbbbbbbb", tags=["server-cuda-v2.10"]),
+        ]
+        tags = [img.display_tag for img in sort_by_version(images)]
+        assert tags == ["server-cuda-v2.10", "server-cuda-v2.9"]
+
+    def test_same_version_groups_each_build_before_tiebreakers(self):
+        images = [
+            ImageConfig(
+                "repo",
+                version="0.35.0+amzn2023.d6ee23fd",
+                platform="ec2",
+                tags=["server-cuda-v2.10"],
+            ),
+            ImageConfig(
+                "repo",
+                version="0.35.0+amzn2023.d6ee23fd",
+                platform="sagemaker",
+                tags=["server-sagemaker-cuda-v2.10"],
+            ),
+            ImageConfig(
+                "repo",
+                version="0.35.0+amzn2023.dc7e3871",
+                platform="ec2",
+                tags=["server-cuda-v2.11"],
+            ),
+            ImageConfig(
+                "repo",
+                version="0.35.0+amzn2023.dc7e3871",
+                platform="sagemaker",
+                tags=["server-sagemaker-cuda-v2.11"],
+            ),
+        ]
+        sorted_imgs = sort_by_version(
+            images, tiebreakers=[lambda img: 0 if img.get("platform") == "sagemaker" else 1]
+        )
+        assert [img.display_tag for img in sorted_imgs] == [
+            "server-sagemaker-cuda-v2.11",
+            "server-cuda-v2.11",
+            "server-sagemaker-cuda-v2.10",
+            "server-cuda-v2.10",
+        ]
+
+    def test_tags_without_dlc_version_keep_load_order(self):
+        images = [
+            ImageConfig("repo", version="0.35.0", tags=["0.35.0-gpu-py314-cu132-ubuntu24.04-ec2"]),
+            ImageConfig(
+                "repo", version="0.35.0", tags=["0.35.0-gpu-py314-cu132-ubuntu24.04-sagemaker"]
+            ),
+            ImageConfig("repo", version="0.35.0"),
+        ]
+        assert sort_by_version(images) == images
+
 
 class TestCheckPublicRegistry:
     @pytest.mark.parametrize(
@@ -267,6 +333,27 @@ class TestGetLatestImage:
         assert "mock-repo" in uri
         assert "3.0.0-gpu-py312" in uri
         LOGGER.info("get_latest_image_uri test passed")
+
+    def test_same_version_picks_newest_dlc_version(self):
+        images = [
+            ImageConfig(
+                "vllm-server",
+                version="0.35.0+amzn2023.d6ee23fd",
+                ecr_repository="vllm",
+                platform="sagemaker",
+                tags=["server-sagemaker-cuda-v2.10"],
+            ),
+            ImageConfig(
+                "vllm-server",
+                version="0.35.0+amzn2023.dc7e3871",
+                ecr_repository="vllm",
+                platform="sagemaker",
+                tags=["server-sagemaker-cuda-v2.11"],
+            ),
+        ]
+        with patch("image_config.load_repository_images", return_value=images):
+            uri = get_latest_image_uri("vllm-server", "sagemaker")
+        assert uri.endswith("/vllm:server-sagemaker-cuda-v2.11")
 
     @pytest.mark.parametrize(
         "repo,platform",
