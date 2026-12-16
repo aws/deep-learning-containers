@@ -1,5 +1,5 @@
 # vLLM-Omni Model Test Configuration
-# Tests for omni-modality models (TTS, image generation, video, omni-chat)
+# Tests for omni-modality models (TTS, image generation, video, segmentation, depth, omni-chat)
 #
 # Each model defines its test_request (sent to /invocations via middleware)
 # and the route for the SageMaker routing middleware.
@@ -24,6 +24,7 @@
 #   gpu-standard-runners   = catch-all CPU/single-GPU pool
 
 s3_prefix: "s3://dlc-cicd-models/omni-models"
+test_fixtures_prefix: "s3://dlc-cicd-models/test-fixtures"
 
 smoke-test:
   codebuild-fleet:
@@ -162,6 +163,52 @@ smoke-test:
       route: "/v1/audio/generate"
       test_request: '{"input": "The sound of a dog barking", "audio_length": 5.0, "guidance_scale": 7.0, "num_inference_steps": 50, "seed": 42}'
       validate: "binary_size_gt:10000"
+
+    # --- Segmentation and depth (routes new in vllm-omni 0.34.0) ---
+    # These routes are multipart-only and need an uploaded file: test_fixtures are
+    # copied to /tmp/test-fixtures in the container, and `field=@path` becomes curl -F.
+    # Fixtures: test-fixtures/images/cat_chelsea.png is scikit-image 0.24.0's
+    # skimage/data/chelsea.png (CC0, Stefan van der Walt); videos/cat_chelsea_zoom.mp4 is a
+    # 3 s, 36-frame, 448x300 zoom over it (ffmpeg zoompan, libx264).
+    # SAM 3: facebook/sam3 @ 3c879f39, without the native sam3.pt (vllm-omni loads only
+    # model.safetensors). That Transformers Sam3VideoModel checkpoint serves both
+    # segmentation routes; upstream measured ~2.2-3.7 GiB of GPU memory.
+    - name: "sam3-image-segmentation"
+      s3_model: "sam3.tar.gz"
+      fleet: "x86-g6xl-runner"
+      extra_args: ""
+      route: "/v1/images/segmentations"
+      content_type: "multipart/form-data"
+      test_fixtures:
+        - "images/cat_chelsea.png"
+      test_request: 'image=@/tmp/test-fixtures/cat_chelsea.png&prompt=cat'
+      validate: "json_field:data[0].mask"
+
+    - name: "sam3-video-segmentation"
+      s3_model: "sam3.tar.gz"
+      fleet: "x86-g6xl-runner"
+      extra_args: ""
+      route: "/v1/videos/segmentations"
+      content_type: "multipart/form-data"
+      test_fixtures:
+        - "videos/cat_chelsea_zoom.mp4"
+      test_request: 'video=@/tmp/test-fixtures/cat_chelsea_zoom.mp4&prompt=cat'
+      validate: "json_field:objects[0].prompt"
+
+    # Video Depth Anything Small: depth-anything/Video-Depth-Anything-Small @ 25687536
+    # (Apache-2.0). A local directory holding exactly one video_depth_anything_vits.pth
+    # resolves to VideoDepthAnythingPipeline. The response carries the depth video as
+    # base64 MP4. Upstream measured ~4.1 GiB of GPU memory at 720p.
+    - name: "video-depth-anything-small"
+      s3_model: "video-depth-anything-small.tar.gz"
+      fleet: "x86-g6xl-runner"
+      extra_args: ""
+      route: "/v1/videos/depth"
+      content_type: "multipart/form-data"
+      test_fixtures:
+        - "videos/cat_chelsea_zoom.mp4"
+      test_request: 'video=@/tmp/test-fixtures/cat_chelsea_zoom.mp4'
+      validate: "json_field:video"
 
     # --- Omni chat models (route: /v1/chat/completions, fallthrough) ---
     # model is big, won't run for now
