@@ -5,6 +5,30 @@ Changelog for the Amazon Linux 2023-based vLLM images (`vllm`: `server-cuda`, `s
 
 * * *
 
+## v2.11.0 — 2026-12-15
+
+**Tags:** `server-cuda-v2.11` · `server-sagemaker-cuda-v2.11`
+
+**vLLM source:** [dc7e387](https://github.com/vllm-project/vllm/commit/dc7e38717f81c2a678d2e3adf26024196bfc71ac) (`0.35.0+amzn2023.dc7e3871`)
+
+**Bundled versions:** CUDA 13.0.2 · Python 3.12 · PyTorch 2.14.0 · FlashInfer 0.7.6.post1 · DeepEP
+[874779c](https://github.com/amazon-contributing/DeepEP/commit/874779c9ccd2294b56304bd6cc5f138f1f71d097) · NCCL 2.31.2 · Mooncake 0.3.14
+
+### Changes
+
+- vLLM moves to upstream `main` at `dc7e387`, still past the `v0.35.0` tag, to include the NemotronForDecision architecture
+  ([vllm#69723](https://github.com/vllm-project/vllm/pull/69723)) and a fix that keeps the data-parallel rank in generative scoring and decisions
+  ([vllm#70847](https://github.com/vllm-project/vllm/pull/70847)) ([#7153](https://github.com/aws/deep-learning-containers/pull/7153),
+  [upstream changes](https://github.com/vllm-project/vllm/compare/d6ee23fd2e8e9994ce05127c154f23822e8c1b50...dc7e38717f81c2a678d2e3adf26024196bfc71ac)).
+- FlashInfer 0.7.6 → 0.7.6.post1, the upstream pin at that commit.
+
+### Known Issues
+
+- The built-in `LMCacheConnectorV1` fails to load. The bundled lmcache 0.5.8, which is upstream vLLM's pin, no longer has the
+  `lmcache.integration.vllm.vllm_v1_adapter` module it imports ([vllm#69358](https://github.com/vllm-project/vllm/issues/69358)).
+
+* * *
+
 ## v2.10.0 — 2026-12-10
 
 **Tags:** `server-cuda-v2.10` · `server-sagemaker-cuda-v2.10`

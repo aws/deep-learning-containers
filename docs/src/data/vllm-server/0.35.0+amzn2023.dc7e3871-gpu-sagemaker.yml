@@ -1,5 +1,5 @@
 framework: vLLM
-version: "0.35.0+amzn2023.d6ee23fd"
+version: "0.35.0+amzn2023.dc7e3871"
 ecr_repository: vllm
 accelerator: gpu
 python: py312
@@ -9,4 +9,4 @@ platform: sagemaker
 public_registry: true
 
 tags:
-  - "server-sagemaker-cuda-v2.10"
+  - "server-sagemaker-cuda-v2.11"
