@@ -1,15 +1,16 @@
 [project]
 name = "dlc-ray-llm"
-version = "2.60.0"
+version = "2.61.0"
 requires-python = "==3.13.*"
 dependencies = [
-    "ray[default,serve,llm]==2.60.0",
-    # ray[llm] 2.60.0 hard-pins vllm[audio]==0.29.0; bump when Ray moves its pin.
-    "vllm==0.29.0",
-    "torch==2.13.0",
-    "torchvision==0.28.0",
+    "ray[default,serve,llm]==2.61.0",
+    # ray[llm] 2.61.0 hard-pins vllm[audio]==0.34.0; bump when Ray moves its pin.
+    "vllm==0.34.0",
+    "torch==2.14.0",
+    "torchvision==0.29.0",
     "torchaudio==2.11.0",
-    "transformers==5.17.0",
+    # vllm 0.34 needs huggingface-hub>=2, which transformers <5.18 caps; matches Ray 2.61's ray[llm] lock.
+    "transformers==5.22.2",
     # fastapi >=0.139.2 breaks Ray Serve's cloudpickle path for @serve.ingress.
     "fastapi==0.136.3",
     "boto3>=1.43.125",

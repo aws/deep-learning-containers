@@ -135,8 +135,22 @@ head_curl() {
     kubectl exec -n "${NAMESPACE}" "${HEAD_POD}" -c ray-head -- curl "$@"
 }
 
+# The dashboard API needs the cluster token (Ray 2.61+); KubeRay sets RAY_AUTH_TOKEN in the pod.
+head_dashboard_curl() {
+    kubectl exec -n "${NAMESPACE}" "${HEAD_POD}" -c ray-head -- \
+        bash -c 'curl -H "x-ray-authorization: Bearer ${RAY_AUTH_TOKEN}" "$@"' _ "$@"
+}
+
+echo "=== Auth check: dashboard API rejects requests without the token ==="
+NO_TOKEN_CODE=$(head_curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
+    http://127.0.0.1:8265/api/serve/applications/)
+echo "dashboard API without token: HTTP ${NO_TOKEN_CODE}"
+[[ "${NO_TOKEN_CODE}" == "401" || "${NO_TOKEN_CODE}" == "403" ]] || {
+    echo "FAIL: dashboard API without a token returned HTTP ${NO_TOKEN_CODE}, expected 401/403"; exit 1;
+}
+
 echo "=== Sharding check A: Serve config API reports TP=${EXPECTED_TP} + STRICT_SPREAD ==="
-CONFIG_JSON=$(head_curl -sf --retry 5 --retry-connrefused --retry-delay 2 --max-time 10 \
+CONFIG_JSON=$(head_dashboard_curl -sf --retry 5 --retry-connrefused --retry-delay 2 --max-time 10 \
     http://127.0.0.1:8265/api/serve/applications/) || {
     echo "FAIL: could not fetch Serve config API from inside head pod"
     kubectl describe pod -n "${NAMESPACE}" "${HEAD_POD}" 2>&1 | tail -30
