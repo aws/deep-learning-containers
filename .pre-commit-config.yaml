@@ -104,7 +104,8 @@ repos:
         name: "📝 markdown · Format markdown (docs)"
         entry: flowmark --inplace --nobackup -w 150
         language: python
-        additional_dependencies: [flowmark]
+        # strif 3.2.0 rejects --nobackup ("Empty backup_suffix").
+        additional_dependencies: [flowmark, "strif<3.2"]
         files: ^docs/
         exclude: (\.template\.md$|(README|DEVELOPMENT)\.md$|^docs/index\.md$)
         types: [markdown]
