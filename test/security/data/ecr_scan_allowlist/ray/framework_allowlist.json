@@ -1,12 +1,1 @@
-[
-    {
-        "vulnerability_id": "CVE-2025-23339",
-        "reason": "cuda-toolkit-config-common — NoFixPlanned upstream (fixed only in CUDA 13+)",
-        "review_by": "2027-03-08"
-    },
-    {
-        "vulnerability_id": "CVE-2025-23308",
-        "reason": "cuda-toolkit-config-common — NoFixPlanned upstream (fixed only in CUDA 13+)",
-        "review_by": "2027-03-08"
-    }
-]
+[]

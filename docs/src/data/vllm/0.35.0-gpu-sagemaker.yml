@@ -1,0 +1,14 @@
+framework: vLLM
+version: "0.35.0"
+accelerator: gpu
+python: py314
+cuda: cu132
+os: ubuntu24.04
+platform: sagemaker
+public_registry: true
+
+tags:
+  - "0.35.0-gpu-py314-cu132-ubuntu24.04-sagemaker"
+  - "0.35-gpu-py314-cu132-ubuntu24.04-sagemaker-v1"
+  - "0.35.0-gpu-py314"
+  - "0.35-gpu-py314"

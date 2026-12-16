@@ -1,7 +1,7 @@
 ARG CUDA_VERSION=13.0.2
 ARG PYTHON_VERSION=3.12
-ARG FRAMEWORK_VERSION=0.34.0
-ARG FLASHINFER_VERSION=0.7.3
+ARG FRAMEWORK_VERSION=0.35.0
+ARG FLASHINFER_VERSION=0.7.6.post1
 # DeepEP v2 from the AWS EFA fork (amazon-contributing/DeepEP).
 ARG DEEPEP_REPO=https://github.com/amazon-contributing/DeepEP.git
 ARG DEEPEP_COMMIT_HASH=874779c9ccd2294b56304bd6cc5f138f1f71d097
@@ -492,14 +492,14 @@ WORKDIR /
 RUN uv pip install --no-cache-dir botocore instanttensor modelexpress
 
 # Patch CVEs
-RUN uv pip install --no-cache-dir \
+RUN uv pip install --no-cache-dir --upgrade-package model-hosting-container-standards \
   "pillow>=12.1.1" \
   "xgrammar>=0.1.32" \
   "PyJWT>=2.12.0" \
   "cbor2>=5.9.0" \
   "starlette>=1.3.1" \
   "cryptography>=48.0.1" \
-  "model-hosting-container-standards>=0.1.16,<1.0.0" \
+  "model-hosting-container-standards>=0.1.17,<1.0.0" \
   # 8.0.1 fixes AttributeError on fastapi 0.138 _IncludedRouter that 500s /health (instrumentator #371)
   "prometheus-fastapi-instrumentator>=8.0.1"
 
@@ -610,7 +610,7 @@ COPY ./scripts/docker/vllm/sagemaker_entrypoint.sh /usr/local/bin/sagemaker_entr
 COPY ./scripts/docker/vllm/sagemaker_serve.py /usr/local/bin/sagemaker_serve.py
 COPY ./scripts/docker/vllm/sagemaker_args.py /usr/local/bin/sagemaker_args.py
 RUN chmod +x /usr/local/bin/sagemaker_entrypoint.sh
-ENV PYTHONPATH="/usr/local/bin:${PYTHONPATH}"
+ENV PYTHONPATH="/usr/local/bin${PYTHONPATH:+:${PYTHONPATH}}"
 
 ENTRYPOINT ["/usr/local/bin/sagemaker_entrypoint.sh"]
 

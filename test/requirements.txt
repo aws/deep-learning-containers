@@ -3,3 +3,7 @@ botocore
 fabric
 packaging
 pytest
+# The SageMaker test suites need six: sagemaker-core imports it without
+# declaring it, and python-dateutil 4 (allowed since botocore 1.45.0) no longer
+# pulls it in. Drop once sagemaker-core declares six.
+six

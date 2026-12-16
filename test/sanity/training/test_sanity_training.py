@@ -3,13 +3,13 @@
 Sanity tests for training DLC images (PyTorch, TensorFlow, XGBoost).
 
 Run inside the container:
-    docker run --rm --entrypoint python3 <image> /workdir/test/sanity/scripts/test_sanity_training.py
+    docker run --rm --entrypoint python3 <image> /workdir/test/sanity/training/test_sanity_training.py
 
 With test gating (env vars from image config, passed by CI):
     docker exec -e EXPECTED_FRAMEWORK=tensorflow \
                 -e EXPECTED_DEVICE=gpu \
                 -e EXPECTED_CUSTOMER=sagemaker \
-                <container> python3 /workdir/test/sanity/scripts/test_sanity_training.py
+                <container> python3 /workdir/test/sanity/training/test_sanity_training.py
 
 Test categories:
     1. TestContainerEnv       - DLC_CONTAINER_TYPE, PYTHONDONTWRITEBYTECODE, PYTHONUNBUFFERED, LANG

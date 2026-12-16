@@ -1,11 +1,12 @@
 framework: Ray
-version: "2.56"
+version: "2.61"
+ecr_repository: ray
 accelerator: gpu
 python: py313
-cuda: cu129
+cuda: cu130
 os: amzn2023
 platform: default
 public_registry: true
 
 tags:
-  - "serve-ml-cuda-v1.3"
+  - "train-ml-cuda-v1.2"

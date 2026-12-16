@@ -18,9 +18,9 @@ build:
   dockerfile: "docker/ray/Dockerfile.cuda"
   target: "ray-sagemaker-gpu"
   python_version: "3.13.12"
-  cuda_version: "12.9.1"
-  dlc_major_version: "1"
-  dlc_minor_version: "6"
+  cuda_version: "13.0.2"
+  dlc_major_version: "2"
+  dlc_minor_version: "0"
 
 release:
   release: true

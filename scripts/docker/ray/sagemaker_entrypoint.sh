@@ -5,6 +5,17 @@ set -e
 # Execute telemetry script if it exists, suppress errors
 bash /usr/local/bin/bash_telemetry.sh >/dev/null 2>&1 || true
 
+# Use the CUDA forward-compat libs when the host driver is older than the image's CUDA.
+COMPAT_FILE=/usr/local/cuda/compat/libcuda.so.1
+if [ -f "$COMPAT_FILE" ]; then
+    COMPAT_DRIVER=$(readlink "$COMPAT_FILE" | cut -d'.' -f 3-)
+    DRIVER=$(sed -n 's/^NVRM.*Kernel Module *\([0-9.]*\).*$/\1/p' /proc/driver/nvidia/version 2>/dev/null || true)
+    if [ -n "$DRIVER" ] && [ "$DRIVER" != "$COMPAT_DRIVER" ] \
+        && [ "$DRIVER" = "$(printf '%s\n%s\n' "$DRIVER" "$COMPAT_DRIVER" | sort -V | head -n1)" ]; then
+        export LD_LIBRARY_PATH="/usr/local/cuda/compat:${LD_LIBRARY_PATH}"
+    fi
+fi
+
 # Detect and initialize GPUs
 if command -v nvidia-smi >/dev/null 2>&1; then
     NUM_GPUS=$(nvidia-smi --list-gpus | wc -l)

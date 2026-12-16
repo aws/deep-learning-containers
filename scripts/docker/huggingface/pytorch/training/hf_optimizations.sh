@@ -17,7 +17,7 @@ fi
 
 # ---- feature toggles -------------------------------------------------------
 : "${HF_ENABLE_EXPANDABLE_SEGMENTS:=1}"
-: "${HF_ENABLE_HF_TRANSFER:=1}"
+: "${HF_ENABLE_XET_HIGH_PERFORMANCE:=1}"
 : "${HF_ENABLE_TOKENIZERS_GUARD:=1}"
 : "${HF_ENABLE_OMP_DEFAULT:=1}"
 : "${HF_ENABLE_CUDA_DEVICE_MAX_CONNECTIONS:=0}"  # opt-in
@@ -34,10 +34,10 @@ if [[ "${HF_ENABLE_EXPANDABLE_SEGMENTS}" == "1" && -z "${PYTORCH_CUDA_ALLOC_CONF
   hf_opt_log "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True"
 fi
 
-# ---- 2. Fast Hub transfers (hf-transfer Rust downloader) --------------------
-if [[ "${HF_ENABLE_HF_TRANSFER}" == "1" && -z "${HF_HUB_ENABLE_HF_TRANSFER:-}" ]]; then
-  export HF_HUB_ENABLE_HF_TRANSFER=1
-  hf_opt_log "HF_HUB_ENABLE_HF_TRANSFER=1"
+# ---- 2. Fast Hub downloads (hf-xet) ----------------------------------------
+if [[ "${HF_ENABLE_XET_HIGH_PERFORMANCE}" == "1" && -z "${HF_XET_HIGH_PERFORMANCE:-}" ]]; then
+  export HF_XET_HIGH_PERFORMANCE=1
+  hf_opt_log "HF_XET_HIGH_PERFORMANCE=1"
 fi
 
 # ---- 3. tokenizers fork guard ----------------------------------------------

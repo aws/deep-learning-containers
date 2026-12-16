@@ -23,7 +23,7 @@ available on the [ECR Public Gallery](https://gallery.ecr.aws/deep-learning-cont
 
 The image bundles the full distributed-training stack so you can launch multi-GPU and multi-node Ray Train jobs without building a custom image:
 
-- **[Ray](https://docs.ray.io/) 2.58.0** with the `default`, `train`, `tune`, and `data` extras — `ray[default]` supplies the dashboard and the
+- **[Ray](https://docs.ray.io/) 2.61.0** with the `default`, `train`, `tune`, and `data` extras — `ray[default]` supplies the dashboard and the
   job-submission server that `ray job submit` and KubeRay's health probes use
 - **[PyTorch](https://pytorch.org/) 2.13.0** with `torchvision` 0.28.0 (CUDA 13.0 wheels)
 - **CUDA 13.0.2** with cuDNN and **NCCL 2.29.7** for multi-GPU collectives
@@ -33,8 +33,8 @@ The image bundles the full distributed-training stack so you can launch multi-GP
 - **[flash-attn](https://github.com/Dao-AILab/flash-attention) 2.8.3** — fused attention kernels for transformer training
 - **[Transformer Engine](https://github.com/NVIDIA/TransformerEngine) 2.13.0** — FP8/BF16 mixed-precision primitives
 - **[DeepSpeed](https://www.deepspeed.ai/) 0.19.2** — ZeRO sharding, pipeline parallel, and memory-efficient optimizers
-- **[PyTorch Lightning](https://lightning.ai/docs/pytorch/stable/) 2.6.5** — backs Ray Train's `RayFSDPStrategy` and `RayDDPStrategy` integrations
-- **[Transformers](https://huggingface.co/docs/transformers) 5.13.0**, `datasets` 5.0.0, `accelerate` 1.14.0, `evaluate` 0.4.6, `torchmetrics` 1.9.0 —
+- **[PyTorch Lightning](https://lightning.ai/docs/pytorch/stable/) 2.6.6** — backs Ray Train's `RayFSDPStrategy` and `RayDDPStrategy` integrations
+- **[Transformers](https://huggingface.co/docs/transformers) 5.13.0**, `datasets` 5.1.0, `accelerate` 1.14.0, `evaluate` 0.4.6, `torchmetrics` 1.9.0 —
   the Hugging Face training ecosystem
 - **scikit-learn, NumPy, pandas**, and `boto3` / `awscli`
 - **NCCL test utility** — `all_reduce_perf` is pre-installed at `/usr/local/bin/all_reduce_perf` for verifying EFA/NCCL connectivity before training
@@ -51,6 +51,21 @@ the `ray start` command for each pod; on {{ ec2_short }} you run `ray start` you
 
 `FI_PROVIDER=efa` and `NCCL_DEBUG=INFO` are set in the image, and `/etc/nccl.conf` carries `NCCL_SOCKET_IFNAME=^docker0,lo` so NCCL auto-detects the
 right interface on any host. Override `NCCL_SOCKET_IFNAME` per platform when you need to — {{ eks_short }} pods should set it to `eth0`.
+
+## Cluster Authentication
+
+Starting with Ray 2.61.0, Ray requires an authentication token for every cluster, and the image does not create one for you. Every node in a cluster
+must present the same token, so where it comes from depends on who starts Ray:
+
+| How you start Ray | What to do |
+| --- | --- |
+| `ray.init()` in your script | Nothing — Ray provisions a token for the local instance |
+| KubeRay on {{ eks_short }} | Set `spec.authOptions.mode: token` on the `RayCluster`; KubeRay 1.5.1+ creates a Secret and injects `RAY_AUTH_TOKEN` into every pod |
+| `ray start` on {{ ec2_short }} | Generate one token and pass it as `RAY_AUTH_TOKEN` to the head and every worker |
+
+Without a token, `ray start` exits immediately with `Token authentication is enabled but no authentication token was found`. Under KubeRay that
+surfaces as a head pod that never becomes Ready. See [EC2 Deployment](deployment/ec2.md) and [EKS Deployment](deployment/eks.md) for the concrete
+setup on each platform.
 
 ## CUDA Forward Compatibility
 
