@@ -185,7 +185,8 @@ for w in "${WORKER_PODS[@]}"; do
         exit 0
     ' 2>/dev/null || echo "")
     echo "${LINES}" | sed "s|^|    ${w}: |"
-    RANK=$(echo "${LINES}" | grep -oE 'rank=[0-9]+' | sort -u)
+    # Take the rank right after world_size: a bare rank= match also hits "local_rank=0".
+    RANK=$(echo "${LINES}" | grep -oE 'world_size=[0-9]+ rank=[0-9]+' | grep -oE 'rank=[0-9]+$' | sort -u || true)
     echo "  ${w}: ${RANK:-none}"
     if [[ -z "${RANK}" || $(echo "${RANK}" | wc -l) -ne 1 ]]; then
         echo "  all init lines in ${w}'s logs:"
