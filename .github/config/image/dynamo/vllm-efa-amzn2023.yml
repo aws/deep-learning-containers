@@ -29,7 +29,7 @@ build:
   # Dynamo 1.7.1 (tag v1.7.1).
   dynamo_ref: "c3420db28514c60335e7bb1dc514f084bf2c51c3"
   dlc_major_version: "1"
-  dlc_minor_version: "0"
+  dlc_minor_version: "2"
 
 release:
   release: true
