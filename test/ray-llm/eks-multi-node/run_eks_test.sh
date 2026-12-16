@@ -174,10 +174,10 @@ echo "distinct nodes: ${DISTINCT_NODES}"
 echo "=== Sharding check C: each worker joined a size-${EXPECTED_TP} TP group with a distinct rank ==="
 RANKS=""
 for w in "${WORKER_PODS[@]}"; do
-    # Ray copies remote actors' log lines into the driver's log with an "(..., ip=<node>)" prefix, so
-    # skip those and keep only this node's own init line.
+    # Ray copies actors' log lines into other logs behind an "(ActorName pid=...)" prefix, so count
+    # only the lines the vLLM worker process on this node wrote itself.
     LINES=$(kubectl exec -n "${NAMESPACE}" "${w}" -c ray-worker -- bash -c "
-        grep -rhE 'world_size=${EXPECTED_TP} rank=[0-9]+' /tmp/ray/session_*/logs 2>/dev/null | grep -v 'ip='
+        grep -rhE '^\\(Worker pid=[0-9]+\\) .*world_size=${EXPECTED_TP} rank=[0-9]+' /tmp/ray/session_*/logs 2>/dev/null
     " 2>/dev/null || echo "")
     echo "${LINES}" | head -3 | sed "s|^|    ${w}: |"
     RANK=$(echo "${LINES}" | grep -oE 'rank=[0-9]+' | sort -u)
