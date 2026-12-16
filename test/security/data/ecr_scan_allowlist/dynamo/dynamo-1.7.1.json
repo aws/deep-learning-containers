@@ -23,5 +23,150 @@
         "vulnerability_id": "CVE-2026-23949",
         "reason": "jaraco.context 5.3.0 vendored inside setuptools 79.0.1 (TensorRT-LLM image); tensorrt-llm==1.4.0rc2.post1, required by ai-dynamo[trtllm]==1.7.1, caps setuptools<80, and the vendored copy cannot be upgraded separately. The Zip Slip is in jaraco.context.tarball(), which setuptools uses only to fetch and unpack source distributions at build time; the image builds nothing at runtime. Bump with the first Dynamo/TensorRT-LLM release that lifts the cap.",
         "review_by": "2027-01-15"
+    },
+    {
+        "vulnerability_id": "CVE-2026-27145",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.25.11). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-33818",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.25.13). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-39821",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.25.13); golang.org/x/net 0.55.0 (fixed in 0.57.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-39822",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.25.12). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-42504",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.25.11). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-46600",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: golang.org/x/net 0.55.0 (fixed in 0.56.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56851",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: golang.org/x/text 0.37.0 (fixed in 0.41.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56852",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: golang.org/x/text 0.37.0 (fixed in 0.39.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56853",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.25.13). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56859",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.25.13). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56862",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.25.13). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56866",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-73500",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go.etcd.io/etcd/client/pkg/v3 3.5.21 (fixed in 3.5.33). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78659",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78660",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78661",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: golang.org/x/net 0.55.0 (fixed in 0.62.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78663",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78667",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78669",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-84304",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: google.golang.org/grpc 1.82.1 (fixed in 1.83.1). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-84445",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: google.golang.org/grpc 1.82.1 (fixed in 1.82.2). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-94439",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-94440",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97031",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97032",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97044",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.12); golang.org/x/net 0.55.0 (fixed in 0.64.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97047",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.12); golang.org/x/net 0.55.0 (fixed in 0.64.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97048",
+        "reason": "In mooncake/libetcd_wrapper.so (TRT-LLM images), a prebuilt Go binary in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Built with: go/stdlib 1.25.10 (fixed in 1.26.12). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "GHSA-36hh-v3qg-5jq4",
+        "reason": "pyo3 0.21.2 is read from flaxlib/Cargo.lock inside flax 0.10.0, which aisim 0.14.0 pins exactly and ai-dynamo 1.7.1 requires (all six images). The flax wheel is pure Python (py3-none-any): flaxlib ships only as Rust source, so no pyo3 code is compiled or loaded. Bump when aisim moves its flax pin.",
+        "review_by": "2027-02-14"
     }
 ]
