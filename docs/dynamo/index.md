@@ -70,3 +70,19 @@ The images have no fixed entrypoint; each graph component runs its own command:
 Every image is tested before release on a {{ hyperpod }} cluster with the inference add-on, with the deployment in
 [Deploy on Amazon SageMaker HyperPod](deployment/hyperpod.md) for its backend: prefill and decode on two GPU nodes, KV transfer over EFA (EFA images)
 or the non-EFA path, chat requests through the frontend, and a check of which NIXL backend the workers started.
+
+## Known Issues
+
+The SGLang images bundle SGLang 0.5.21, which is affected by three SGLang advisories. All three are in code paths that `dynamo.sglang` doesn't use by
+default:
+
+- [CVE-2026-7302](https://github.com/advisories/GHSA-qwrp-wghp-94q2): SGLang's multimodal generation runtime saves uploaded files under the client's
+  filename. Fixed in SGLang 0.5.22; a later Dynamo release moves to a fixed SGLang.
+- [CVE-2026-7301](https://github.com/advisories/GHSA-gwv6-pq6m-p3rq): the multimodal generation runtime's scheduler deserializes messages from its
+  socket with `pickle`. No upstream fix yet.
+- [CVE-2026-7304](https://github.com/advisories/GHSA-36m8-w8qf-g76p): with `--enable-custom-logit-processor`, the server deserializes the processor
+  sent in each request with `dill`. No upstream fix yet.
+
+Until fixes ship, don't pass `--enable-custom-logit-processor` to a worker that untrusted clients can send requests to, and only run SGLang diffusion
+or multimodal generation workers on networks where every client is trusted, for example behind security groups or Kubernetes network policies. The
+prefill and decode workers in [Deployment](deployment/hyperpod.md) don't start the multimodal generation runtime or enable the custom logit processor.

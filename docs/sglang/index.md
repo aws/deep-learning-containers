@@ -58,3 +58,13 @@ These images are curated builds, not simple repackages of upstream releases:
 - **Built from upstream source** — images build SGLang from a pinned upstream commit, each gated by our regression test suite before publication.
 - **Regression-tested** — validated against a suite of models on every release. See [Supported Models](models/index.md) for the full list.
 - **Security-patched** — continuously maintained with security patches from {{ aws }} on an Amazon Linux 2023 base.
+
+## Known Issues
+
+Two SGLang advisories have no upstream fix yet and apply to these images:
+
+- [CVE-2026-7304](https://github.com/advisories/GHSA-36m8-w8qf-g76p): with `--enable-custom-logit-processor`, the server deserializes the processor
+  sent in each request with `dill`. The flag is off by default. Don't enable it on a server that untrusted clients can reach.
+- [CVE-2026-7301](https://github.com/advisories/GHSA-gwv6-pq6m-p3rq): SGLang's multimodal generation runtime deserializes messages from its scheduler
+  socket with `pickle`. Only run diffusion or multimodal generation servers on networks where every client is trusted, for example behind security
+  groups or Kubernetes network policies.
