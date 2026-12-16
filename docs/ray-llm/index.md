@@ -71,5 +71,6 @@ These images are curated builds tracking the [Ray](https://github.com/ray-projec
 The images bundle Ray 2.60.0, which doesn't turn on token authentication by default
 ([CVE-2025-34351](https://github.com/advisories/GHSA-gx77-xgc2-4888)). On a cluster started without a token, anything that can reach the head node's
 dashboard and job-submission API on port 8265 can submit jobs. Ray 2.61.0 makes token authentication the default. Until the images move to it, turn it
-on yourself: set `authOptions.mode: token` under KubeRay (see [Token authentication](deployment/eks.md#token-authentication)), or, when you start Ray
-with `ray start`, set `RAY_AUTH_MODE=token` and the same `RAY_AUTH_TOKEN` on every node.
+on yourself: set `authOptions.mode: token` under KubeRay (KubeRay 1.5.1 or newer; see Ray's
+[token authentication guide](https://docs.ray.io/en/latest/ray-security/token-auth.html)), or, when you start Ray with `ray start`, set
+`RAY_AUTH_MODE=token` and the same `RAY_AUTH_TOKEN` on every node.
