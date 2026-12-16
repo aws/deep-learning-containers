@@ -5,17 +5,17 @@ image:
 metadata:
   framework: "dynamo"
   # Dynamo release; must match the ai-dynamo version in docker/dynamo/vllm/uv.lock and build.dynamo_ref.
-  framework_version: "1.6.2"
+  framework_version: "1.7.1"
   # Backend and the version Dynamo pins for it (from the lock).
   backend: "vllm"
-  backend_version: "0.31.0"
+  backend_version: "0.33.0"
   os_version: "amzn2023"
   customer_type: "ec2"
   platform: "hyperpod"
   arch_type: "x86"
   device_type: "gpu"
   job_type: "general"
-  prod_image: "dynamo:1.6.2-efa-vllm-runtime-v1"
+  prod_image: "dynamo:1.7.1-efa-vllm-runtime-v1"
 
 build:
   dockerfile: "docker/dynamo/Dockerfile.amzn2023"
@@ -26,10 +26,10 @@ build:
   efa_version: "latest"
   python_version: "3.12"
   cuda_version: "13.0.2"
-  # Dynamo 1.6.2 (tag v1.6.2).
-  dynamo_ref: "28f9765d98ded77149a94d0defee6d54e97f6741"
+  # Dynamo 1.7.1 (tag v1.7.1).
+  dynamo_ref: "c3420db28514c60335e7bb1dc514f084bf2c51c3"
   dlc_major_version: "1"
-  dlc_minor_version: "1"
+  dlc_minor_version: "0"
 
 release:
   release: true

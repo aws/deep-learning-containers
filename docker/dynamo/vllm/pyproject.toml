@@ -10,7 +10,7 @@ dependencies = [
   # Dynamo pins the exact vLLM (and NIXL) release it supports through this extra. The image
   # builds ai-dynamo / ai-dynamo-runtime / gpu-memory-service from source at the same
   # release and installs them over the locked versions (same dependency metadata).
-  "ai-dynamo[vllm]==1.6.2",
+  "ai-dynamo[vllm]==1.7.1",
   # Listed so tool.uv.sources applies (sources only apply to direct dependencies); the
   # versions come from vLLM's own pins.
   "torch",
@@ -38,6 +38,11 @@ exclude-dependencies = [
   # this image is CUDA 13 and gets the cu13 ones through their [cu13] extras.
   "nixl-cu12",
   "nvidia-cutlass-dsl-libs-cu12",
+]
+override-dependencies = [
+  # EFA correctness fixes (NIXL 1.5.2): ai-dynamo[vllm]==1.7.1 pins nixl[cu13]==1.5.0, whose progress
+  # thread races the endpoint lock on EFA (aborts KV transfer, ai-dynamo/nixl#2308). Same 1.5 line.
+  "nixl[cu13]==1.5.2",
 ]
 
 [[tool.uv.index]]
