@@ -34,8 +34,14 @@ README = f"""\
 
 def highlights_table(text: str) -> list[str]:
     lines = text.splitlines()
-    first = next(i for i in range(lines.index(readme_highlights.HEADING), len(lines)) if lines[i].startswith("|"))
-    end = next(i for i in range(first, len(lines) + 1) if i == len(lines) or not lines[i].startswith("|"))
+    first = next(
+        i
+        for i in range(lines.index(readme_highlights.HEADING), len(lines))
+        if lines[i].startswith("|")
+    )
+    end = next(
+        i for i in range(first, len(lines) + 1) if i == len(lines) or not lines[i].startswith("|")
+    )
     return lines[first:end]
 
 
@@ -48,7 +54,11 @@ def test_adds_row_newest_first_and_prunes_old_rows():
         README, "2026/12/17", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "Python 3.14, CUDA 13.2."
     )
     rows = table_rows(out)
-    assert rows[0] == ["2026/12/17", f"[vLLM 0.36.0 (Ubuntu)]({GALLERY}/vllm)", "Python 3.14, CUDA 13.2."]
+    assert rows[0] == [
+        "2026/12/17",
+        f"[vLLM 0.36.0 (Ubuntu)]({GALLERY}/vllm)",
+        "Python 3.14, CUDA 13.2.",
+    ]
     assert [r[0] for r in rows] == ["2026/12/17", "2026/12/15", "2026/12/08"]
     assert "SGLang 0.5.9" not in out
     # Text around the table is untouched.
@@ -57,14 +67,20 @@ def test_adds_row_newest_first_and_prunes_old_rows():
 
 
 def test_existing_release_is_not_added_twice():
-    once = readme_highlights.update(README, "2026/12/17", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "x")
+    once = readme_highlights.update(
+        README, "2026/12/17", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "x"
+    )
     # The SageMaker job may run after midnight; the date doesn't matter for the match.
-    twice = readme_highlights.update(once, "2026/12/18", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "y")
+    twice = readme_highlights.update(
+        once, "2026/12/18", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "y"
+    )
     assert [r[1] for r in table_rows(twice)].count(f"[vLLM 0.36.0 (Ubuntu)]({GALLERY}/vllm)") == 1
 
 
 def test_columns_are_padded_to_the_widest_cell():
-    out = readme_highlights.update(README, "2026/12/17", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "x")
+    out = readme_highlights.update(
+        README, "2026/12/17", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "x"
+    )
     table = highlights_table(out)
     assert len({len(line) for line in table}) == 1
     assert set(table[1].replace("|", "").replace(" ", "")) == {"-"}
@@ -82,8 +98,10 @@ def test_real_readme_is_parsed_and_rewritten_stably():
     label = readme_highlights.release_name(table_rows(text)[0][1])
     out = readme_highlights.update(text, newest, label, "", "")
     assert table_rows(out) == [
-        r for r in table_rows(text)
-        if readme_highlights.parse_date(r[0]) >= readme_highlights.one_month_before(readme_highlights.parse_date(newest))
+        r
+        for r in table_rows(text)
+        if readme_highlights.parse_date(r[0])
+        >= readme_highlights.one_month_before(readme_highlights.parse_date(newest))
     ]
 
 
@@ -122,14 +140,29 @@ def test_cli_rewrites_file(tmp_path):
     readme.write_text(README)
     subprocess.run(
         [
-            "python3", str(SCRIPT), "--readme", str(readme), "--date", "2026/12/17",
-            "--release", "SGLang 1.1.0 (Ubuntu)", "--repository", "sglang",
-            "--public-registry", "true", "--python", "py312", "--cuda", "null",
+            "python3",
+            str(SCRIPT),
+            "--readme",
+            str(readme),
+            "--date",
+            "2026/12/17",
+            "--release",
+            "SGLang 1.1.0 (Ubuntu)",
+            "--repository",
+            "sglang",
+            "--public-registry",
+            "true",
+            "--python",
+            "py312",
+            "--cuda",
+            "null",
         ],
         check=True,
     )
     assert table_rows(readme.read_text())[0] == [
-        "2026/12/17", f"[SGLang 1.1.0 (Ubuntu)]({GALLERY}/sglang)", "Python 3.12."
+        "2026/12/17",
+        f"[SGLang 1.1.0 (Ubuntu)]({GALLERY}/sglang)",
+        "Python 3.12.",
     ]
 
 
