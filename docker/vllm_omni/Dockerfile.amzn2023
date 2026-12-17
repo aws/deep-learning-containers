@@ -12,8 +12,8 @@ ARG GDRCOPY_VERSION=2.5.2
 # requirements/kv_connectors.txt needs >= 0.3.14); its Go etcd client is rebuilt in the
 # mooncake-etcd stage.
 ARG MOONCAKE_VERSION=0.3.14
-ARG GO_VERSION=1.27.3
-ARG GO_SHA256=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40
+ARG GO_VERSION=1.27.5
+ARG GO_SHA256=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 
 # =============================================================================
 # STAGE 0: source — clone vLLM and apply patches
@@ -244,9 +244,10 @@ COPY --from=build /root/.cache/sccache/ /
 # modules that carry known CVEs (0.3.13.post1: go1.25.10 and x/net v0.55.0, 32 CVEs; 0.3.14
 # still has x/net v0.60.0). Upstream fixed go.mod/go.sum (kvcache-ai/Mooncake#4707), so rebuild
 # the same wrapper source at MOONCAKE_VERSION with a current Go and the newest patch releases of
-# those modules (x/net 0.62.0 also fixes CVE-2026-78661 and CVE-2026-97045). Built on AL2023
-# (glibc 2.34) like the runtime image; x86_64 only, like the rest of this Dockerfile. Drop this
-# stage once a PyPI release ships a patched wrapper.
+# those modules. go1.27.3 and x/net 0.62.0 have since been hit by CVE-2026-97044, -97047, -97048
+# and -97050 (fixed in go1.27.5 and x/net 0.64.0). Built on AL2023 (glibc 2.34) like the runtime
+# image; x86_64 only, like the rest of this Dockerfile. Drop this stage once a PyPI release
+# ships a patched wrapper.
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS mooncake-etcd
 
 ARG MOONCAKE_VERSION
@@ -270,8 +271,8 @@ WORKDIR /src/mooncake/mooncake-common/etcd
 RUN go get \
   go.etcd.io/etcd/api/v3@v3.5.35 \
   go.etcd.io/etcd/client/v3@v3.5.35 \
-  golang.org/x/net@v0.62.0 \
-  golang.org/x/text@v0.43.0 \
+  golang.org/x/net@v0.65.0 \
+  golang.org/x/text@v0.45.0 \
   google.golang.org/grpc@v1.83.2 \
   && go mod tidy \
   && go build -buildmode=c-shared -trimpath -o /out/libetcd_wrapper.so etcd_wrapper.go \
