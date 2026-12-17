@@ -179,9 +179,18 @@ def sourced(call: str) -> str:
     return result.stdout.strip()
 
 
-def test_branch_and_title_are_shared_by_both_platforms():
-    assert sourced("generate_branch_name vllm 0.36.0") == "docs/auto-update-vllm-0.36.0"
-    assert sourced("generate_pr_title vllm 0.36.0") == "[Docs Update] vLLM 0.36.0"
+def test_branch_and_title_are_per_os():
+    assert (
+        sourced("generate_branch_name vllm 0.36.0 ubuntu24.04")
+        == "docs/auto-update-vllm-0.36.0-ubuntu24.04"
+    )
+    assert (
+        sourced("generate_branch_name vllm 0.36.0 amzn2023")
+        == "docs/auto-update-vllm-0.36.0-amzn2023"
+    )
+    assert (
+        sourced("generate_pr_title vllm 0.36.0 ubuntu24.04") == "[Docs Update] vLLM 0.36.0 (Ubuntu)"
+    )
 
 
 @pytest.mark.parametrize(

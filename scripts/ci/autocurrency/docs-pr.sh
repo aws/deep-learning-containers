@@ -65,20 +65,18 @@ generate_tags() {
   fi
 }
 
-# Generate the git branch name for a docs-update PR.
-# Usage: generate_branch_name <framework> <version>
+# Generate the git branch name for a docs-update PR. One per OS, so Ubuntu and
+# AL2023 releases get separate PRs.
+# Usage: generate_branch_name <framework> <version> <os_version>
 generate_branch_name() {
-  local framework="$1" version="$2"
-  echo "docs/auto-update-${framework}-${version}"
+  local framework="$1" version="$2" os_ver="$3"
+  echo "docs/auto-update-${framework}-${version}-${os_ver}"
 }
 
 # Generate the PR title.
-# Usage: generate_pr_title <framework> <version>
+# Usage: generate_pr_title <framework> <version> <os_version>
 generate_pr_title() {
-  local framework="$1" version="$2"
-  local display
-  display=$(get_display_name "$framework")
-  echo "[Docs Update] ${display} ${version}"
+  echo "[Docs Update] $(generate_release_label "$1" "$2" "$3")"
 }
 
 # e.g. "vLLM 0.35.0 (Ubuntu)"
@@ -131,7 +129,7 @@ fi
 # -----------------------------------------------------------------
 # Early exit: check if docs data file already exists on main
 # -----------------------------------------------------------------
-branch_name=$(generate_branch_name "$FRAMEWORK" "$VERSION")
+branch_name=$(generate_branch_name "$FRAMEWORK" "$VERSION" "$OS")
 OUTPUT_FILE="${REPO_ROOT}/docs/src/data/${FRAMEWORK}/${VERSION}-${DEVICE}-${PLATFORM}.yml"
 README_FILE="${REPO_ROOT}/README.md"
 if [ -f "$OUTPUT_FILE" ]; then
@@ -207,7 +205,7 @@ echo "============================================================"
 echo "Step 1: Commit docs changes to ${branch_name}"
 echo "============================================================"
 
-pr_title=$(generate_pr_title "$FRAMEWORK" "$VERSION")
+pr_title=$(generate_pr_title "$FRAMEWORK" "$VERSION" "$OS")
 
 git config user.name "asimov-bot[bot]"
 git config user.email "asimov-bot[bot]@users.noreply.github.com"
@@ -253,7 +251,7 @@ echo "Step 2: Open or reuse PR"
 echo "============================================================"
 
 pr_body=$(cat <<PRBODY
-## Docs Update: ${display_name} ${VERSION}
+## Docs Update: ${release_label}
 
 **Framework**: ${display_name}
 **Version**: ${VERSION}
