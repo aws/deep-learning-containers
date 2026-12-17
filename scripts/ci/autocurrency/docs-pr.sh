@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# docs-pr.sh — Generate the docs changes for a released Docker image (data YAML
-# file and README Release Highlights row) and open a PR via the GitHub CLI.
+# docs-pr.sh — Generate the docs data YAML and README highlights row for a
+# released Docker image and open a PR via the GitHub CLI.
 #
-# Called by the step4-docs-pr job in _reusable.release-image.yml, once per
-# released platform. The EC2 and SageMaker jobs share one branch and one PR.
+# Called by the step4-docs-pr job in _reusable.release-image.yml. The EC2 and
+# SageMaker jobs share one branch and PR.
 # Main logic lives at the bottom (guarded by BASH_SOURCE check so tests
 # can source the helper functions without triggering execution).
 #
@@ -65,8 +65,7 @@ generate_tags() {
   fi
 }
 
-# Generate the git branch name for a docs-update PR. The EC2 and SageMaker
-# release jobs share it, so one PR carries every docs change for a version.
+# Generate the git branch name for a docs-update PR.
 # Usage: generate_branch_name <framework> <version>
 generate_branch_name() {
   local framework="$1" version="$2"
@@ -82,7 +81,7 @@ generate_pr_title() {
   echo "[Docs Update] ${display} ${version}"
 }
 
-# Label for the README Release Highlights row, e.g. "vLLM 0.35.0 (Ubuntu)".
+# e.g. "vLLM 0.35.0 (Ubuntu)"
 # Usage: generate_release_label <framework> <version> <os_version>
 generate_release_label() {
   local framework="$1" version="$2" os_ver="$3"
@@ -132,7 +131,6 @@ fi
 # -----------------------------------------------------------------
 # Early exit: check if docs data file already exists on main
 # -----------------------------------------------------------------
-# A patch release of a version whose docs already merged lands here too.
 branch_name=$(generate_branch_name "$FRAMEWORK" "$VERSION")
 OUTPUT_FILE="${REPO_ROOT}/docs/src/data/${FRAMEWORK}/${VERSION}-${DEVICE}-${PLATFORM}.yml"
 README_FILE="${REPO_ROOT}/README.md"
@@ -171,7 +169,6 @@ tag2=$(echo "$tags" | sed -n '2p')
 tag3=$(echo "$tags" | sed -n '3p')
 tag4=$(echo "$tags" | sed -n '4p')
 
-# Writes this platform's data file and the README row into the working tree.
 # Idempotent, so it can be re-applied on top of the other platform's commit.
 write_docs_changes() {
   mkdir -p "$(dirname "$OUTPUT_FILE")"
@@ -215,8 +212,7 @@ pr_title=$(generate_pr_title "$FRAMEWORK" "$VERSION")
 git config user.name "asimov-bot[bot]"
 git config user.email "asimov-bot[bot]@users.noreply.github.com"
 
-# The EC2 and SageMaker jobs run at the same time and push to one branch, so a
-# rejected push means the other job got there first: rebuild on its tip and retry.
+# A rejected push means the other platform's job pushed first: rebuild on its tip.
 pushed=false
 for attempt in 1 2 3 4 5; do
   if git fetch --quiet origin "+refs/heads/${branch_name}:refs/remotes/origin/${branch_name}" 2>/dev/null; then
@@ -249,7 +245,7 @@ if [ "$pushed" != true ] && ! git diff --cached --quiet; then
 fi
 
 # -----------------------------------------------------------------
-# Step 2: Open the PR, or reuse the one the other platform's job opened
+# Step 2: Open the PR, or reuse the other platform's
 # -----------------------------------------------------------------
 echo ""
 echo "============================================================"
@@ -287,7 +283,7 @@ if [ -z "$PR_URL" ] && [ "$pushed" = true ]; then
   if PR_URL=$(gh pr create --title "$pr_title" --body "$pr_body" --head "$branch_name" --base main); then
     created_pr=true
   else
-    # The other job may have opened it between our lookup and create.
+    # The other job may have opened it in the meantime.
     PR_URL=$(find_open_pr)
     [ -n "$PR_URL" ] || { echo "::error::Could not create or find a PR for ${branch_name}"; exit 1; }
   fi

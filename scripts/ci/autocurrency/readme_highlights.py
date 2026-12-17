@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Add a row to the README "Release Highlights" table and drop rows older than a month.
 
-Used by docs-pr.sh. The EC2 and SageMaker release jobs both call it, so adding a
-release that already has a row is a no-op (the date is ignored when matching).
+Re-adding a release that already has a row is a no-op (the date is ignored).
 
 Usage:
   readme_highlights.py --readme README.md --date 2026/12/11 \

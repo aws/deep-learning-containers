@@ -61,7 +61,6 @@ def test_adds_row_newest_first_and_prunes_old_rows():
     ]
     assert [r[0] for r in rows] == ["2026/12/17", "2026/12/15", "2026/12/08"]
     assert "SGLang 0.5.9" not in out
-    # Text around the table is untouched.
     assert out.startswith("# Title\n\n### 🚀 Release Highlights\n\n|")
     assert out.endswith("\n\n[Subscribe](https://example.com) to get notified.\n")
 
@@ -70,7 +69,7 @@ def test_existing_release_is_not_added_twice():
     once = readme_highlights.update(
         README, "2026/12/17", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "x"
     )
-    # The SageMaker job may run after midnight; the date doesn't matter for the match.
+    # The second platform's job may run on a later date.
     twice = readme_highlights.update(
         once, "2026/12/18", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "y"
     )
@@ -94,7 +93,6 @@ def test_row_without_public_registry_has_no_link():
 def test_real_readme_is_parsed_and_rewritten_stably():
     text = (REPO / "README.md").read_text()
     newest = table_rows(text)[0][0]
-    # Re-adding the newest existing release on its own date changes nothing but padding.
     label = readme_highlights.release_name(table_rows(text)[0][1])
     out = readme_highlights.update(text, newest, label, "", "")
     assert table_rows(out) == [
