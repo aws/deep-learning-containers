@@ -135,8 +135,22 @@ head_curl() {
     kubectl exec -n "${NAMESPACE}" "${HEAD_POD}" -c ray-head -- curl "$@"
 }
 
+# The dashboard API needs the cluster token (Ray 2.61+); KubeRay sets RAY_AUTH_TOKEN in the pod.
+head_dashboard_curl() {
+    kubectl exec -n "${NAMESPACE}" "${HEAD_POD}" -c ray-head -- \
+        bash -c 'curl -H "x-ray-authorization: Bearer ${RAY_AUTH_TOKEN}" "$@"' _ "$@"
+}
+
+echo "=== Auth check: dashboard API rejects requests without the token ==="
+NO_TOKEN_CODE=$(head_curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
+    http://127.0.0.1:8265/api/serve/applications/)
+echo "dashboard API without token: HTTP ${NO_TOKEN_CODE}"
+[[ "${NO_TOKEN_CODE}" == "401" || "${NO_TOKEN_CODE}" == "403" ]] || {
+    echo "FAIL: dashboard API without a token returned HTTP ${NO_TOKEN_CODE}, expected 401/403"; exit 1;
+}
+
 echo "=== Sharding check A: Serve config API reports TP=${EXPECTED_TP} + STRICT_SPREAD ==="
-CONFIG_JSON=$(head_curl -sf --retry 5 --retry-connrefused --retry-delay 2 --max-time 10 \
+CONFIG_JSON=$(head_dashboard_curl -sf --retry 5 --retry-connrefused --retry-delay 2 --max-time 10 \
     http://127.0.0.1:8265/api/serve/applications/) || {
     echo "FAIL: could not fetch Serve config API from inside head pod"
     kubectl describe pod -n "${NAMESPACE}" "${HEAD_POD}" 2>&1 | tail -30
@@ -160,12 +174,26 @@ echo "distinct nodes: ${DISTINCT_NODES}"
 echo "=== Sharding check C: each worker joined a size-${EXPECTED_TP} TP group with a distinct rank ==="
 RANKS=""
 for w in "${WORKER_PODS[@]}"; do
-    RANK=$(kubectl exec -n "${NAMESPACE}" "${w}" -c ray-worker -- bash -c "
-        grep -rhE 'world_size=${EXPECTED_TP} rank=[0-9]+' /tmp/ray/session_*/logs 2>/dev/null \
-            | grep -oE 'rank=[0-9]+' | head -1
-    " 2>/dev/null || echo "")
-    echo "  ${w}: ${RANK}"
-    [[ -n "${RANK}" ]] || { echo "FAIL: ${w} did not join a size-${EXPECTED_TP} distributed group"; exit 1; }
+    # Count only init lines from vLLM worker processes still running in this pod: Ray copies actor lines
+    # into other logs, and a restarted engine leaves its old processes' lines behind.
+    LINES=$(kubectl exec -n "${NAMESPACE}" "${w}" -c ray-worker -- env TP="${EXPECTED_TP}" bash -c '
+        grep -rhE "^\(Worker pid=[0-9]+\) .*world_size=${TP} rank=[0-9]+" /tmp/ray/session_latest/logs 2>/dev/null | sort -u |
+        while read -r line; do
+            pid=${line#"(Worker pid="}; pid=${pid%%)*}
+            tr "\0" " " 2>/dev/null < "/proc/${pid}/cmdline" | grep -qE "^ray::|default_worker[.]py" && echo "${line}"
+        done
+        exit 0
+    ' 2>/dev/null || echo "")
+    echo "${LINES}" | sed "s|^|    ${w}: |"
+    # Take the rank right after world_size: a bare rank= match also hits "local_rank=0".
+    RANK=$(echo "${LINES}" | grep -oE 'world_size=[0-9]+ rank=[0-9]+' | grep -oE 'rank=[0-9]+$' | sort -u || true)
+    echo "  ${w}: ${RANK:-none}"
+    if [[ -z "${RANK}" || $(echo "${RANK}" | wc -l) -ne 1 ]]; then
+        echo "  all init lines in ${w}'s logs:"
+        kubectl exec -n "${NAMESPACE}" "${w}" -c ray-worker -- bash -c \
+            "grep -rHE 'world_size=${EXPECTED_TP} rank=[0-9]+' /tmp/ray/session_latest/logs | cut -c1-220 | head -20" 2>/dev/null || true
+        echo "FAIL: ${w} must have exactly one live TP rank, got: ${RANK:-none}"; exit 1
+    fi
     RANKS="${RANKS}${RANK}\n"
 done
 DISTINCT_RANKS=$(printf "${RANKS}" | sort -u | grep -c 'rank=')
