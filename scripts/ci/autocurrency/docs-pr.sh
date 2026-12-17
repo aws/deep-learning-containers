@@ -309,7 +309,7 @@ if [ "$created_pr" = true ]; then
     "${VERSION}" \
     "${PR_URL}" || true
 else
-  echo "PR was opened by the other platform's job, which sent the notification. Skipping."
+  echo "PR already existed, so its notification was already sent. Skipping."
 fi
 
 # -----------------------------------------------------------------
