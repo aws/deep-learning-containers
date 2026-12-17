@@ -198,11 +198,11 @@ EOF
 }
 
 # -----------------------------------------------------------------
-# Step 1: Commit docs changes to the shared branch
+# Step 1: Generate docs files, commit, and push
 # -----------------------------------------------------------------
 echo ""
 echo "============================================================"
-echo "Step 1: Commit docs changes to ${branch_name}"
+echo "Step 1: Generate docs files, commit, and push"
 echo "============================================================"
 
 pr_title=$(generate_pr_title "$FRAMEWORK" "$VERSION" "$OS")
@@ -243,11 +243,11 @@ if [ "$pushed" != true ] && ! git diff --cached --quiet; then
 fi
 
 # -----------------------------------------------------------------
-# Step 2: Open the PR, or reuse the other platform's
+# Step 2: Open PR
 # -----------------------------------------------------------------
 echo ""
 echo "============================================================"
-echo "Step 2: Open or reuse PR"
+echo "Step 2: Open PR"
 echo "============================================================"
 
 pr_body=$(cat <<PRBODY
