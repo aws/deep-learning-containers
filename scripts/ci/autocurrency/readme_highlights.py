@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add a row to the README "Release Highlights" table and drop rows older than a month.
+"""Add a row to the README "Release Highlights" table, dropping the bottom row and rows older than a month.
 
 Re-adding a release that already has a row is a no-op (the date is ignored).
 
@@ -89,6 +89,7 @@ def update(text: str, release_date: str, release: str, link: str, highlights: st
         end += 1
 
     header, _separator, *body = (split_row(line) for line in lines[first:end])
+    size = len(body)
     if any(release_name(row[1]) == release for row in body):
         print(f"Release Highlights already lists {release}; leaving the row as is.")
     else:
@@ -102,6 +103,10 @@ def update(text: str, release_date: str, release: str, link: str, highlights: st
             print(f"Dropping {release_name(row[1])} ({row[0]}): older than {cutoff:%Y/%m/%d}.")
     # Newest first; a stable sort keeps same-day rows in their current order.
     kept.sort(key=lambda row: row[0], reverse=True)
+    # The table never grows: a new row pushes the bottom one out.
+    for row in kept[size:]:
+        print(f"Dropping {release_name(row[1])} ({row[0]}) to keep {size} rows.")
+    kept = kept[:size] if size else kept
 
     return "\n".join(lines[:first] + render([header, *kept]) + lines[end:])
 

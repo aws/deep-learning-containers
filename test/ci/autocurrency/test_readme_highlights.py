@@ -65,6 +65,14 @@ def test_adds_row_newest_first_and_prunes_old_rows():
     assert out.endswith("\n\n[Subscribe](https://example.com) to get notified.\n")
 
 
+def test_adding_a_row_drops_the_bottom_row():
+    out = readme_highlights.update(
+        README, "2026/12/09", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "x"
+    )
+    assert [r[0] for r in table_rows(out)] == ["2026/12/15", "2026/12/09", "2026/12/08"]
+    assert "SGLang 0.5.9" not in out
+
+
 def test_existing_release_is_not_added_twice():
     once = readme_highlights.update(
         README, "2026/12/17", "vLLM 0.36.0 (Ubuntu)", f"{GALLERY}/vllm", "x"

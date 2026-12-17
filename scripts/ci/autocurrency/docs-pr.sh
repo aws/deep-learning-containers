@@ -261,7 +261,7 @@ pr_body=$(cat <<PRBODY
 
 ### Changes
 - Data file per released platform under \`docs/src/data/${FRAMEWORK}/\`, one commit each
-- README Release Highlights row for ${release_label}; rows older than a month are removed
+- README Release Highlights row for ${release_label}; the bottom row and rows older than a month are removed
 
 ### What to Review
 - Verify the generated image tags match the released images
