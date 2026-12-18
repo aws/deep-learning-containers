@@ -128,6 +128,16 @@ dependencies = [
     "uv==0.13.6",
 ]
 
+[dependency-groups]
+# The sagemaker target installs this group on top of the base set: mlflow-skinny,
+# the MLflow tracking client, and sagemaker-mlflow, the plugin for SageMaker
+# managed MLflow tracking servers (ARN tracking URIs, SigV4-signed requests). The
+# constraints below apply here too, so shared dependencies keep their versions.
+sagemaker = [
+    "mlflow-skinny",
+    "sagemaker-mlflow",
+]
+
 [tool.uv]
 package = false
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
