@@ -10,7 +10,7 @@ dependencies = [
   # Dynamo pins the exact TensorRT-LLM release it supports through this extra. The image
   # builds ai-dynamo / ai-dynamo-runtime / gpu-memory-service from source at the same
   # release and installs them over the locked versions (same dependency metadata).
-  "ai-dynamo[trtllm]==1.7.1",
+  "ai-dynamo[trtllm]==1.6.2",
   # PyPI only has a placeholder sdist; the wheel comes from NVIDIA's index (tool.uv.sources).
   "tensorrt-llm",
   # Listed so tool.uv.sources applies (sources only apply to direct dependencies); the
@@ -37,11 +37,6 @@ exclude-dependencies = [
   # this image is CUDA 13 and gets the cu13 ones through their [cu13] extras.
   "nixl-cu12",
   "nvidia-cutlass-dsl-libs-cu12",
-]
-override-dependencies = [
-  # Availability: ai-dynamo[trtllm]==1.7.1 pins tensorrt-llm==1.4.0rc2, but NVIDIA's index only has
-  # the 1.4.0rc2.post1 wheel of that release (same tag line, same bundled NIXL 1.5.0).
-  "tensorrt-llm==1.4.0rc2.post1",
 ]
 
 [[tool.uv.index]]
