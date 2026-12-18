@@ -28,6 +28,7 @@ environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 # Security minimums the lock must keep (they only raise a floor, unlike override-dependencies).
 constraint-dependencies = [
   "oauthlib>=4.0.1",  # CVE-2026-49272
+  "fastapi>=0.163.2",  # GHSA-f56c-v883-vx8r
 ]
 exclude-dependencies = [
   # Only used by Dynamo's planner/profiler simulation, not by dynamo.sglang or
