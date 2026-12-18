@@ -3,5 +3,55 @@
     "vulnerability_id": "CVE-2026-24747",
     "reason": "torch 2.9.1 pinned in vllm's benchmarks/requirements.txt spec file (not installed). Our runtime torch is 2.14.0 which is past the fix. Scanner reads the spec text and flags it. Cannot patch without vllm rebuild removing the stale spec.",
     "review_by": "2027-02-16"
+  },
+  {
+    "vulnerability_id": "CVE-2026-94623",
+    "reason": "vllm 0.29.0 DoS in the NIXL connector prefix caching, which does not validate block counts across multi-prompt completion requests. Fixed in vllm 0.30.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
+  },
+  {
+    "vulnerability_id": "CVE-2026-105759",
+    "reason": "vllm 0.29.0 unbounded Prometheus label cardinality: the Rust frontend's track_http_metrics middleware records the raw HTTP method token as a metric label, so unauthenticated requests with arbitrary method tokens to routes such as /tokenize grow the registry until the server exhausts memory. Fixed in vllm 0.30.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
+  },
+  {
+    "vulnerability_id": "CVE-2026-114050",
+    "reason": "vllm 0.29.0 denial of service: a client-supplied multimodal uuid is used verbatim as cache identity with no consistency check on cache hits, letting an unauthenticated caller desynchronize the processor caches and kill the serving instance. Fixed in vllm 0.31.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
+  },
+  {
+    "vulnerability_id": "CVE-2026-114052",
+    "reason": "vllm 0.29.0 memory exhaustion in MOSS-Audio serving: a processor is cached for every distinct request-controlled mm_processor_kwargs value in an unbounded dictionary, so repeated /tokenize requests can exhaust host memory. Fixed in vllm 0.31.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
+  },
+  {
+    "vulnerability_id": "CVE-2026-114053",
+    "reason": "vllm 0.29.0 forwards the request-supplied mm_processor_kwargs.code_revision to Transformers AutoProcessor.from_pretrained, letting a caller choose which revision of a model's dynamic processor code is imported when trust_remote_code is enabled. Fixed in vllm 0.31.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
+  },
+  {
+    "vulnerability_id": "CVE-2026-114055",
+    "reason": "vllm 0.29.0 uncontrolled resource consumption: per-request mm_processor_kwargs let a remote client set large image size, patch, crop or frame counts in several multimodal processors and exhaust memory. Fixed in vllm 0.31.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
+  },
+  {
+    "vulnerability_id": "CVE-2026-115912",
+    "reason": "vllm 0.29.0 deserialization of untrusted data: with shared-memory multimodal caching enabled, workers trust forged shared-memory address and monotonic_id values in features.kwargs_data and pass attacker-selected bytes to pickle.loads(). Fixed in vllm 0.32.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
+  },
+  {
+    "vulnerability_id": "CVE-2026-94624",
+    "reason": "vllm 0.29.0 denial of service in P2P KV offloading: arbitrary remote host and port values in kv_transfer_params create unreachable peer sessions that retain ZeroMQ sockets until the context quota is exhausted, crashing the engine. Fixed in vllm 0.32.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
+  },
+  {
+    "vulnerability_id": "CVE-2026-115915",
+    "reason": "vllm 0.29.0 ImageMediaIO passes attacker-controlled image bytes to Pillow through Image.open() without restricting them. Fixed in vllm 0.32.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
+  },
+  {
+    "vulnerability_id": "CVE-2026-116178",
+    "reason": "vllm 0.29.0 denial of service: inconsistent multimodal metadata sent to the disaggregated inference endpoint crashes the engine. Fixed in vllm 0.30.0, but the released 1.1 image still ships ray[llm] 2.60.0, which pins vllm 0.29.0. Remove once the 1.2 image is released.",
+    "review_by": "2027-01-04"
   }
 ]
