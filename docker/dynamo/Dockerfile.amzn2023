@@ -309,6 +309,18 @@ ARG BACKEND
 RUN test "${BACKEND}" = sglang || { echo "target sglang needs --build-arg BACKEND=sglang (got ${BACKEND})" >&2; exit 1; } \
   && python3 -c "import dynamo.sglang, sglang; print('dynamo OK, sglang', sglang.__version__)" \
   && rm -rf /tmp/* /root/.cache
+# Precompile FlashInfer's sampling kernel so the first sampled request doesn't compile it and trip the
+# liveness probe (ai-dynamo/dynamo#17300). No GPU at build time, so link against the compat libcuda.
+# The cache lives outside ~/.cache, at a base set for build and runtime alike: SGLang otherwise points
+# FlashInfer at ~/.cache/sglang when it starts (only if FLASHINFER_WORKSPACE_BASE is unset), so it
+# wouldn't find kernels built under the default ~/.cache/flashinfer. World-writable, since FlashInfer
+# writes its other JIT kernels (and ninja logs) here at runtime, also when the pod isn't root.
+ENV FLASHINFER_WORKSPACE_BASE=/opt/flashinfer
+ARG FLASHINFER_SAMPLING_ARCHS="8.0 8.6 8.9 9.0 10.0 10.3 12.0"
+RUN printf '%s\n' ${FLASHINFER_SAMPLING_ARCHS} | xargs -P 0 -I{} env LIBRARY_PATH=/usr/local/cuda/compat FLASHINFER_CUDA_ARCH_LIST={} \
+    python3 -c "from flashinfer.jit.sampling import gen_sampling_module; gen_sampling_module().build()" \
+  && test "$(ls ${FLASHINFER_WORKSPACE_BASE}/.cache/flashinfer/*/*/cached_ops/sampling/sampling.so | wc -l)" -eq "$(echo ${FLASHINFER_SAMPLING_ARCHS} | wc -w)" \
+  && chmod -R a+rwX ${FLASHINFER_WORKSPACE_BASE} && du -sh ${FLASHINFER_WORKSPACE_BASE} && rm -rf /tmp/* /root/.cache
 
 FROM dynamo AS trtllm
 ARG BACKEND

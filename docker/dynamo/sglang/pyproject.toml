@@ -10,7 +10,7 @@ dependencies = [
   # Dynamo pins the exact SGLang (and NIXL) release it supports through this extra. The image
   # builds ai-dynamo / ai-dynamo-runtime / gpu-memory-service from source at the same
   # release and installs them over the locked versions (same dependency metadata).
-  "ai-dynamo[sglang]==1.6.2",
+  "ai-dynamo[sglang]==1.7.1",
   # Listed so tool.uv.sources applies (sources only apply to direct dependencies); the
   # versions come from SGLang's own pins.
   "torch",
@@ -28,6 +28,7 @@ environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 # Security minimums the lock must keep (they only raise a floor, unlike override-dependencies).
 constraint-dependencies = [
   "oauthlib>=4.0.1",  # CVE-2026-49272
+  "fastapi>=0.163.2",  # GHSA-f56c-v883-vx8r
 ]
 exclude-dependencies = [
   # Only used by Dynamo's planner/profiler simulation, not by dynamo.sglang or
@@ -42,7 +43,7 @@ override-dependencies = [
   # Security fixes (Pillow 12.1-13.0). moviepy (from sglang[diffusion], used only for video
   # output in diffusion mode) caps Pillow below 12; nothing else does.
   "pillow>=13.0.0",
-  # EFA correctness fixes (NIXL 1.5.2): ai-dynamo[sglang]==1.6.2 pins nixl[cu13]==1.5.0, whose progress
+  # EFA correctness fixes (NIXL 1.5.2): ai-dynamo[sglang]==1.7.1 pins nixl[cu13]==1.5.0, whose progress
   # thread races the endpoint lock on EFA (aborts KV transfer, ai-dynamo/nixl#2308). Same 1.5 line.
   "nixl[cu13]==1.5.2",
 ]

@@ -65,6 +65,8 @@ The target and `BACKEND` must match. CI passes every `build:` key of the config 
 1. Recheck each `override-dependencies` entry (drop it once upstream allows the fixed version) and
    the image-scan allowlist `test/security/data/ecr_scan_allowlist/dynamo/dynamo-<version>.json`
    (CVEs that a backend's exact pins block; start a new file for the new version).
+1. If any backend's NIXL version changes (TensorRT-LLM: its bundled version), add the version's `v<version>` tag
+   commit to `scripts/docker/dynamo/nixl/COMMITS`; the EFA build fails without it.
 1. If the release moves NIXL to a version that needs a LIBFABRIC fix, add
    `scripts/docker/dynamo/nixl/patches/<nixl-version>/`; drop it once a NIXL release includes the fix. Name each
    patch `<n>-<topic>-nixl-<PR>.patch` after the upstream PR: the build links it in the image's modification notice
