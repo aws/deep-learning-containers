@@ -52,7 +52,8 @@ and released weekly with security patches, as a new patch version.
 - **EFA images:** the EFA installer (libfabric, aws-ofi-nccl) and nccl-tests
 - **CUDA 13.0** runtime on Amazon Linux 2023
 
-Not included: NATS and etcd (the operator uses Kubernetes for discovery), KVBM, and Dynamo's Planner and its `aisimulate` dependency.
+Not included: NATS and etcd (the operator uses Kubernetes for discovery), KVBM, and Dynamo's Planner and its AISimulate dependency (`aisim`,
+`aisimulate` before Dynamo 1.7), so the frontend's `--router-prefill-load-model=ais` isn't available.
 
 ## Entry Points
 

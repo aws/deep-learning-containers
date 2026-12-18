@@ -16,7 +16,7 @@ requires `vllm==0.31.0` and `nixl[cu13]==1.4.1`). uv resolves that into `uv.lock
 one consistent, reproducible environment:
 
 - torch, torchvision and torchaudio come from the PyTorch CUDA 13.0 index (`tool.uv.sources`).
-- `exclude-dependencies` drops what the image doesn't need (`aisimulate`, and the CUDA 12 libraries
+- `exclude-dependencies` drops what the image doesn't need (AISimulate: `aisim`, `aisimulate` before Dynamo 1.7; the CUDA 12 libraries
   that the `nixl` / `nvidia-cutlass-dsl` meta-packages always pull in).
 - `override-dependencies` replaces an upstream pin only for a security or EFA-correctness fix, with the reason next to it
   (SGLang: `pillow>=13.0.0` over moviepy's `pillow<12`).
