@@ -10,11 +10,6 @@
         "review_by": "2027-02-14"
     },
     {
-        "vulnerability_id": "GHSA-36hh-v3qg-5jq4",
-        "reason": "pyo3 0.21.2 is read from flaxlib/Cargo.lock inside flax 0.10.0, which aisim 0.14.0 pins exactly and ai-dynamo 1.7.1 requires (the vLLM and SGLang images). The flax wheel is pure Python (py3-none-any): flaxlib ships only as Rust source, so no pyo3 code is compiled or loaded. Bump when aisim moves its flax pin.",
-        "review_by": "2027-02-14"
-    },
-    {
         "vulnerability_id": "GHSA-f56c-v883-vx8r",
         "reason": "fastapi 0.136.3 (vLLM image) is capped by vllm[flashinfer]==0.33.0 (fastapi[standard]>=0.133.0,<0.137.0), which ai-dynamo[vllm]==1.7.1 requires; the fix needs fastapi>=0.163.2. The SGLang and TensorRT-LLM locks raise fastapi past the fix. The Dynamo components don't start vLLM's FastAPI server: requests go to the Dynamo frontend (Rust) and the worker calls the vLLM engine directly; only a user running `vllm serve` in the image would expose it. Bump with the first Dynamo/vLLM release that lifts the cap.",
         "review_by": "2027-02-14"

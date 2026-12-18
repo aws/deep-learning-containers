@@ -31,8 +31,11 @@ constraint-dependencies = [
   "fastapi>=0.163.2",  # GHSA-f56c-v883-vx8r
 ]
 exclude-dependencies = [
-  # Only used by Dynamo's planner/profiler simulation, not by dynamo.trtllm or
-  # dynamo.frontend; it pulls ~50 packages (jax, flax, tfp-nightly).
+  # AISimulate: aisimulate up to Dynamo 1.6, aisim from 1.7 (listed ahead of the bump; excluding a name
+  # nothing requires does nothing). Only Dynamo's planner/profiler simulation and the opt-in
+  # --router-prefill-load-model=ais use it, not dynamo.trtllm or dynamo.frontend; it pulls ~40 packages
+  # (jax, flax, tfp-nightly).
+  "aisim",
   "aisimulate",
   # The nixl / nvidia-cutlass-dsl meta-packages always depend on their CUDA 12 libraries;
   # this image is CUDA 13 and gets the cu13 ones through their [cu13] extras.
