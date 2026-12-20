@@ -99,8 +99,10 @@ display_names:
     pytorch-training-neuronx: "PyTorch Training NeuronX"
     pytorch-inference-neuronx: "PyTorch Inference NeuronX"
     torch-neuronx: "PyTorch NeuronX"
+    jax-training-neuronx: "JAX Training NeuronX"
     pytorch-inference-vllm-neuronx: "vLLM Inference NeuronX"
     pytorch-inference-vllm-omni-neuronx: "vLLM-Omni Inference NeuronX"
+    pytorch-inference-sglang-neuron: "SGLang-Neuron Inference"
     tensorflow-inference-neuronx: "TensorFlow Inference NeuronX"
     huggingface-pytorch-training: "HuggingFace PyTorch Training"
     huggingface-pytorch-inference: "HuggingFace PyTorch Inference"
@@ -249,10 +251,12 @@ image_categories:
   - title: "NeuronX (Trainium / Inferentia)"
     repositories:
       - torch-neuronx
+      - jax-training-neuronx
       - pytorch-training-neuronx
       - pytorch-inference-neuronx
       - pytorch-inference-vllm-neuronx
       - pytorch-inference-vllm-omni-neuronx
+      - pytorch-inference-sglang-neuron
       - tensorflow-inference-neuronx
       - huggingface-vllm-inference-neuronx
       - huggingface-pytorch-training-neuronx
@@ -302,10 +306,12 @@ table_order:
   - lambda
   - whisperx
   - torch-neuronx
+  - jax-training-neuronx
   - pytorch-training-neuronx
   - pytorch-inference-neuronx
   - pytorch-inference-vllm-neuronx
   - pytorch-inference-vllm-omni-neuronx
+  - pytorch-inference-sglang-neuron
   - tensorflow-inference-neuronx
   - huggingface-pytorch-training
   - huggingface-pytorch-inference
