@@ -39,6 +39,8 @@ RUN uv pip install --system --break-system-packages \
   && rm -rf /tmp/uv*
 
 
+RUN uv pip install --system --break-system-packages --no-deps --no-cache lmcache==0.5.9
+
 # Same as vllm Dockerfile to make telemetry work
 COPY ./scripts/docker/telemetry/deep_learning_container.py /usr/local/bin/deep_learning_container.py
 COPY ./scripts/docker/telemetry/bash_telemetry.sh.template /tmp/bash_telemetry.sh.template
