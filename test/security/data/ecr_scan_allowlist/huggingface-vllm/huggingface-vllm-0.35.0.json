@@ -1,0 +1,22 @@
+[
+    {
+        "vulnerability_id": "CVE-2026-97047",
+        "reason": "Go 1.26.10 and golang.org/x/net v0.60.0 are statically linked in Mooncake's libetcd_wrapper.so. The ReverseProxy trailer fix requires a Mooncake rebuild with Go 1.26.12 and x/net v0.64.0.",
+        "review_by": "2027-01-21"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97048",
+        "reason": "Go 1.26.10 is statically linked in Mooncake's libetcd_wrapper.so. The MIME parameter parsing fix requires a Mooncake rebuild with Go 1.26.12.",
+        "review_by": "2027-01-21"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97044",
+        "reason": "Go 1.26.10 and golang.org/x/net v0.60.0 are statically linked in Mooncake's libetcd_wrapper.so. The IDNA fix requires a Mooncake rebuild with Go 1.26.12 and x/net v0.64.0.",
+        "review_by": "2027-01-21"
+    },
+    {
+        "vulnerability_id": "GHSA-f56c-v883-vx8r",
+        "reason": "FastAPI 0.136.3 can block the server event loop on requests with many parameters. The fix requires FastAPI >=0.163.2, but vLLM 0.35.0 requires fastapi[standard]<0.137.0 because the route tree change breaks model-hosting-container-standards handler overrides. Remove when vLLM lifts the cap.",
+        "review_by": "2027-01-21"
+    }
+]
