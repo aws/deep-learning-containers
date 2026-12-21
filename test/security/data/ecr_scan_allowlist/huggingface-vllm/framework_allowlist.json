@@ -1,88 +1,33 @@
 [
     {
-        "vulnerability_id": "CVE-2026-32281",
-        "reason": "go/stdlib 1.24.11 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-26"
-    },
-    {
-        "vulnerability_id": "CVE-2026-33186",
-        "reason": "google.golang.org/grpc v1.59.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-26"
-    },
-    {
-        "vulnerability_id": "CVE-2026-25679",
-        "reason": "go/stdlib 1.24.11 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-26"
-    },
-    {
-        "vulnerability_id": "CVE-2026-32283",
-        "reason": "go/stdlib 1.24.11 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-26"
-    },
-    {
-        "vulnerability_id": "CVE-2026-32280",
-        "reason": "go/stdlib 1.24.11 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-26"
-    },
-    {
-        "vulnerability_id": "CVE-2025-68121",
-        "reason": "go/stdlib 1.24.11 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-26"
-    },
-    {
-        "vulnerability_id": "CVE-2025-61726",
-        "reason": "go/stdlib 1.24.11 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-26"
-    },
-    {
-        "vulnerability_id": "CVE-2025-23339",
-        "reason": "cuda-toolkit-config-common (12.9.79 \u2192 0:13.0.48-1) cuda is a key dependency that cannot be upgraded",
-        "review_by": "2026-11-28"
-    },
-    {
-        "vulnerability_id": "CVE-2025-23308",
-        "reason": "cuda-toolkit-config-common (12.9.79 \u2192 0:13.0.48-1) cuda is a key dependency that cannot be upgraded",
-        "review_by": "2026-11-28"
-    },
-    {
-        "vulnerability_id": "GHSA-hrxh-6v49-42gf",
-        "reason": "google.golang.org/grpc v1.79.3 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
-    },
-    {
         "vulnerability_id": "CVE-2026-46600",
         "reason": "golang.org/x/net v0.55.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-56852",
         "reason": "golang.org/x/text v0.37.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-56862",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, crypto/tls KeyUpdate flood DoS, cannot be patched independently of an upstream mooncake-transfer-engine rebuild with Go 1.26.6+",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-56853",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, net/http ReadHeaderTimeout not applied to the HTTP/2 preface read, cannot be patched independently of an upstream mooncake-transfer-engine rebuild with Go 1.26.6+",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-33818",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, stack exhaustion unmarshalling deeply nested recursive structures, cannot be patched independently of an upstream mooncake-transfer-engine rebuild with Go 1.26.6+",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-56859",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, encoding/xml DecodeElement depth-counter reset leading to stack exhaustion, cannot be patched independently of an upstream mooncake-transfer-engine rebuild with Go 1.26.6+",
-        "review_by": "2026-11-28"
-    },
-    {
-        "vulnerability_id": "CVE-2026-73500",
-        "reason": "go.etcd.io/etcd/client/pkg/v3 v3.5.21 embedded in mooncake libetcd_wrapper.so, cannot patch without upstream mooncake rebuild",
-        "review_by": "2026-11-26"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-84304",
@@ -92,96 +37,96 @@
     {
         "vulnerability_id": "CVE-2026-84445",
         "reason": "google.golang.org/grpc v1.82.1 embedded in mooncake libetcd_wrapper.so, xds server only and no released fix (scanner points at a 1.85.0-dev pseudo-version), cannot patch without upstream mooncake rebuild; the image never starts an xds.NewGRPCServer() server",
-        "review_by": "2026-12-17"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-24747",
         "reason": "false positive: torch 2.9.1 is only a version pin in the upstream vllm base image's benchmarks/requirements.txt, not an installed package; installed torch already contains the weights_only unpickler fix",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-42504",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-27145",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild with Go 1.26.4+; x509 VerifyHostname CPU exhaustion",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-39821",
         "reason": "golang.org/x/net v0.55.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-39822",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild with Go 1.26.5+",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-97031",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-78659",
         "reason": "go/stdlib 1.25.10 and golang.org/x/net v0.55.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-78669",
         "reason": "go/stdlib 1.25.10 and golang.org/x/net v0.55.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-94440",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-94439",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-56851",
         "reason": "golang.org/x/text v0.37.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-78667",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-56866",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-78663",
         "reason": "go/stdlib 1.25.10 and golang.org/x/net v0.55.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-78660",
         "reason": "go/stdlib 1.25.10 and golang.org/x/net v0.55.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-56857",
         "reason": "go/stdlib 1.25.10 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-97032",
         "reason": "go/stdlib 1.25.10 and golang.org/x/net v0.55.0 statically linked inside mooncake libetcd_wrapper.so, cannot be patched independently of an upstream mooncake-transfer-engine rebuild",
-        "review_by": "2026-11-28"
+        "review_by": "2027-01-21"
     },
     {
         "vulnerability_id": "CVE-2026-78661",
-        "reason": "golang.org/x/net v0.55.0 statically linked inside mooncake libetcd_wrapper.so (inherited from the AWS vLLM base), cannot be patched independently of an upstream mooncake-transfer-engine rebuild with x/net>=0.62.0",
-        "review_by": "2026-12-09"
+        "reason": "golang.org/x/net v0.60.0 statically linked inside mooncake libetcd_wrapper.so, html addText/fosterParent text-node coalescing quadratic memory copy; the fix needs x/net v0.62.0 but the newest released wheel mooncake-transfer-engine-cuda13 0.3.14 still embeds x/net v0.60.0 and upstream Mooncake main is also pinned to v0.60.0, so no released wheel carries the fix and it cannot be patched independently of an upstream mooncake rebuild",
+        "review_by": "2027-01-21"
     }
 ]

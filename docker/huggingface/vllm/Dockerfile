@@ -1,9 +1,9 @@
-ARG BASE_IMAGE=public.ecr.aws/deep-learning-containers/vllm:0.34.0-gpu-py312-cu130-ubuntu24.04-sagemaker-v1.0
+ARG BASE_IMAGE=public.ecr.aws/deep-learning-containers/vllm:0.35.0-gpu-py314-cu132-ubuntu24.04-sagemaker-v1.0
 
 FROM ${BASE_IMAGE} AS base
 
 ARG FRAMEWORK=huggingface-vllm
-ARG FRAMEWORK_VERSION=0.34.0
+ARG FRAMEWORK_VERSION=0.35.0
 ARG CONTAINER_TYPE=general
 ARG DLC_MAJOR_VERSION=1
 
@@ -18,11 +18,6 @@ RUN apt-get update -y \
   && apt-get install -y --no-install-recommends curl unzip \
   && rm -rf /var/lib/apt/lists/*
 
-# --break-system-packages: the upstream base runs `apt-get upgrade` after its own uv
-# installs, which pulls in the distro python3.12 and its PEP 668
-# /usr/lib/python3.12/EXTERNALLY-MANAGED marker. Without the flag uv refuses with
-# "The interpreter at /usr is externally managed". The target env is unchanged:
-# /usr/local/lib/python3.12/dist-packages, where vllm itself lives.
 # Security floors: Pillow 13 fixes the TIFF/JPEG/GIF/PDF/ImageMorph CVEs;
 # aiohttp 3.14.4 fixes CVE-2026-111064/111066 and GHSA-2g87-pp6c-29x5.
 # certifi 2026.10.19 removes compromised roots (GHSA-6q48-6c7w-9gw2).
