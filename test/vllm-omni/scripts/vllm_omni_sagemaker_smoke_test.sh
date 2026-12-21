@@ -47,7 +47,9 @@ curl -sf http://localhost:${PORT}/ping || { echo "Ping failed"; exit 1; }
 if [ "${CONTENT_TYPE}" = "multipart/form-data" ]; then
     CURL_CMD=(curl -sf -X POST "http://localhost:${PORT}/invocations"
       -H "X-Amzn-SageMaker-Custom-Attributes: route=${ROUTE}")
-    while IFS= read -r pair; do
+    # `|| [ -n ... ]` keeps the last pair: the request file has no trailing newline,
+    # and a bare `read` drops an unterminated final line.
+    while IFS= read -r pair || [ -n "${pair}" ]; do
         [ -n "${pair}" ] && CURL_CMD+=(-F "${pair}")
     done < <(tr '&' '\n' < "${REQUEST_FILE}")
     CURL_CMD+=(--output /tmp/omni_response --max-time 300)

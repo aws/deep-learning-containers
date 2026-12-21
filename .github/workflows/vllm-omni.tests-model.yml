@@ -170,6 +170,18 @@ jobs:
           docker cp test/vllm-omni/scripts/vllm_omni_${{ needs.preflight.outputs.customer-type }}_smoke_test.sh \
             ${CONTAINER_ID}:/tmp/smoke_test.sh
 
+      # Files a multipart test_request uploads (e.g. `image=@/tmp/test-fixtures/x.png`):
+      # the smoke script passes each `&`-separated pair to curl -F, which reads the
+      # file inside the container.
+      - name: Download and copy test fixtures
+        if: ${{ matrix.model.test_fixtures_paths != '' }}
+        run: |
+          mkdir -p /tmp/test-fixtures
+          for s3_path in ${{ matrix.model.test_fixtures_paths }}; do
+            aws s3 cp "${s3_path}" /tmp/test-fixtures/ --quiet
+          done
+          docker cp /tmp/test-fixtures ${CONTAINER_ID}:/tmp/test-fixtures
+
       - name: Prepare test request
         run: |
           set -euo pipefail
