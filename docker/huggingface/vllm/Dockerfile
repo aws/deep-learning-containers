@@ -65,8 +65,12 @@ COPY --chmod=755 ./scripts/docker/huggingface/vllm/hf_optimizations.sh /usr/loca
 FROM base AS huggingface-vllm-sagemaker
 
 ARG CACHE_REFRESH=0
+ARG DLC_MINOR_VERSION=0
 
 ENV HF_HUB_USER_AGENT_ORIGIN="aws:sagemaker:gpu-cuda:inference:hf-vllm"
+ENV HF_DLC_VERSION="${FRAMEWORK_VERSION}-v${DLC_MAJOR_VERSION}.${DLC_MINOR_VERSION}"
+
+COPY ./scripts/docker/huggingface/vllm/hf_telemetry.py /opt/hf-vllm/hf_telemetry.py
 
 COPY --chmod=755 ./scripts/docker/huggingface/vllm/start_cuda_compat.sh /usr/local/bin/start_cuda_compat.sh
 COPY --chmod=755 ./scripts/docker/huggingface/vllm/sagemaker_entrypoint.sh /usr/local/bin/sagemaker_entrypoint.sh
