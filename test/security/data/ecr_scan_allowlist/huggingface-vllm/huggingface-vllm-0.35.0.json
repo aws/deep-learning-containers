@@ -1,5 +1,10 @@
 [
     {
+        "vulnerability_id": "CVE-2026-24747",
+        "reason": "Inspector reports torch 2.9.1 from the upstream benchmarks/requirements.txt, not from installed package metadata. The runtime install resolves vLLM 0.35.0 with torch 2.14.0, which includes the weights_only unpickler fix from 2.10.0.",
+        "review_by": "2027-01-21"
+    },
+    {
         "vulnerability_id": "CVE-2026-97047",
         "reason": "Go 1.26.10 and golang.org/x/net v0.60.0 are statically linked in Mooncake's libetcd_wrapper.so. The ReverseProxy trailer fix requires a Mooncake rebuild with Go 1.26.12 and x/net v0.64.0.",
         "review_by": "2027-01-21"
