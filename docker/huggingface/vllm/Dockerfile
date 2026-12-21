@@ -21,7 +21,7 @@ RUN apt-get update -y \
 # Security floors: Pillow 13 fixes the TIFF/JPEG/GIF/PDF/ImageMorph CVEs;
 # aiohttp 3.14.4 fixes CVE-2026-111064/111066 and GHSA-2g87-pp6c-29x5.
 # certifi 2026.10.19 removes compromised roots (GHSA-6q48-6c7w-9gw2).
-RUN uv pip install --system --break-system-packages \
+RUN uv pip install --system \
   "vllm==${FRAMEWORK_VERSION}" \
   "transformers==${TRANSFORMERS_VERSION}" \
   "huggingface-hub==${HUGGINGFACE_HUB_VERSION}" \
@@ -39,7 +39,7 @@ RUN uv pip install --system --break-system-packages \
   && rm -rf /tmp/uv*
 
 
-RUN uv pip install --system --break-system-packages --no-deps --no-cache lmcache==0.5.9
+RUN uv pip install --system --no-deps --no-cache lmcache==0.5.9
 
 # Same as vllm Dockerfile to make telemetry work
 COPY ./scripts/docker/telemetry/deep_learning_container.py /usr/local/bin/deep_learning_container.py
@@ -56,11 +56,7 @@ RUN chmod +x /usr/local/bin/deep_learning_container.py \
 
 ENV DLC_CONTAINER_TYPE=${CONTAINER_TYPE}
 
-# HF auto-optimization layer. Sourced by the entrypoint to set performance
-# defaults at run time: expandable_segments allocator, and LMCache CPU
-# KV-offload as opt-in (HF_ENABLE_LMCACHE=1). The bundled accelerators it enables (LMCache / NIXL /
-# runai-streamer) already ship in the AWS base. See inference/vllm/README.md
-# for the toggles.
+# LMCache is upgraded above for MP server autostart. CPU KV offload is opt-in.
 COPY --chmod=755 ./scripts/docker/huggingface/vllm/hf_optimizations.sh /usr/local/bin/hf_optimizations.sh
 
 
@@ -127,6 +123,7 @@ RUN dpkg -l | grep -E "cuda|nvidia|libnv" | awk '{print $2}' | xargs apt-mark ho
   && rm -rf /var/lib/apt/lists/*
 
 
+# Ubuntu upgrades can restore the PEP 668 marker, so uv needs --break-system-packages.
 RUN HOME_DIR=/root \
   && uv pip install --system --break-system-packages --upgrade pip requests PTable \
   && curl -o ${HOME_DIR}/oss_compliance.zip https://aws-dlinfra-utilities.s3.amazonaws.com/oss_compliance.zip \

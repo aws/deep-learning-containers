@@ -55,7 +55,13 @@ if [[ "${HF_ENABLE_LMCACHE}" == "1" && -z "${SM_VLLM_KV_TRANSFER_CONFIG:-}" ]]; 
     hf_opt_log "Invalid LMCache CPU size or chunk size" >&2
     exit 1
   fi
-  _server_args="--http-port 8081 --l1-size-gb ${LMCACHE_MAX_LOCAL_CPU_SIZE} --chunk-size ${LMCACHE_CHUNK_SIZE} --eviction-policy LRU"
+  : "${HF_LMCACHE_HTTP_PORT:=8081}"
+  if [[ ! "${HF_LMCACHE_HTTP_PORT}" =~ ^[1-9][0-9]{0,4}$ || "${HF_LMCACHE_HTTP_PORT}" == "${SM_VLLM_PORT:-8080}" ]] ||
+    (( HF_LMCACHE_HTTP_PORT > 65535 || HF_LMCACHE_HTTP_PORT == 5555 )); then
+    hf_opt_log "Invalid or conflicting HF_LMCACHE_HTTP_PORT" >&2
+    exit 1
+  fi
+  _server_args="--http-port ${HF_LMCACHE_HTTP_PORT} --l1-size-gb ${LMCACHE_MAX_LOCAL_CPU_SIZE} --chunk-size ${LMCACHE_CHUNK_SIZE} --eviction-policy LRU"
   HF_LMCACHE_KV_CONFIG='{"kv_connector":"LMCacheMPConnector","kv_role":"kv_both",'
   HF_LMCACHE_KV_CONFIG+='"kv_connector_module_path":"lmcache.integration.vllm.lmcache_mp_connector",'
   HF_LMCACHE_KV_CONFIG+='"kv_connector_extra_config":{"lmcache.mp.autostart":true,'
