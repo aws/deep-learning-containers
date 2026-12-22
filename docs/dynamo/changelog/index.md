@@ -42,9 +42,9 @@ Changelog for the Amazon Linux 2023-based NVIDIA Dynamo images.
 
 ### Changes
 
-- EFA images rebuild NIXL's LIBFABRIC plugin from source against the EFA installer's libfabric, so NIXL turns off EFA's unsolicited write receive. The
-  plugin in the NIXL wheels couldn't, and the vLLM EFA image could lose remote writes during KV transfer. The TensorRT-LLM EFA image got the same
-  rebuild in v1.0.2, released the same day.
+- The vLLM EFA image now builds NIXL's LIBFABRIC plugin from source against the EFA installer's libfabric, so NIXL turns off EFA's unsolicited write
+  receive. It used the plugin from the NIXL 1.4.1 wheel, which is built against an older libfabric that lacks that option, so remote writes could be
+  lost during KV transfer. The SGLang and TensorRT-LLM EFA images already built the plugin this way and weren't affected.
 - SGLang: NIXL 1.5.0 → 1.5.2, which fixes an endpoint-lock race on EFA ([ai-dynamo/nixl#2308](https://github.com/ai-dynamo/nixl/pull/2308)).
 - The ModelExpress client 0.7.0 (model-weight transfer and streaming) is added to the vLLM and SGLang images. It needs `protobuf<7`, so vLLM's
   protobuf moves from 7.36.2 to 6.33.6.
