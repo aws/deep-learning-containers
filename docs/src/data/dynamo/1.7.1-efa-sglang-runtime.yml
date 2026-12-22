@@ -1,6 +1,6 @@
 framework: Dynamo
-version: "1.6.2"
-backend: "vLLM 0.31.0"
+version: "1.7.1"
+backend: "SGLang 0.5.23"
 efa: "Yes"
 ecr_repository: dynamo
 accelerator: gpu
@@ -11,8 +11,8 @@ platform: hyperpod
 public_registry: true
 
 # Support policy
-ga: "2026-11-12"
-eop: "2027-11-12"
+ga: "2026-12-21"
+eop: "2027-12-21"
 
 tags:
-  - "1.6.2-efa-vllm-runtime-v1"
+  - "1.7.1-efa-sglang-runtime-v1"
