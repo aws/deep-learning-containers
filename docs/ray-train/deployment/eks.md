@@ -88,8 +88,8 @@ keep `rayStartParams.num-gpus` equal to the pod's `nvidia.com/gpu` limit so Ray'
 `ray start` has no token. Check the operator version before applying:
 
 ```bash
-kubectl get deploy -A -l app.kubernetes.io/name=kuberay-operator \
-  -o jsonpath='{.items[*].spec.template.spec.containers[0].image}{"\n"}'
+kubectl get pods -A -l app.kubernetes.io/component=kuberay-operator \
+  -o jsonpath='{.items[*].spec.containers[0].image}{"\n"}'
 ```
 
 If you upgrade the operator with Helm, upgrade its CRDs too. Helm installs the chart's `crds/` directory once and never upgrades it, so `helm upgrade`

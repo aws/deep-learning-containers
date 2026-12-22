@@ -11,8 +11,9 @@ Changelog for the Amazon Linux 2023-based Ray LLM DLC images (`serve-llm-cuda`).
 ### Changes
 
 - Upgraded Ray from 2.60.0 to 2.61.0
-- Ray 2.61 enables token authentication for every cluster. On {{ eks_short }}, set `spec.authOptions.mode: token` on the `RayService` and KubeRay
-  (1.5.1 or newer) creates the token and injects it into every pod; see [Token authentication](../deployment/eks.md#token-authentication). On
+- Ray 2.61 enables token authentication for every cluster. On {{ eks_short }}, set `authOptions.mode: token` under `rayClusterConfig` in the
+  `RayService` and KubeRay (1.5.1 or newer) creates the token and injects it into every pod; see
+  [Token authentication](../deployment/eks.md#token-authentication). On
   {{ ec2_short }}, `serve run` starts a local Ray instance and Ray provisions its token, so no change is needed. The Serve endpoint on port 8000
   doesn't use the token
 - Upgraded vLLM from 0.29.0 to 0.34.0, the version `ray[llm]` 2.61.0 pins

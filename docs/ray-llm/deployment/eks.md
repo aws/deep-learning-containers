@@ -146,19 +146,19 @@ The head pod runs the GCS, dashboard, and Serve proxy, so it needs no GPU (`num-
 
 ### Token authentication
 
-Ray 2.61.0 and later require [token authentication](https://docs.ray.io/en/latest/ray-security/token-auth.html) on every cluster, so the manifest sets
-`authOptions.mode: token`. KubeRay generates a token, stores it in a Secret, and injects it into every pod as `RAY_AUTH_TOKEN`. Without it,
-`ray start` on the head pod has no token and the head pod never becomes Ready. The token protects the dashboard and job-submission API on port 8265,
-which `dashboard-host: "0.0.0.0"` makes reachable from anywhere in the cluster network. The Serve endpoint on port 8000 doesn't use the token, so the
-queries below are unchanged.
+Ray 2.61.0 and later turn on [token authentication](https://docs.ray.io/en/latest/ray-security/token-auth.html) by default on every cluster, so the
+manifest sets `authOptions.mode: token`. KubeRay generates a token, stores it in a Secret, and injects it into every pod as `RAY_AUTH_TOKEN`. Without
+it, `ray start` on the head pod has no token and the head pod never becomes Ready. The token protects the dashboard and job-submission API on port
+8265, which `dashboard-host: "0.0.0.0"` makes reachable from anywhere in the cluster network. The Serve endpoint on port 8000 doesn't use the token,
+so the queries below are unchanged.
 
 `authOptions` needs **KubeRay 1.5.1 or newer**, in both the operator and its CRDs. With a `RayService` CRD older than 1.5.1, `kubectl apply` rejects
 `authOptions` as an unknown field. With a new CRD but an older operator, the field is ignored, so no token is injected and the head pod never becomes
 Ready. Check the operator version before applying:
 
 ```bash
-kubectl get deploy -A -l app.kubernetes.io/name=kuberay-operator \
-  -o jsonpath='{.items[*].spec.template.spec.containers[0].image}{"\n"}'
+kubectl get pods -A -l app.kubernetes.io/component=kuberay-operator \
+  -o jsonpath='{.items[*].spec.containers[0].image}{"\n"}'
 ```
 
 If you upgrade the operator with Helm, upgrade its CRDs too. Helm installs the chart's `crds/` directory once and never upgrades it, so `helm upgrade`
