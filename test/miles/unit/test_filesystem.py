@@ -1,4 +1,4 @@
-"""Verify provenance and license records and the source layout."""
+"""Verify provenance and license records, the source layout, and the SageMaker layout."""
 
 import importlib.metadata
 import importlib.util
@@ -219,3 +219,14 @@ def test_framework_imports_from_upstream_source_layout(module, root):
     spec = importlib.util.find_spec(module)
     assert spec is not None and spec.origin is not None, f"{module} is not installed"
     assert Path(spec.origin).resolve().is_relative_to(root), spec.origin
+
+
+# The test workflow sets MILES_IMAGE_TARGET from the config's build target.
+@pytest.mark.skipif(
+    os.environ.get("MILES_IMAGE_TARGET") != "sagemaker", reason="SageMaker target only"
+)
+@pytest.mark.parametrize(
+    "directory", ["/opt/ml/code", "/opt/ml/input/data", "/opt/ml/model", "/opt/ml/output"]
+)
+def test_sagemaker_path_exists(directory):
+    assert os.path.isdir(directory)

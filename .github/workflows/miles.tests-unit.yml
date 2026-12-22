@@ -36,6 +36,7 @@ jobs:
       image-uri: ${{ steps.image.outputs.image-uri }}
       aws-account-id: ${{ steps.image.outputs.aws-account-id }}
       image-exists: ${{ steps.check.outputs.exists }}
+      target: ${{ steps.config.outputs.target }}
     steps:
       - uses: actions/checkout@v6
 
@@ -54,6 +55,12 @@ jobs:
         uses: ./.github/actions/check-image-exists
         with:
           image-uri: ${{ steps.image.outputs.image-uri }}
+
+      - name: Read build target
+        id: config
+        env:
+          CONFIG_FILE: ${{ inputs.config-file }}
+        run: echo "target=$(yq -r '.build.target' "${CONFIG_FILE}")" >> "${GITHUB_OUTPUT}"
 
   unit-test:
     if: ${{ needs.preflight.outputs.image-exists == 'true' }}
@@ -79,8 +86,10 @@ jobs:
       - name: Run unit tests
         env:
           IMAGE_URI: ${{ needs.preflight.outputs.image-uri }}
+          IMAGE_TARGET: ${{ needs.preflight.outputs.target }}
         run: |
           CONTAINER_ID=$(docker run -d --rm --entrypoint /bin/bash \
+            -e MILES_IMAGE_TARGET="${IMAGE_TARGET}" \
             -v "$(pwd)/test/miles":/tests:ro \
             "${IMAGE_URI}" -c 'sleep infinity')
           trap 'docker kill "${CONTAINER_ID}" >/dev/null' EXIT
