@@ -1,6 +1,6 @@
 # Declare the argument as default to use as input
 # base image: https://hub.docker.com/r/lmsysorg/sglang/tags
-ARG BASE_IMAGE=lmsysorg/sglang:v1.0.0
+ARG BASE_IMAGE=lmsysorg/sglang:v1.0.1
 
 # Use input argument as base image
 FROM $BASE_IMAGE AS base
