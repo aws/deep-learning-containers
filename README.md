@@ -130,6 +130,7 @@ Most images publish a floating tag plus pinned versions. Pin to a version in pro
 
 | Date       | Release                                                                                            | Highlights                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 2026/12/21 | [Ray LLM v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                      | Ray 2.61.0, vLLM 0.34.0, PyTorch 2.14.0. Breaking: KubeRay clusters need `authOptions.mode: token`.      |
 | 2026/12/15 | [vLLM Server v2.11 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm)                | vLLM 0.35.0 with NemotronForDecision support, FlashInfer 0.7.6.post1.                                    |
 | 2026/12/14 | [Ray Serve v2.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                    | Ray 2.61.0, CUDA 13.0.2, PyTorch 2.15.0, FFmpeg 9.1. Breaking: FFmpeg NPP filters and `-vsync` removed.  |
 | 2026/12/11 | [vLLM 0.35.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/vllm)                      | Python 3.14, CUDA 13.2. Breaking: Mamba1 and `lm-format-enforcer` removed. LMCache needs lmcache 0.5.9+. |
@@ -141,10 +142,6 @@ Most images publish a floating tag plus pinned versions. Pin to a version in pro
 | 2026/12/08 | [vLLM Server ARM64 GPU v1.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) | Initial release: vLLM 0.34.0 on GB200, with DeepEP over EFA.                                             |
 | 2026/12/08 | [Miles 0.2.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/miles)                     | Initial release: RL post-training with SGLang rollouts and Megatron-LM training.                         |
 | 2026/12/08 | Scikit-learn 1.9-0 (AL2023)                                                                        | protobuf 5.29.6 (CVE-2026-0994). Breaking: `*_pb2.py` from protoc older than 3.19 won't import.          |
-| 2026/12/07 | [PyTorch 2.15.0](https://gallery.ecr.aws/deep-learning-containers/pytorch)                         | CUDA 13.4, EFA 1.52.0, Transformer Engine 2.21.0, DeepSpeed 0.20.0.                                      |
-| 2026/12/05 | [SGLang 1.0.0 (Ubuntu)](https://gallery.ecr.aws/deep-learning-containers/sglang)                   | First 1.x release. sgl-router replaces sgl-model-gateway. Breaking: deprecated 0.5 options removed.      |
-| 2026/12/04 | XGBoost 3.2-0 (AL2023)                                                                             | protobuf 5.29.6 (CVE-2026-0994). Breaking: `*_pb2.py` from protoc older than 3.19 won't import.          |
-| 2026/12/04 | [Strands Decider v1.1 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/strands-decider)  | Gemma 4 decider models, image input, multi-GPU serving.                                                  |
 
 [Subscribe to the SNS topic](https://aws.github.io/deep-learning-containers/get_started/release_notifications/) to get notified of new releases.
 

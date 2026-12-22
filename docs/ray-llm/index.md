@@ -23,12 +23,12 @@ Ray LLM shares the `ray` repository with the [Ray Serve DLC](../ray/index.md) (`
 
 The image bundles the full serving stack so you can stand up an LLM endpoint without building a custom image:
 
-- **[Ray](https://docs.ray.io/) 2.60.0** with the `default`, `serve`, and `llm` extras — `build_openai_app` serves OpenAI-compatible endpoints backed
+- **[Ray](https://docs.ray.io/) 2.61.0** with the `default`, `serve`, and `llm` extras — `build_openai_app` serves OpenAI-compatible endpoints backed
   by vLLM
-- **[vLLM](https://docs.vllm.ai/) 0.29.0** — inference engine with continuous batching, paged KV-cache, and tensor parallelism
-- **[PyTorch](https://pytorch.org/) 2.13.0** with `torchvision` 0.28.0 and `torchaudio` 2.11.0 — CUDA 13.0 wheels
+- **[vLLM](https://docs.vllm.ai/) 0.34.0** — inference engine with continuous batching, paged KV-cache, and tensor parallelism
+- **[PyTorch](https://pytorch.org/) 2.14.0** with `torchvision` 0.29.0 and `torchaudio` 2.11.0 — CUDA 13.0 wheels
 - **CUDA 13.0.2** with cuDNN, plus NCCL for multi-GPU collectives
-- **[Transformers](https://huggingface.co/docs/transformers) 5.17.0** — tokenizers, processors, and model configs vLLM loads from
+- **[Transformers](https://huggingface.co/docs/transformers) 5.22.2** — tokenizers, processors, and model configs vLLM loads from
 - **[FastAPI](https://fastapi.tiangolo.com/) 0.136.3** with Uvicorn (via Ray Serve) — the async HTTP stack
 - **[FlashInfer](https://github.com/flashinfer-ai/flashinfer)** — GPU sampling kernels, with CUDA headers pre-installed for JIT
 - **[EFA](https://aws.amazon.com/hpc/efa/) with OpenMPI and the AWS NCCL OFI plugin** — for multi-node tensor-parallel serving
@@ -68,9 +68,10 @@ These images are curated builds tracking the [Ray](https://github.com/ray-projec
 
 ## Known Issues
 
-The images bundle Ray 2.60.0, which doesn't turn on token authentication by default
+This applies to images before v1.2. They bundle Ray 2.60.0 or older, which doesn't turn on token authentication by default
 ([CVE-2025-34351](https://github.com/advisories/GHSA-gx77-xgc2-4888)). On a cluster started without a token, anything that can reach the head node's
-dashboard and job-submission API on port 8265 can submit jobs. Ray 2.61.0 makes token authentication the default. Until the images move to it, turn it
-on yourself: set `authOptions.mode: token` under KubeRay (KubeRay 1.5.1 or newer; see Ray's
+dashboard and job-submission API on port 8265 can submit jobs. v1.2 moves to Ray 2.61.0, which makes token authentication the default; see
+[Token authentication](deployment/eks.md#token-authentication) for the KubeRay setup. If you stay on an older image, turn it on yourself: set
+`authOptions.mode: token` under KubeRay (KubeRay 1.5.1 or newer; see Ray's
 [token authentication guide](https://docs.ray.io/en/latest/ray-security/token-auth.html)), or, when you start Ray with `ray start`, set
 `RAY_AUTH_MODE=token` and the same `RAY_AUTH_TOKEN` on every node.

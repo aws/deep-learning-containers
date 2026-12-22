@@ -83,13 +83,13 @@ token and KubeRay mints one and injects it into every pod as `RAY_AUTH_TOKEN`; l
 keep `rayStartParams.num-gpus` equal to the pod's `nvidia.com/gpu` limit so Ray's view of capacity matches the kubelet's; and mount a volume at
 `/tmp/ray`, where Ray writes session logs and object-store spill.
 
-`authOptions` needs **KubeRay 1.5.1 or newer**. On an older operator the field is silently dropped — the API server prunes fields the installed
-`RayCluster` CRD does not define, so `kubectl apply` succeeds and the head pod then never becomes Ready, because `ray start` has no token. Check the
-operator before applying:
+`authOptions` needs **KubeRay 1.5.1 or newer**, in both the operator and its CRDs. With a `RayCluster` CRD older than 1.5.1, `kubectl apply` rejects
+`authOptions` as an unknown field. With a new CRD but an older operator, the field is ignored, and the head pod never becomes Ready, because
+`ray start` has no token. Check the operator version before applying:
 
 ```bash
-kubectl get deploy kuberay-operator -n kuberay-system \
-  -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
+kubectl get deploy -A -l app.kubernetes.io/name=kuberay-operator \
+  -o jsonpath='{.items[*].spec.template.spec.containers[0].image}{"\n"}'
 ```
 
 If you upgrade the operator with Helm, upgrade its CRDs too. Helm installs the chart's `crds/` directory once and never upgrades it, so `helm upgrade`

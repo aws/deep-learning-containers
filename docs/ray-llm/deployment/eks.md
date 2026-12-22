@@ -6,8 +6,8 @@ runs the head and worker pods and applies the Ray Serve config; vLLM's tensor pa
 ## Prerequisites
 
 - An {{ eks }} cluster with GPU nodes.
-- The [KubeRay operator](https://docs.ray.io/en/latest/cluster/kubernetes/getting-started.html) installed on the cluster — it reconciles the
-  `RayService` into head and worker pods.
+- The [KubeRay operator](https://docs.ray.io/en/latest/cluster/kubernetes/getting-started.html) 1.5.1 or newer installed on the cluster — it
+  reconciles the `RayService` into head and worker pods, and 1.5.1 adds the `authOptions` field the manifest uses.
 - The [EFA device plugin](https://github.com/aws/eks-charts/tree/master/stable/aws-efa-k8s-device-plugin) for multi-node serving, so worker pods can
   request `vpc.amazonaws.com/efa`.
 - A shared filesystem such as [FSx for Lustre](https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html) for the model cache.
@@ -49,7 +49,9 @@ spec:
                   - { CPU: 4, GPU: 1 }
                 strategy: STRICT_SPREAD
   rayClusterConfig:
-    rayVersion: "2.60.0"
+    rayVersion: "2.61.0"
+    authOptions:
+      mode: token
     headGroupSpec:
       rayStartParams:
         dashboard-host: "0.0.0.0"
@@ -141,6 +143,31 @@ The following are specific to the example cluster — change them to match yours
 | Storage | `fsx-lustre-pvc` at `/fsx`, `HF_HOME=/fsx/hf-cache` | your shared filesystem (FSx for Lustre, EFS, or drop it and let each node download to local cache) |
 
 The head pod runs the GCS, dashboard, and Serve proxy, so it needs no GPU (`num-gpus: "0"`). Keep `rayVersion` equal to the Ray in the image.
+
+### Token authentication
+
+Ray 2.61.0 and later require [token authentication](https://docs.ray.io/en/latest/ray-security/token-auth.html) on every cluster, so the manifest sets
+`authOptions.mode: token`. KubeRay generates a token, stores it in a Secret, and injects it into every pod as `RAY_AUTH_TOKEN`. Without it,
+`ray start` on the head pod has no token and the head pod never becomes Ready. The token protects the dashboard and job-submission API on port 8265,
+which `dashboard-host: "0.0.0.0"` makes reachable from anywhere in the cluster network. The Serve endpoint on port 8000 doesn't use the token, so the
+queries below are unchanged.
+
+`authOptions` needs **KubeRay 1.5.1 or newer**, in both the operator and its CRDs. With a `RayService` CRD older than 1.5.1, `kubectl apply` rejects
+`authOptions` as an unknown field. With a new CRD but an older operator, the field is ignored, so no token is injected and the head pod never becomes
+Ready. Check the operator version before applying:
+
+```bash
+kubectl get deploy -A -l app.kubernetes.io/name=kuberay-operator \
+  -o jsonpath='{.items[*].spec.template.spec.containers[0].image}{"\n"}'
+```
+
+If you upgrade the operator with Helm, upgrade its CRDs too. Helm installs the chart's `crds/` directory once and never upgrades it, so `helm upgrade`
+moves the operator without teaching the cluster the new schema:
+
+```bash
+helm pull kuberay/kuberay-operator --version <version> --untar -d /tmp/kuberay
+kubectl apply --server-side --force-conflicts -f /tmp/kuberay/kuberay-operator/crds
+```
 
 ## Deploy and Query
 
