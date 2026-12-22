@@ -150,8 +150,8 @@
         "review_by": "2027-03-22"
     },
     {
-        "vulnerability_id": "CVE-2026-24747",
-        "reason": "torch 2.9.1 installed by the upstream lmsysorg/sglang:v1.0.1 base image; fix requires torch>=2.10.0 which is incompatible with sglang 1.0.1 and needs a base image tag bump - framework owner review",
+        "vulnerability_id": "CVE-2026-145808",
+        "reason": "transformers 5.19.0 is pinned exactly by sglang 1.0.1 (transformers==5.19.0) in the upstream lmsysorg/sglang base image; the fix needs transformers>=5.25.0, which breaks that pin and requires an sglang release that raises it. The flaw is in the `transformers serve` command's /load_model and /v1/audio/transcriptions handlers; the DLC entrypoint runs the SGLang server, never `transformers serve`, so the vulnerable handlers are not reachable",
         "review_by": "2027-03-22"
     }
 ]
