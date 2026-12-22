@@ -8,5 +8,10 @@
     "vulnerability_id": "GHSA-f56c-v883-vx8r",
     "reason": "fastapi 0.136.3 denial of service: requests with many parameters cause quadratic CPU work during parameter extraction and can block the worker's event loop (CVE-2026-155328). Fixed in fastapi 0.163.2, but vllm 0.34.0, which ray[llm] 2.61.0 hard-pins, requires fastapi<0.137.0. vllm main keeps that cap because newer fastapi route-tree changes break model-hosting-container-standards handler overrides. Remove once vllm lifts the cap.",
     "review_by": "2027-02-16"
+  },
+  {
+    "vulnerability_id": "CVE-2026-145808",
+    "reason": "transformers 5.22.2: the `transformers serve` command's /load_model and /v1/audio/transcriptions handlers ignore the force_model pin. Fixed in transformers 5.25.0, but vllm 0.34.0, which ray[llm] 2.61.0 hard-pins, requires transformers<5.23.0. The image entrypoint only runs the given command (Ray Serve with vLLM) and never starts `transformers serve`, so the vulnerable handlers are not reachable. Remove once ray[llm] pins a vllm that allows transformers>=5.25.0 (vllm 0.35.0 does).",
+    "review_by": "2027-03-22"
   }
 ]
