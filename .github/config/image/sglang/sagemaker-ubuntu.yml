@@ -16,7 +16,7 @@ build:
   target: "sglang-sagemaker"
   base_image: "lmsysorg/sglang:v1.0.1"
   python_version: "3.12"
-  cuda_version: "13.0.3"
+  cuda_version: "13.4"
   efa_version: "latest"
   dlc_major_version: "1"
   dlc_minor_version: "0"
