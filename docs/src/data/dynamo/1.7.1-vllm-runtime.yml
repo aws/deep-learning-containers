@@ -1,7 +1,7 @@
 framework: Dynamo
-version: "1.6.2"
-backend: "vLLM 0.31.0"
-efa: "Yes"
+version: "1.7.1"
+backend: "vLLM 0.33.0"
+efa: "No"
 ecr_repository: dynamo
 accelerator: gpu
 python: py312
@@ -10,9 +10,5 @@ os: amzn2023
 platform: hyperpod
 public_registry: true
 
-# Support policy
-ga: "2026-11-12"
-eop: "2027-11-12"
-
 tags:
-  - "1.6.2-efa-vllm-runtime-v1"
+  - "1.7.1-vllm-runtime-v1"

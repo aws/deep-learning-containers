@@ -13,11 +13,11 @@ the HyperPod inference add-on.
 ## Runtime version
 
 The Dynamo operator reads the runtime version from the image tag and turns on version-dependent behavior (health checks, worker failure thresholds)
-from it. The DLC tags start with the Dynamo version (`1.6.2-…`) for this reason. To make the version independent of the tag (for a digest reference
-`…/dynamo@sha256:…`, or a retagged copy), set it on each component, as the example below does:
+from it. The DLC tags start with the Dynamo version (`1.7.1-…`, or `1.6.2-…` for TensorRT-LLM) for this reason. To make the version independent of the
+tag (for a digest reference `…/dynamo@sha256:…`, or a retagged copy), set it on each component, as the example below does:
 
 ```yaml
-runtimeVersionOverride: "1.6.2"
+runtimeVersionOverride: "1.7.1"
 ```
 
 ## Deploy a disaggregated model
@@ -36,23 +36,23 @@ spec:
     - name: Frontend
       type: frontend
       replicas: 1
-      runtimeVersionOverride: "1.6.2"
+      runtimeVersionOverride: "1.7.1"
       podTemplate:
         spec:
           containers:
             - name: main
-              image: public.ecr.aws/deep-learning-containers/dynamo:1.6.2-efa-vllm-runtime-v1
+              image: public.ecr.aws/deep-learning-containers/dynamo:1.7.1-efa-vllm-runtime-v1
     - name: prefill
       type: prefill
       replicas: 1
-      runtimeVersionOverride: "1.6.2"
+      runtimeVersionOverride: "1.7.1"
       podTemplate:
         spec:
           nodeSelector:
             sagemaker.amazonaws.com/instance-group-name: <prefill-instance-group>
           containers:
             - name: main
-              image: public.ecr.aws/deep-learning-containers/dynamo:1.6.2-efa-vllm-runtime-v1
+              image: public.ecr.aws/deep-learning-containers/dynamo:1.7.1-efa-vllm-runtime-v1
               command: ["python3", "-m", "dynamo.vllm"]
               args:
                 - --model
@@ -71,14 +71,14 @@ spec:
     - name: decode
       type: decode
       replicas: 1
-      runtimeVersionOverride: "1.6.2"
+      runtimeVersionOverride: "1.7.1"
       podTemplate:
         spec:
           nodeSelector:
             sagemaker.amazonaws.com/instance-group-name: <decode-instance-group>
           containers:
             - name: main
-              image: public.ecr.aws/deep-learning-containers/dynamo:1.6.2-efa-vllm-runtime-v1
+              image: public.ecr.aws/deep-learning-containers/dynamo:1.7.1-efa-vllm-runtime-v1
               command: ["python3", "-m", "dynamo.vllm"]
               args:
                 - --model
@@ -106,7 +106,8 @@ The workers download the model from Hugging Face at start. For a gated model, pa
 
 ### Other backends and non-EFA images
 
-Change the image and the worker command; the rest of the manifest stays the same.
+Change the image and the worker command; the rest of the manifest stays the same. The TensorRT-LLM images are on Dynamo 1.6.2, so set
+`runtimeVersionOverride: "1.6.2"` for them.
 
 | Backend | Worker command | KV transfer settings |
 | --- | --- | --- |
