@@ -10,9 +10,5 @@ os: amzn2023
 platform: hyperpod
 public_registry: true
 
-# Support policy
-ga: "2026-12-21"
-eop: "2027-12-21"
-
 tags:
   - "1.7.1-efa-sglang-runtime-v1"

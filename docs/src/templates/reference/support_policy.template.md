@@ -8,7 +8,7 @@
 - **EOP (End of Patch)**: The date after which a framework version no longer receives security patches or bug fixes.
 
 ## Notice
-- For vLLM, SGLang and Ray, only the latest released versions are supported.
+- For vLLM, SGLang, Ray and NVIDIA Dynamo, only the latest released versions are supported.
 - We cannot guarantee security patching on Ubuntu-based vLLM and SGLang images due to the lack of Ubuntu Pro licensing. Customers may continue using these images at their own discretion and risk. We recommend migrating to our Amazon Linux-based images.
 - We cannot fully patch Ubuntu-based PyTorch 2.8–2.10 images due to the lack of Ubuntu Pro licensing. Customers may continue using these images at their own discretion and risk. We recommend migrating to our Amazon Linux 2023-based PyTorch 2.11 or later images.
 
