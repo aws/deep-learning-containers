@@ -1,6 +1,6 @@
 # Declare the argument as default to use as input
 # base image: https://hub.docker.com/r/lmsysorg/sglang/tags
-ARG BASE_IMAGE=lmsysorg/sglang:v1.0.0
+ARG BASE_IMAGE=lmsysorg/sglang:v1.0.1
 
 # Use input argument as base image
 FROM $BASE_IMAGE AS base
@@ -110,6 +110,10 @@ RUN rm -rf \
   /sgl-workspace/sglang/experimental/sgl-router/Cargo.lock \
   /sgl-workspace/sglang/sgl-router/Cargo.lock \
   && sed -i '/\.cargo\/env/d' /root/.bashrc /root/.profile 2>/dev/null || true
+
+# Remove stray benchmarks/samples dirs from the PyNvVideoCodec wheel; their requirements.txt pins torch==2.9.1 and trips CVE-2026-24747 (installed torch is 2.15.0)
+RUN rm -rf /opt/sglang/lib/python*/site-packages/benchmarks \
+  /opt/sglang/lib/python*/site-packages/samples
 
 # Remove oh-my-zsh to avoid false positive in credentials scan
 # (plugins/dotenv/README.md contains example private key headers)
