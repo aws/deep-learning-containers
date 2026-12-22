@@ -133,5 +133,25 @@
         "vulnerability_id": "CVE-2026-78661",
         "reason": "golang.org/x/net statically linked inside mooncake libetcd_wrapper.so (from the lmsysorg/sglang base image); mooncake-transfer-engine 0.3.14 (latest on PyPI) still ships x/net v0.60.0, below the fixed 0.62.0, so it cannot be patched independently of an upstream mooncake rebuild",
         "review_by": "2027-01-17"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97044",
+        "reason": "go/stdlib 1.26.10 and golang.org/x/net v0.60.0 statically linked inside mooncake libetcd_wrapper.so (from the lmsysorg/sglang base image); fix requires go/stdlib>=1.26.12 and golang.org/x/net>=0.64.0, which needs an upstream mooncake-transfer-engine rebuild",
+        "review_by": "2027-03-22"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97047",
+        "reason": "go/stdlib 1.26.10 and golang.org/x/net v0.60.0 statically linked inside mooncake libetcd_wrapper.so (from the lmsysorg/sglang base image); fix requires go/stdlib>=1.26.12 and golang.org/x/net>=0.64.0, which needs an upstream mooncake-transfer-engine rebuild",
+        "review_by": "2027-03-22"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97048",
+        "reason": "go/stdlib 1.26.10 statically linked inside mooncake libetcd_wrapper.so (from the lmsysorg/sglang base image); fix requires go/stdlib>=1.26.12, which needs an upstream mooncake-transfer-engine rebuild",
+        "review_by": "2027-03-22"
+    },
+    {
+        "vulnerability_id": "CVE-2026-24747",
+        "reason": "torch 2.9.1 installed by the upstream lmsysorg/sglang:v1.0.1 base image; fix requires torch>=2.10.0 which is incompatible with sglang 1.0.1 and needs a base image tag bump - framework owner review",
+        "review_by": "2027-03-22"
     }
 ]
