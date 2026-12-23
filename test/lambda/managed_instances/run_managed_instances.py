@@ -85,6 +85,7 @@ def init_reports(args, name, since):
 
 
 def create_function(args, name):
+    # aws lambda create-function
     args.client.create_function(
         FunctionName=name,
         Role=args.execution_role_arn,
@@ -105,12 +106,14 @@ def create_function(args, name):
         },
     )
     wait_created(args, name)
+    # aws lambda publish-version
     return args.client.publish_version(FunctionName=name)["Version"]
 
 
 def wait_created(args, name):
     deadline = time.time() + args.ready_timeout
     while time.time() < deadline:
+        # aws lambda get-function-configuration
         current = args.client.get_function_configuration(FunctionName=name)
         state, update = current.get("State"), current.get("LastUpdateStatus")
         print(f"  create state={state} lastUpdate={update}")
@@ -129,6 +132,7 @@ def wait_active(args, name, version, since):
     deadline = time.time() + args.ready_timeout
     last = {}
     while time.time() < deadline:
+        # aws lambda get-function-configuration --qualifier
         last = args.client.get_function_configuration(FunctionName=name, Qualifier=version)
         state = last.get("State")
         reason = f"{last.get('StateReasonCode') or ''} {last.get('StateReason') or ''}".strip()
@@ -164,6 +168,7 @@ def wait_active(args, name, version, since):
 
 
 def invoke(args, name, payload, version="$LATEST"):
+    # aws lambda invoke --qualifier
     response = args.client.invoke(
         FunctionName=name, Qualifier=version, Payload=json.dumps(payload).encode()
     )
@@ -291,6 +296,7 @@ def invoke_concurrently_tolerant(args, name, payload, count, version):
 
 def delete_function(args, name):
     try:
+        # aws lambda delete-function
         args.client.delete_function(FunctionName=name)
     except ClientError as e:
         if _not_found(e):
@@ -300,6 +306,7 @@ def delete_function(args, name):
     deadline = time.time() + args.ready_timeout
     while time.time() < deadline:
         try:
+            # aws lambda get-function-configuration
             args.client.get_function_configuration(FunctionName=name)
         except ClientError as e:
             if _not_found(e):
@@ -392,7 +399,6 @@ def main():
         config=Config(
             retries={"max_attempts": 5, "mode": "standard"},
             read_timeout=120,
-            # One connection per concurrent invoke, or the pool serialises them.
             max_pool_connections=max(10, args.concurrency),
         ),
     )

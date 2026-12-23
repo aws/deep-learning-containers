@@ -288,7 +288,6 @@ jobs:
 
       - name: Install driver dependencies
         if: steps.check.outputs.exists == 'true'
-        # 1.44.4 is the first release modelling AcceleratorConfig.
         run: python3 -m pip install 'boto3>=1.44.4' -q
 
       - name: Run RIC invoke test on real Lambda
