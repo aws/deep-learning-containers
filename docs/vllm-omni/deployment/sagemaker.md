@@ -21,6 +21,9 @@ Set exactly one. For gated models, also pass `HF_TOKEN`.
 | `route=/v1/audio/generate` | Audio generation |
 | `route=/v1/images/generations` | Image generation |
 | `route=/v1/videos/sync` | Video generation (sync, returns MP4) |
+| `route=/v1/images/segmentations` | Image segmentation (multipart only) |
+| `route=/v1/videos/segmentations` | Video segmentation (multipart only) |
+| `route=/v1/videos/depth` | Video depth estimation (multipart only) |
 | `route=/v1/chat/completions` | Multimodal chat |
 | *(no route)* | vLLM default `/invocations` |
 

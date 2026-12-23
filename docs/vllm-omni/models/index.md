@@ -17,6 +17,8 @@ release. A *Smoke + Benchmark* tag means both apply.
 | **Video — text-to-video** | [Wan-AI/Wan2.1-T2V-1.3B-Diffusers](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers) | Smoke + Benchmark |
 | **Video — unified create/edit** | [Wan-AI/Wan2.1-VACE-1.3B-Diffusers](https://huggingface.co/Wan-AI/Wan2.1-VACE-1.3B-Diffusers) | Smoke + Benchmark |
 | **Audio generation** | [stabilityai/stable-audio-open-1.0](https://huggingface.co/stabilityai/stable-audio-open-1.0) | Smoke + Benchmark |
+| **Image and video segmentation** | [facebook/sam3](https://huggingface.co/facebook/sam3) | Smoke |
+| **Video depth estimation** | [depth-anything/Video-Depth-Anything-Small](https://huggingface.co/depth-anything/Video-Depth-Anything-Small) | Smoke |
 | **Omni chat** | [Qwen/Qwen2.5-Omni-3B](https://huggingface.co/Qwen/Qwen2.5-Omni-3B) | Benchmark |
 
 The Wan2.1-VACE model accepts text plus optional video, mask, or reference image inputs for unified video creation and editing — distinct from the

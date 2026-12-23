@@ -3,7 +3,8 @@
 Production-ready Docker images for serving multimodal models with [vLLM-Omni](https://github.com/vllm-project/vllm-omni) on {{ aws }}. Built on Amazon
 Linux 2023 with ongoing security patching.
 
-Supports text-to-speech, audio generation, image generation, video generation, and multimodal chat through OpenAI-compatible APIs.
+Supports text-to-speech, audio generation, image generation, video generation, image and video segmentation, video depth estimation, and multimodal
+chat through OpenAI-compatible APIs.
 
 ## Images
 
@@ -24,6 +25,9 @@ All images are also available on the [ECR Public Gallery](https://gallery.ecr.aw
 | Image Generation | `/v1/images/generations` | FLUX.2-klein-4B, ERNIE-Image-Turbo |
 | Video Generation (async) | `/v1/videos` | Wan2.1-T2V-1.3B, Wan2.1-VACE-1.3B |
 | Video Generation (sync) | `/v1/videos/sync` | Wan2.1-T2V-1.3B, Wan2.1-VACE-1.3B |
+| Image Segmentation | `/v1/images/segmentations` | SAM 3 |
+| Video Segmentation | `/v1/videos/segmentations` | SAM 3 |
+| Video Depth Estimation | `/v1/videos/depth` | Video-Depth-Anything-Small |
 | Multimodal Chat | `/v1/chat/completions` | Qwen2.5-Omni-3B |
 
 ## What's Included

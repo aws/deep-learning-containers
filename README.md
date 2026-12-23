@@ -130,6 +130,7 @@ Most images publish a floating tag plus pinned versions. Pin to a version in pro
 
 | Date       | Release                                                                                            | Highlights                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 2026/12/23 | [vLLM-Omni v1.10 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm)                  | vLLM-Omni 0.34.0, PyTorch 2.14.0, SAM 3 segmentation. Breaking: flat multi-stage flags stop startup.     |
 | 2026/12/21 | [Ray LLM v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                      | Ray 2.61.0, vLLM 0.34.0, PyTorch 2.14.0. Breaking: KubeRay clusters need `authOptions.mode: token`.      |
 | 2026/12/21 | [NVIDIA Dynamo v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/dynamo)             | Dynamo 1.7.1 for the vLLM 0.33.0 and SGLang 0.5.23 images. TensorRT-LLM stays on Dynamo 1.6.2.           |
 | 2026/12/15 | [vLLM Server v2.11 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm)                | vLLM 0.35.0 with NemotronForDecision support, FlashInfer 0.7.6.post1.                                    |
@@ -139,10 +140,6 @@ Most images publish a floating tag plus pinned versions. Pin to a version in pro
 | 2026/12/10 | [vLLM Server ARM64 CPU v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) | vLLM 0.35.0 on Graviton.                                                                                 |
 | 2026/12/09 | [Ray Train v1.2 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                    | Ray 2.61.0, EFA 1.52.0. Breaking: clusters now need an auth token.                                       |
 | 2026/12/09 | [Ray Serve v1.6 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/ray)                    | Ray 2.61.0. The entrypoints create the auth token at startup.                                            |
-| 2026/12/08 | [SGLang Server v1.6 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/sglang)             | SageMaker only. `/invocations` can now reach other SGLang routes, such as `/v1/systemone` for Clef.      |
-| 2026/12/08 | [vLLM Server ARM64 GPU v1.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/vllm-arm64) | Initial release: vLLM 0.34.0 on GB200, with DeepEP over EFA.                                             |
-| 2026/12/08 | [Miles 0.2.0 (AL2023)](https://gallery.ecr.aws/deep-learning-containers/miles)                     | Initial release: RL post-training with SGLang rollouts and Megatron-LM training.                         |
-| 2026/12/08 | Scikit-learn 1.9-0 (AL2023)                                                                        | protobuf 5.29.6 (CVE-2026-0994). Breaking: `*_pb2.py` from protoc older than 3.19 won't import.          |
 
 [Subscribe to the SNS topic](https://aws.github.io/deep-learning-containers/get_started/release_notifications/) to get notified of new releases.
 
