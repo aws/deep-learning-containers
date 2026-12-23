@@ -288,7 +288,10 @@ jobs:
 
       - name: Install driver dependencies
         if: steps.check.outputs.exists == 'true'
-        run: python3 -m pip install boto3 -q
+        run: |
+          uv venv --python 3.12
+          echo "${PWD}/.venv/bin" >> "${GITHUB_PATH}"
+          uv pip install 'boto3>=1.44.4' -q
 
       - name: Run RIC invoke test on real Lambda
         if: steps.check.outputs.exists == 'true'

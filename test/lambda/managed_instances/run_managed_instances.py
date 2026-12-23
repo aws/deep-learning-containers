@@ -5,28 +5,18 @@ and concurrency configured through the API rather than an env var.
 
 Exit codes: 0 pass, 1 assertion failure (including Init timeouts), 2 no GPU capacity
 (not an image defect).
-
-The managed-instance fields are absent from the bundled botocore, so requests are signed
-with SigV4 directly. POST-GA: replace _call with boto3.client("lambda").
 """
 
 import argparse
 import concurrent.futures
 import json
-import random
 import sys
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
 
 import boto3
-from botocore.auth import SigV4Auth
-from botocore.awsrequest import AWSRequest
+from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
 
-FUNCTIONS = "/2015-03-31/functions"
-RETRYABLE_STATUS = (429, 500, 502, 503, 504)
-MAX_ATTEMPTS = 5
 CAPACITY_MARKERS = (
     "InsufficientCapacity",
     "insufficient capacity",
@@ -36,49 +26,12 @@ CAPACITY_MARKERS = (
 )
 
 
-class ApiError(Exception):
-    def __init__(self, status, body):
-        super().__init__(f"HTTP {status}: {body[:500]}")
-        self.status = status
-        self.body = body
-
-
 class CapacityUnavailable(Exception):
     pass
 
 
-def _call(region, method, path, payload=None, raw_response=False):
-    url = f"https://lambda.{region}.amazonaws.com{path}"
-    body = json.dumps(payload).encode() if payload is not None else b""
-    credentials = boto3.Session().get_credentials()
-    for attempt in range(MAX_ATTEMPTS):
-        signed = AWSRequest(
-            method=method, url=url, data=body, headers={"Content-Type": "application/json"}
-        )
-        SigV4Auth(credentials, "lambda", region).add_auth(signed)
-        try:
-            request = urllib.request.Request(
-                url, data=body or None, method=method, headers=dict(signed.headers)
-            )
-            with urllib.request.urlopen(request, timeout=120) as response:
-                data = response.read()
-                if raw_response:
-                    return data.decode(errors="replace")
-                return json.loads(data or b"{}")
-        except urllib.error.HTTPError as e:
-            error = ApiError(e.code, e.read().decode(errors="replace"))
-            if e.code not in RETRYABLE_STATUS:
-                raise error from None
-        except (urllib.error.URLError, TimeoutError) as e:
-            error = RuntimeError(f"{method} {path}: {e!r}")
-        if attempt == MAX_ATTEMPTS - 1:
-            raise error
-        print(f"  {method} {path} attempt {attempt + 1}/{MAX_ATTEMPTS}: {error}")
-        time.sleep(2**attempt + random.random())
-
-
-def _quote(name):
-    return urllib.parse.quote(name, safe="")
+def _not_found(error):
+    return error.response.get("Error", {}).get("Code") == "ResourceNotFoundException"
 
 
 def function_env(args):
@@ -133,36 +86,35 @@ def init_reports(args, name, since):
 
 def create_function(args, name):
     # aws lambda create-function
-    payload = {
-        "FunctionName": name,
-        "Role": args.execution_role_arn,
-        "PackageType": "Image",
-        "Code": {"ImageUri": args.image},
-        "Timeout": args.invoke_timeout,
-        "MemorySize": args.memory_size,
-        "EphemeralStorage": {"Size": args.ephemeral_storage},
-        "Architectures": ["x86_64"],
-        "Environment": {"Variables": function_env(args)},
-        "AcceleratorConfig": {"AcceleratorMemorySize": args.accelerator_memory_size},
-        "CapacityProviderConfig": {
+    args.client.create_function(
+        FunctionName=name,
+        Role=args.execution_role_arn,
+        PackageType="Image",
+        Code={"ImageUri": args.image},
+        Timeout=args.invoke_timeout,
+        MemorySize=args.memory_size,
+        EphemeralStorage={"Size": args.ephemeral_storage},
+        Architectures=["x86_64"],
+        Environment={"Variables": function_env(args)},
+        AcceleratorConfig={"AcceleratorMemorySize": args.accelerator_memory_size},
+        CapacityProviderConfig={
             "LambdaManagedInstancesCapacityProviderConfig": {
                 "CapacityProviderArn": args.capacity_provider_arn,
                 "PerExecutionEnvironmentMaxConcurrency": args.concurrency,
                 "ExecutionEnvironmentMemoryGiBPerVCpu": args.memory_gib_per_vcpu,
             }
         },
-    }
-    _call(args.region, "POST", FUNCTIONS, payload)
+    )
     wait_created(args, name)
     # aws lambda publish-version
-    return _call(args.region, "POST", f"{FUNCTIONS}/{_quote(name)}/versions")["Version"]
+    return args.client.publish_version(FunctionName=name)["Version"]
 
 
 def wait_created(args, name):
     deadline = time.time() + args.ready_timeout
     while time.time() < deadline:
         # aws lambda get-function-configuration
-        current = _call(args.region, "GET", f"{FUNCTIONS}/{_quote(name)}/configuration")
+        current = args.client.get_function_configuration(FunctionName=name)
         state, update = current.get("State"), current.get("LastUpdateStatus")
         print(f"  create state={state} lastUpdate={update}")
         if state != "Pending" and update == "Successful":
@@ -181,11 +133,7 @@ def wait_active(args, name, version, since):
     last = {}
     while time.time() < deadline:
         # aws lambda get-function-configuration --qualifier
-        last = _call(
-            args.region,
-            "GET",
-            f"{FUNCTIONS}/{_quote(name)}/configuration?Qualifier={_quote(version)}",
-        )
+        last = args.client.get_function_configuration(FunctionName=name, Qualifier=version)
         state = last.get("State")
         reason = f"{last.get('StateReasonCode') or ''} {last.get('StateReason') or ''}".strip()
         print(f"  state={state} {reason}".rstrip())
@@ -221,19 +169,18 @@ def wait_active(args, name, version, since):
 
 def invoke(args, name, payload, version="$LATEST"):
     # aws lambda invoke --qualifier
-    raw = _call(
-        args.region,
-        "POST",
-        f"{FUNCTIONS}/{_quote(name)}/invocations?Qualifier={_quote(version)}",
-        payload,
-        raw_response=True,
+    response = args.client.invoke(
+        FunctionName=name, Qualifier=version, Payload=json.dumps(payload).encode()
     )
+    raw = response["Payload"].read().decode(errors="replace")
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
         raise AssertionError(f"non-JSON response from {name}: {raw[:300]}")
     if isinstance(parsed, dict) and parsed.get("errorType"):
         raise AssertionError(f"handler raised {parsed['errorType']}: {parsed.get('errorMessage')}")
+    if response.get("FunctionError"):
+        raise AssertionError(f"{name} returned {response['FunctionError']}: {raw[:300]}")
     return parsed
 
 
@@ -296,7 +243,7 @@ def _try_invoke(args, name, payload, version):
     """Invoke, returning the error instead of raising: failures are expected mid-recycle."""
     try:
         return invoke(args, name, payload, version)
-    except (AssertionError, ApiError, RuntimeError) as e:
+    except (AssertionError, ClientError, BotoCoreError) as e:
         return {"ok": False, "error": str(e)[:300]}
 
 
@@ -350,18 +297,19 @@ def invoke_concurrently_tolerant(args, name, payload, count, version):
 def delete_function(args, name):
     try:
         # aws lambda delete-function
-        _call(args.region, "DELETE", f"{FUNCTIONS}/{_quote(name)}")
-    except ApiError as e:
-        if e.status == 404:
+        args.client.delete_function(FunctionName=name)
+    except ClientError as e:
+        if _not_found(e):
             return
         print(f"  WARNING could not delete {name}: {e}")
         return
     deadline = time.time() + args.ready_timeout
     while time.time() < deadline:
         try:
-            _call(args.region, "GET", f"{FUNCTIONS}/{_quote(name)}/configuration")
-        except ApiError as e:
-            if e.status == 404:
+            # aws lambda get-function-configuration
+            args.client.get_function_configuration(FunctionName=name)
+        except ClientError as e:
+            if _not_found(e):
                 print(f"  deleted {name}")
                 return
             raise
@@ -445,6 +393,15 @@ def main():
         args.ready_timeout = 1500 if engine else 900
     if args.recovery_timeout is None:
         args.recovery_timeout = 1500
+    args.client = boto3.client(
+        "lambda",
+        region_name=args.region,
+        config=Config(
+            retries={"max_attempts": 5, "mode": "standard"},
+            read_timeout=120,
+            max_pool_connections=max(10, args.concurrency),
+        ),
+    )
 
     try:
         run(args)
