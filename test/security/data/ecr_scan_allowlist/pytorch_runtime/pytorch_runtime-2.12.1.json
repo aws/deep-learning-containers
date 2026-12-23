@@ -1,0 +1,12 @@
+[
+    {
+        "vulnerability_id": "CVE-2025-3000",
+        "reason": "torch 2.12.1 is the image's framework version, pinned in the image config and pyproject.toml; the fix is only in torch 2.13.0 (no 2.12.x patch release), so it can't be bumped without changing the framework version",
+        "review_by": "2027-03-23"
+    },
+    {
+        "vulnerability_id": "CVE-2026-59890",
+        "reason": "setuptools 81.0.0; the fix is only in setuptools 83.0.0 but torch 2.12.1 requires setuptools<82, so it can't be bumped without changing the framework version",
+        "review_by": "2027-03-23"
+    }
+]
