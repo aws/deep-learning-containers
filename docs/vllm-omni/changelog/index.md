@@ -4,6 +4,34 @@ Changelog for the Amazon Linux 2023-based vLLM-Omni images (`omni-cuda`, `omni-s
 
 * * *
 
+## v1.10.0 — 2026-12-23
+
+**Tags:** `omni-cuda-v1.10` · `omni-sagemaker-cuda-v1.10`
+
+**vLLM-Omni source:** [v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0) on upstream vLLM
+[v0.34.0](https://github.com/vllm-project/vllm/releases/tag/v0.34.0) —
+[full upstream diff](https://github.com/vllm-project/vllm-omni/compare/v0.32.0...v0.34.0)
+
+**DLC PR:** [#7174](https://github.com/aws/deep-learning-containers/pull/7174)
+
+**Bundled versions:** CUDA 13.0.2 · Python 3.12 · PyTorch 2.14.0 · FlashInfer 0.7.3 · Transformers 5.22.2 · DeepEP
+[874779c](https://github.com/amazon-contributing/DeepEP/commit/874779c9ccd2294b56304bd6cc5f138f1f71d097) · NCCL 2.31.2
+
+### Changes
+
+- vLLM-Omni 0.32.0 → 0.34.0 on vLLM 0.32.0 → 0.34.0, PyTorch 2.13.0 → 2.14.0, FlashInfer 0.7.0.post1 → 0.7.3, Transformers 5.19.0 → 5.22.2.
+- **Breaking:** a flat flag that reaches more than one stage of a multi-stage model now stops startup with
+  `stage-specific flags targeting multiple stages`. For example, CosyVoice3 fails with `--enforce-eager` on EC2 or `SM_VLLM_ENFORCE_EAGER=true` on
+  SageMaker. Set per-stage options with `--stage-overrides` or a deploy YAML instead.
+- New smoke tests on both images for the segmentation and depth routes: `/v1/images/segmentations` and `/v1/videos/segmentations` with SAM 3, and
+  `/v1/videos/depth` with Video-Depth-Anything-Small. These routes take only `multipart/form-data` with an image or video file.
+- The OpenTelemetry SDK and exporters are installed with vLLM-Omni and move from 1.40.0 to 1.46.2, since vLLM-Omni 0.34.0 needs
+  `opentelemetry-api>=1.45.1`.
+- Mooncake 0.3.13.post1 → 0.3.14, and its Go etcd client (`libetcd_wrapper.so`) is rebuilt with Go 1.27.5.
+- `model-hosting-container-standards` is upgraded to the latest 0.x on every build (0.1.17).
+
+* * *
+
 ## v1.9.0 — 2026-11-14
 
 **Tags:** `omni-cuda-v1.9` · `omni-sagemaker-cuda-v1.9`
