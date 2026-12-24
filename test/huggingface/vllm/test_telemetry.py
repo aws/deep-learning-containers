@@ -12,8 +12,12 @@ class TestTelemetry(unittest.TestCase):
         env.update(settings, PYTHONPATH=os.getenv("PYTHONPATH", ""), AWS_REGION="us-east-1")
         subprocess.run([sys.executable, script, "report"], env=env, check=True, timeout=30)
 
+    def test_no_network_without_opt_in(self):
+        self.run_reporter(EXPECT_DISABLED="1")
+        self.run_reporter(HF_ENABLE_TELEMETRY="0", EXPECT_DISABLED="1")
+
     def test_payload(self):
-        self.run_reporter()
+        self.run_reporter(HF_ENABLE_TELEMETRY="1")
 
     def test_no_network_when_disabled(self):
         for flag in (
@@ -25,7 +29,7 @@ class TestTelemetry(unittest.TestCase):
             "OPT_OUT_TRACKING",
         ):
             with self.subTest(flag=flag):
-                self.run_reporter(EXPECT_DISABLED="1", **{flag: "1"})
+                self.run_reporter(HF_ENABLE_TELEMETRY="1", EXPECT_DISABLED="1", **{flag: "1"})
 
 
 def report():

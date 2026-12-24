@@ -1,4 +1,4 @@
-"""HF usage events for the SageMaker vLLM API server. Set HF_HUB_DISABLE_TELEMETRY=1 to opt out."""
+"""Set HF_ENABLE_TELEMETRY=1 to send SageMaker vLLM lifecycle events and 15-minute pings to HF."""
 
 import asyncio
 import os
@@ -18,6 +18,8 @@ _PING_SECONDS = 900
 
 
 def _enabled():
+    if os.getenv("HF_ENABLE_TELEMETRY") != "1":
+        return False
     if constants.is_offline_mode() or constants.HF_HUB_DISABLE_TELEMETRY:
         return False
     for key in ("OPT_OUT_TRACKING", "TRANSFORMERS_OFFLINE"):
