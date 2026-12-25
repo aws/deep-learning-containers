@@ -7,7 +7,7 @@ export PYTEST_TIMEOUT="${PYTEST_TIMEOUT:-600}"
 
 cd vllm_source
 
-SM_TEST_DIR="tests/entrypoints/serve/sagemaker"
+SM_TEST_DIR="tests/entrypoints/e2e/serve/sagemaker"
 
 # Test LoRA adapter loading/unloading via SageMaker endpoints
 pytest ${SM_TEST_DIR}/test_sagemaker_lora_adapters.py -v
@@ -22,7 +22,7 @@ pytest ${SM_TEST_DIR}/test_sagemaker_middleware_integration.py -v
 # pytest ${SM_TEST_DIR}/test_sagemaker_handler_overrides.py -v
 
 # Test LoRA adapter loading/unloading via original OpenAI API server endpoints
-pytest tests/entrypoints/serve/lora/test_lora_adapters.py -v
+pytest tests/entrypoints/e2e/serve/lora/test_lora_adapters.py -v
 
 cd examples
 pip install tensorizer # for tensorizer test
