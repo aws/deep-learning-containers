@@ -62,7 +62,7 @@
     {
         "vulnerability_id": "CVE-2026-84445",
         "reason": "google.golang.org/grpc v1.82.1 embedded in mooncake libetcd_wrapper.so, xds server only and no released fix (scanner points at a 1.85.0-dev pseudo-version), cannot patch without upstream mooncake rebuild",
-        "review_by": "2026-12-17"
+        "review_by": "2027-03-25"
     },
     {
         "vulnerability_id": "CVE-2026-46600",
@@ -133,5 +133,25 @@
         "vulnerability_id": "CVE-2026-78661",
         "reason": "golang.org/x/net v0.60.0 statically linked inside mooncake libetcd_wrapper.so, html addText/fosterParent text-node coalescing quadratic memory copy; the fix needs x/net v0.62.0 but the newest released wheel mooncake-transfer-engine-cuda13 0.3.14 still embeds x/net v0.60.0 and upstream Mooncake main is also pinned to v0.60.0, so no released wheel carries the fix and it cannot be patched independently of an upstream mooncake rebuild",
         "review_by": "2027-01-27"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97044",
+        "reason": "go/stdlib 1.26.10 and golang.org/x/net v0.60.0 statically linked inside mooncake libetcd_wrapper.so; vLLM 0.36.0 pins mooncake-transfer-engine 0.3.14, which is the latest on PyPI and still ships go1.26.10 / x/net v0.60.0, so no released wheel carries the fix and it cannot be patched independently of an upstream mooncake rebuild",
+        "review_by": "2027-02-23"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97047",
+        "reason": "go/stdlib 1.26.10 and golang.org/x/net v0.60.0 statically linked inside mooncake libetcd_wrapper.so; vLLM 0.36.0 pins mooncake-transfer-engine 0.3.14, which is the latest on PyPI and still ships go1.26.10 / x/net v0.60.0, so no released wheel carries the fix and it cannot be patched independently of an upstream mooncake rebuild",
+        "review_by": "2027-02-23"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97048",
+        "reason": "go/stdlib 1.26.10 statically linked inside mooncake libetcd_wrapper.so; vLLM 0.36.0 pins mooncake-transfer-engine 0.3.14, which is the latest on PyPI and still ships go1.26.10 / x/net v0.60.0, so no released wheel carries the fix and it cannot be patched independently of an upstream mooncake rebuild",
+        "review_by": "2027-02-23"
+    },
+    {
+        "vulnerability_id": "GHSA-f56c-v883-vx8r",
+        "reason": "fastapi 0.136.3 from upstream vllm/vllm-openai base image; vLLM 0.36.0 (and main) requires fastapi<0.137.0 because the 0.137 route-tree change breaks model-hosting-container-standards handler overrides; fix requires fastapi>=0.163.2",
+        "review_by": "2027-01-22"
     }
 ]
