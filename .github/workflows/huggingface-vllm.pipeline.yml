@@ -138,6 +138,9 @@ jobs:
           docker run --rm -v $(pwd):/workdir --workdir /workdir \
             --entrypoint python3 ${{ steps.image.outputs.image-uri }} \
             test/huggingface/vllm/test_sanity_vllm.py
+          docker run --rm -v $(pwd):/workdir --workdir /workdir \
+            --entrypoint python3 -e PYTHONPATH=/opt/hf-vllm ${{ steps.image.outputs.image-uri }} \
+            test/huggingface/vllm/test_telemetry.py
 
   security-test:
     if: ${{ always() && !failure() && !cancelled() && inputs.run-security-test }}

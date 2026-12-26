@@ -1,16 +1,16 @@
-ARG BASE_IMAGE=public.ecr.aws/deep-learning-containers/vllm:0.34.0-gpu-py312-cu130-ubuntu24.04-sagemaker-v1.0
+ARG BASE_IMAGE=public.ecr.aws/deep-learning-containers/vllm:0.35.0-gpu-py314-cu132-ubuntu24.04-sagemaker-v1.0
 
 FROM ${BASE_IMAGE} AS base
 
 ARG FRAMEWORK=huggingface-vllm
-ARG FRAMEWORK_VERSION=0.34.0
+ARG FRAMEWORK_VERSION=0.35.0
 ARG CONTAINER_TYPE=general
 ARG DLC_MAJOR_VERSION=1
 
 LABEL maintainer="Hugging Face"
 LABEL dlc_major_version="${DLC_MAJOR_VERSION}"
 
-ARG TRANSFORMERS_VERSION=5.19.0
+ARG TRANSFORMERS_VERSION=5.25.0
 ARG HUGGINGFACE_HUB_VERSION=2.4.0
 ARG HF_XET_VERSION=1.6.0
 
@@ -18,15 +18,10 @@ RUN apt-get update -y \
   && apt-get install -y --no-install-recommends curl unzip \
   && rm -rf /var/lib/apt/lists/*
 
-# --break-system-packages: the upstream base runs `apt-get upgrade` after its own uv
-# installs, which pulls in the distro python3.12 and its PEP 668
-# /usr/lib/python3.12/EXTERNALLY-MANAGED marker. Without the flag uv refuses with
-# "The interpreter at /usr is externally managed". The target env is unchanged:
-# /usr/local/lib/python3.12/dist-packages, where vllm itself lives.
 # Security floors: Pillow 13 fixes the TIFF/JPEG/GIF/PDF/ImageMorph CVEs;
 # aiohttp 3.14.4 fixes CVE-2026-111064/111066 and GHSA-2g87-pp6c-29x5.
 # certifi 2026.10.19 removes compromised roots (GHSA-6q48-6c7w-9gw2).
-RUN uv pip install --system --break-system-packages \
+RUN uv pip install --system \
   "vllm==${FRAMEWORK_VERSION}" \
   "transformers==${TRANSFORMERS_VERSION}" \
   "huggingface-hub==${HUGGINGFACE_HUB_VERSION}" \
@@ -44,6 +39,8 @@ RUN uv pip install --system --break-system-packages \
   && rm -rf /tmp/uv*
 
 
+RUN uv pip install --system --no-deps --no-cache lmcache==0.5.9
+
 # Same as vllm Dockerfile to make telemetry work
 COPY ./scripts/docker/telemetry/deep_learning_container.py /usr/local/bin/deep_learning_container.py
 COPY ./scripts/docker/telemetry/bash_telemetry.sh.template /tmp/bash_telemetry.sh.template
@@ -59,19 +56,19 @@ RUN chmod +x /usr/local/bin/deep_learning_container.py \
 
 ENV DLC_CONTAINER_TYPE=${CONTAINER_TYPE}
 
-# HF auto-optimization layer. Sourced by the entrypoint to set performance
-# defaults at run time: expandable_segments allocator, and LMCache CPU
-# KV-offload as opt-in (HF_ENABLE_LMCACHE=1). The bundled accelerators it enables (LMCache / NIXL /
-# runai-streamer) already ship in the AWS base. See inference/vllm/README.md
-# for the toggles.
+# LMCache is upgraded above for MP server autostart. CPU KV offload is opt-in.
 COPY --chmod=755 ./scripts/docker/huggingface/vllm/hf_optimizations.sh /usr/local/bin/hf_optimizations.sh
 
 
 FROM base AS huggingface-vllm-sagemaker
 
 ARG CACHE_REFRESH=0
+ARG DLC_MINOR_VERSION=0
 
 ENV HF_HUB_USER_AGENT_ORIGIN="aws:sagemaker:gpu-cuda:inference:hf-vllm"
+ENV HF_DLC_VERSION="${FRAMEWORK_VERSION}-v${DLC_MAJOR_VERSION}.${DLC_MINOR_VERSION}"
+
+COPY ./scripts/docker/huggingface/vllm/hf_telemetry.py /opt/hf-vllm/hf_telemetry.py
 
 COPY --chmod=755 ./scripts/docker/huggingface/vllm/start_cuda_compat.sh /usr/local/bin/start_cuda_compat.sh
 COPY --chmod=755 ./scripts/docker/huggingface/vllm/sagemaker_entrypoint.sh /usr/local/bin/sagemaker_entrypoint.sh
@@ -126,6 +123,7 @@ RUN dpkg -l | grep -E "cuda|nvidia|libnv" | awk '{print $2}' | xargs apt-mark ho
   && rm -rf /var/lib/apt/lists/*
 
 
+# Ubuntu upgrades can restore the PEP 668 marker, so uv needs --break-system-packages.
 RUN HOME_DIR=/root \
   && uv pip install --system --break-system-packages --upgrade pip requests PTable \
   && curl -o ${HOME_DIR}/oss_compliance.zip https://aws-dlinfra-utilities.s3.amazonaws.com/oss_compliance.zip \

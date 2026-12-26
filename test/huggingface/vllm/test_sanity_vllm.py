@@ -78,6 +78,13 @@ class TestServerStartup(unittest.TestCase):
             self.skipTest("not a Hugging Face vLLM SageMaker image")
 
     def _assert_loadable(self, output, context):
+        # Without a device, vLLM probes the CPU extension. CUDA wheels ship
+        # vllm._C_stable_libtorch instead. An uncaught import must still fail.
+        if "RuntimeError: Failed to infer device type" in output:
+            output = output.replace(
+                "Failed to import from vllm._C: ModuleNotFoundError(\"No module named 'vllm._C'\")",
+                "",
+            )
         hits = [p for p in self.FATAL_PATTERNS if p in output]
         self.assertEqual(
             hits,
