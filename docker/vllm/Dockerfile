@@ -48,7 +48,7 @@ RUN uv pip install --system --upgrade-package model-hosting-container-standards 
   && uv cache clean
 
 # Audio deps for voxtral / ASR serving (mistral_common is an optional import in vLLM 0.24.0)
-# av pinned: later wheels static-link a LAME fork whose source was deleted upstream.
+# av pinned for libmp3lame source availability
 RUN uv pip install --system \
   av==18.0.0 scipy soundfile "mistral_common[audio]" \
   && uv cache clean
