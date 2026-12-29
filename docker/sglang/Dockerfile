@@ -54,7 +54,8 @@ RUN pip install \
 
 # Remove the ai-dynamo nightly that the base image installs; SGLang does not use it.
 # https://github.com/NVIDIA/product-security/tree/main/2026/5916
-RUN pip uninstall -y ai-dynamo ai-dynamo-runtime
+# aisim and flax are only there for ai-dynamo; flax bundles a vulnerable pyo3 (GHSA-36hh-v3qg-5jq4).
+RUN pip uninstall -y ai-dynamo ai-dynamo-runtime aisim flax
 
 # Copy artifacts
 # ===============
