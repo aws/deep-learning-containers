@@ -1,4 +1,6 @@
 boto3
+# TF 2.21 fails to import with numpy 2.6, where np.issubdtype is a C builtin.
+numpy<2.6
 pytest
 pytest-xdist
 sagemaker>=3.0.0
