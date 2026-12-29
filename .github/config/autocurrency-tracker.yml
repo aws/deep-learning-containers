@@ -15,10 +15,10 @@ frameworks:
     tag_prefix: "v"
     config_files:
       - path: ".github/config/image/vllm/ec2-ubuntu.yml"
-        prod_image_template: "vllm:{major}.{minor}-gpu-py312-ec2"
+        prod_image_template: "vllm:{major}.{minor}-gpu-py314-ec2"
         base_image_template: "vllm/vllm-openai:v{version}"
       - path: ".github/config/image/vllm/sagemaker-ubuntu.yml"
-        prod_image_template: "vllm:{major}.{minor}-gpu-py312"
+        prod_image_template: "vllm:{major}.{minor}-gpu-py314"
         base_image_template: "vllm/vllm-openai:v{version}"
     dockerfiles:
       - path: "docker/vllm/Dockerfile"

@@ -240,8 +240,8 @@ jobs:
           CUSTOMER_TYPE="${{ needs.preflight.outputs.customer-type }}"
           OS_VERSION="${{ needs.preflight.outputs.os-version }}"
           if [ "$CUSTOMER_TYPE" = "sagemaker" ]; then
-            # SageMaker example tests differ by OS (e.g. handler-override enabled
-            # on ubuntu, skipped on amzn2023): amzn2023/ vs ubuntu/.
+            # SageMaker example tests differ by OS (the pinned vLLM refs have
+            # different upstream test paths): amzn2023/ vs ubuntu/.
             case "$OS_VERSION" in
               amzn2023*) SM_DIR="amzn2023" ;;
               *)         SM_DIR="ubuntu" ;;
