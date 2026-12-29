@@ -52,6 +52,10 @@ RUN pip install \
   "virtualenv>=21.14.9" \
   "xgrammar>=0.1.32"
 
+# Remove the ai-dynamo nightly that the base image installs; SGLang does not use it.
+# https://github.com/NVIDIA/product-security/tree/main/2026/5916
+RUN pip uninstall -y ai-dynamo ai-dynamo-runtime
+
 # Copy artifacts
 # ===============
 COPY ./scripts/docker/telemetry/deep_learning_container.py /usr/local/bin/deep_learning_container.py
