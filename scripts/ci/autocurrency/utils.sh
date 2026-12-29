@@ -152,17 +152,25 @@ get_current_version() {
 }
 
 ###############################################################################
-# render_prod_image(template, version)
+# render_prod_image(template, version, [python_version])
 #   Substitutes {major}, {minor}, {patch} placeholders in the template
 #   using segments from the version string. Pads to 3 segments.
+#   Substitutes {python} with the short form of python_version ("3.12" → "py312");
+#   python_version is required only when the template uses {python}.
 #
 #   Example:
-#     render_prod_image "vllm:{major}.{minor}-gpu-py312-ec2" "0.17.0"
+#     render_prod_image "vllm:{major}.{minor}-gpu-{python}-ec2" "0.17.0" "3.12"
 #     → "vllm:0.17-gpu-py312-ec2"
 ###############################################################################
 render_prod_image() {
   local template="${1:?Usage: render_prod_image TEMPLATE VERSION}"
   local version="${2:?Usage: render_prod_image TEMPLATE VERSION}"
+  local python_version="${3:-}"
+
+  if [[ "${template}" == *"{python}"* && ! "${python_version}" =~ ^[0-9]+\.[0-9]+$ ]]; then
+    echo "Error: template '${template}' needs a major.minor Python version, got '${python_version}'" >&2
+    return 1
+  fi
 
   IFS='.' read -ra parts <<< "${version}"
 
@@ -177,6 +185,7 @@ render_prod_image() {
   result="${result//\{major\}/${major}}"
   result="${result//\{minor\}/${minor}}"
   result="${result//\{patch\}/${patch}}"
+  result="${result//\{python\}/py${python_version//./}}"
 
   echo "${result}"
 }

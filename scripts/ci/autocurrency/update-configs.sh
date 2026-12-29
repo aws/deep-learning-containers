@@ -23,8 +23,8 @@ source "${SCRIPT_DIR}/utils.sh"
 #
 #   Usage:
 #     updated=$(update_config_files "vllm" "0.17.0" '[
-#       {"path": ".github/config/image/vllm/ec2-ubuntu.yml", "prod_image_template": "vllm:{major}.{minor}-gpu-py312-ec2"},
-#       {"path": ".github/config/image/vllm/sagemaker-ubuntu.yml", "prod_image_template": "vllm:{major}.{minor}-gpu-py312"}
+#       {"path": ".github/config/image/vllm/ec2-ubuntu.yml", "prod_image_template": "vllm:{major}.{minor}-gpu-{python}-ec2"},
+#       {"path": ".github/config/image/vllm/sagemaker-ubuntu.yml", "prod_image_template": "vllm:{major}.{minor}-gpu-{python}"}
 #     ]')
 ###############################################################################
 update_config_files() {
@@ -56,9 +56,11 @@ update_config_files() {
     # Update metadata.framework_version
     yq eval -i ".metadata.framework_version = \"${new_version}\"" "${config_path}"
 
-    # Render prod_image from template and update
-    local new_prod_image
-    new_prod_image="$(render_prod_image "${template}" "${new_version}")"
+    # Render prod_image from template and update. {python} uses the config's current
+    # python_version; detect-versions.sh re-renders it if the new base image differs.
+    local python_version new_prod_image
+    python_version="$(yq eval '.build.python_version // ""' "${config_path}")"
+    new_prod_image="$(render_prod_image "${template}" "${new_version}" "${python_version}")" || return 1
     yq eval -i ".metadata.prod_image = \"${new_prod_image}\"" "${config_path}"
 
     # Update build.base_image when the entry provides a template (upstream-base images)
