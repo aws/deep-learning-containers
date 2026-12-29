@@ -121,7 +121,9 @@ extract_os_version() {
 ###############################################################################
 # update_config_versions(framework, detected_cuda, detected_python, detected_os)
 #   Compares detected versions against config YAML values and updates if
-#   they differ. Returns newline-separated list of updated config file paths.
+#   they differ. Also re-renders metadata.prod_image, whose tag can contain
+#   the Python version.
+#   Returns newline-separated list of updated config file paths.
 ###############################################################################
 update_config_versions() {
   local framework="${1:?Usage: update_config_versions FRAMEWORK CUDA PYTHON OS}"
@@ -176,6 +178,22 @@ update_config_versions() {
       if [[ "${current_os}" != "${detected_os}" ]]; then
         echo "  ${config_path}: os_version ${current_os} → ${detected_os}"
         yq eval -i ".metadata.os_version = \"${detected_os}\"" "${config_path}"
+        changed=true
+      fi
+    fi
+
+    # Re-render prod_image so its tag matches the (possibly updated) python_version
+    local template
+    template=$(yq eval ".frameworks.${framework}.config_files[$i].prod_image_template // \"\"" "${TRACKER_FILE}")
+    if [[ -n "${template}" ]]; then
+      local current_prod_image new_prod_image
+      current_prod_image=$(yq eval '.metadata.prod_image' "${config_path}")
+      new_prod_image=$(render_prod_image "${template}" \
+        "$(yq eval '.metadata.framework_version' "${config_path}")" \
+        "$(yq eval '.build.python_version // ""' "${config_path}")") || return 1
+      if [[ "${current_prod_image}" != "${new_prod_image}" ]]; then
+        echo "  ${config_path}: prod_image ${current_prod_image} → ${new_prod_image}"
+        yq eval -i ".metadata.prod_image = \"${new_prod_image}\"" "${config_path}"
         changed=true
       fi
     fi
