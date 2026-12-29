@@ -48,8 +48,9 @@ RUN uv pip install --system --upgrade-package model-hosting-container-standards 
   && uv cache clean
 
 # Audio deps for voxtral / ASR serving (mistral_common is an optional import in vLLM 0.24.0)
+# av pinned for libmp3lame source availability
 RUN uv pip install --system \
-  av scipy soundfile "mistral_common[audio]" \
+  av==18.1.0 scipy soundfile "mistral_common[audio]" \
   && uv cache clean
 
 COPY ./scripts/docker/telemetry/deep_learning_container.py /usr/local/bin/deep_learning_container.py
