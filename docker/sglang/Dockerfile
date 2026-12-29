@@ -52,6 +52,13 @@ RUN pip install \
   "virtualenv>=21.14.9" \
   "xgrammar>=0.1.32"
 
+# Remove the ai-dynamo nightly that the base image installs; SGLang does not use it.
+# https://github.com/NVIDIA/product-security/tree/main/2026/5916
+# aisim and flax are only there for ai-dynamo; flax bundles a vulnerable pyo3 (GHSA-36hh-v3qg-5jq4).
+# The import check fails the build if a new base image brings Dynamo back under another package name.
+RUN pip uninstall -y ai-dynamo ai-dynamo-runtime aisim flax \
+  && ! python3 -c "import dynamo" 2>/dev/null
+
 # Copy artifacts
 # ===============
 COPY ./scripts/docker/telemetry/deep_learning_container.py /usr/local/bin/deep_learning_container.py
