@@ -1,0 +1,46 @@
+name: "PR - Hugging Face llama.cpp"
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+    paths:
+      - ".github/config/image/huggingface/llamacpp/*.yml"
+      - ".github/workflows/huggingface-llamacpp.*.yml"
+      - "docker/huggingface/llamacpp/Dockerfile"
+      - "scripts/docker/huggingface/llamacpp/**"
+      - "scripts/docker/huggingface/vllm/start_cuda_compat.sh"
+      - "test/huggingface/llamacpp/**"
+      - "test/sanity/common/**"
+      - "test/security/data/ecr_scan_allowlist/huggingface-llamacpp/**"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  gatekeeper:
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 1
+      - uses: ./.github/actions/pr-permission-gate
+
+  pipeline:
+    needs: [gatekeeper]
+    strategy:
+      fail-fast: false
+      matrix:
+        config_file:
+          - .github/config/image/huggingface/llamacpp/sagemaker-cpu.yml
+          - .github/config/image/huggingface/llamacpp/sagemaker-gpu.yml
+    uses: ./.github/workflows/huggingface-llamacpp.pipeline.yml
+    with:
+      config-file: ${{ matrix.config_file }}
+      tag-suffix: pr-${{ github.event.pull_request.number }}
+      release: false

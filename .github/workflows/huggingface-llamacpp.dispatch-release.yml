@@ -1,0 +1,32 @@
+name: "Dispatch - Hugging Face llama.cpp Release"
+
+on:
+  workflow_dispatch:
+    inputs:
+      config-file:
+        description: "SageMaker image to build, test and release"
+        required: true
+        type: choice
+        options:
+          - .github/config/image/huggingface/llamacpp/sagemaker-cpu.yml
+          - .github/config/image/huggingface/llamacpp/sagemaker-gpu.yml
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (inputs.config-file == '.github/config/image/huggingface/llamacpp/sagemaker-cpu.yml' ||
+       inputs.config-file == '.github/config/image/huggingface/llamacpp/sagemaker-gpu.yml')
+    uses: ./.github/workflows/huggingface-llamacpp.pipeline.yml
+    with:
+      config-file: ${{ inputs.config-file }}
+      tag-suffix: ${{ github.run_id }}
+      release: true
+    secrets: inherit

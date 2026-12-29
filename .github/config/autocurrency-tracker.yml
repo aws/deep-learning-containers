@@ -10,6 +10,16 @@ notifications:
     # The target channel is determined by the webhook URL (configured in Slack)
 
 frameworks:
+  huggingface-llamacpp:
+    github_repo: "ggml-org/llama.cpp"
+    tag_prefix: "v"
+    config_files:
+      - path: ".github/config/image/huggingface/llamacpp/sagemaker-cpu.yml"
+        prod_image_template: "huggingface-llamacpp:{major}.{minor}-cpu-py312-ubuntu24.04"
+      - path: ".github/config/image/huggingface/llamacpp/sagemaker-gpu.yml"
+        prod_image_template: "huggingface-llamacpp:{major}.{minor}-gpu-py312-cu130-ubuntu24.04"
+    version_detection: false
+
   vllm:
     github_repo: "vllm-project/vllm"
     tag_prefix: "v"
