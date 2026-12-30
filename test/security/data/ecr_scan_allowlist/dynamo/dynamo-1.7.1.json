@@ -163,5 +163,10 @@
         "vulnerability_id": "GHSA-f56c-v883-vx8r",
         "reason": "fastapi 0.136.3 (vLLM image) is capped by vllm[flashinfer]==0.33.0 (fastapi[standard]>=0.133.0,<0.137.0), which ai-dynamo[vllm]==1.7.1 requires; the fix needs fastapi>=0.163.2. The SGLang and TensorRT-LLM locks raise fastapi past the fix. The Dynamo components don't start vLLM's FastAPI server: requests go to the Dynamo frontend (Rust) and the worker calls the vLLM engine directly; only a user running `vllm serve` in the image would expose it. Bump with the first Dynamo/vLLM release that lifts the cap.",
         "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-145808",
+        "reason": "transformers is held below the fix (5.25.0) in all three backends: vllm==0.33.0 requires <5.21.0 (5.17.0 installed), sglang==0.5.23 pins 5.19.0, tensorrt-llm==1.4.0rc2.post1 pins 5.5.4, and ai-dynamo==1.7.1 itself requires <5.25.0. The flaw is in the HTTP server of the `transformers serve` command (its force_model pin is not enforced on /load_model and /v1/audio/transcriptions). Neither Dynamo nor the backends start or import that server; only a user running `transformers serve` in the image would expose it. Bump with the first Dynamo release whose backends allow transformers>=5.25.0.",
+        "review_by": "2027-02-14"
     }
 ]

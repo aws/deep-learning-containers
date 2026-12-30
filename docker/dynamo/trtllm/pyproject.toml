@@ -30,6 +30,7 @@ constraint-dependencies = [
   "oauthlib>=4.0.1",  # CVE-2026-49272
   "fastapi>=0.163.2",  # GHSA-f56c-v883-vx8r
   "fsspec>=2026.6.0",  # CVE-2026-104851
+  "pyarrow>=26.0.1",  # CVE-2026-111497
 ]
 exclude-dependencies = [
   # AISimulate (renamed from aisimulate in Dynamo 1.7). Used by Dynamo's planner/profiler simulation and
