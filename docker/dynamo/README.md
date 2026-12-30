@@ -11,15 +11,16 @@ inference backend, with or without EFA. Image configs: `.github/config/image/dyn
 
 ## How dependencies are controlled
 
-Each Dynamo release pins the exact backend version it supports (for example `ai-dynamo[vllm]==1.6.2`
-requires `vllm==0.31.0` and `nixl[cu13]==1.4.1`). uv resolves that into `uv.lock`, so the image gets
+Each Dynamo release pins the exact backend version it supports (for example `ai-dynamo[sglang]==1.7.1`
+requires `sglang[diffusion]==0.5.23` and `nixl[cu13]==1.5.0`). uv resolves that into `uv.lock`, so the image gets
 one consistent, reproducible environment:
 
 - torch, torchvision and torchaudio come from the PyTorch CUDA 13.0 index (`tool.uv.sources`).
-- `exclude-dependencies` drops what the image doesn't need (AISimulate: `aisim`, `aisimulate` before Dynamo 1.7; the CUDA 12 libraries
-  that the `nixl` / `nvidia-cutlass-dsl` meta-packages always pull in).
-- `override-dependencies` replaces an upstream pin only for a security or EFA-correctness fix, with the reason next to it
-  (SGLang: `pillow>=13.0.0` over moviepy's `pillow<12`).
+- `exclude-dependencies` drops what the image doesn't need (AISimulate: `aisim`; the CUDA 12 libraries that the `nixl` /
+  `nvidia-cutlass-dsl` meta-packages always pull in).
+- `override-dependencies` replaces an upstream pin only for a security or EFA-correctness fix, or when the pinned version
+  isn't published, with the reason next to it (SGLang: `pillow>=13.0.0` over moviepy's `pillow<12`; TensorRT-LLM:
+  `fastapi>=0.163.2` over its `fastapi<0.140`, and `1.4.0rc2.post1` for the `1.4.0rc2` wheel NVIDIA's index doesn't have).
 - `ai-dynamo`, `ai-dynamo-runtime` and `gpu-memory-service` are built from source at
   `build.dynamo_ref` and installed over the locked versions. The build fails if their version
   differs from the lock, and `uv pip check` must pass apart from the declared exclusions and
@@ -40,7 +41,9 @@ one consistent, reproducible environment:
   option below). Before NIXL 1.5.2, the nixl-cuXX wheels' own plugins are built against older libfabric headers, which
   compiles out disabling EFA's unsolicited write receive (remote writes can be lost); 1.5.2's wheel plugin is fixed,
   and the rebuild is kept for all EFA images so they take one tested path. SGLang overrides Dynamo's
-  `nixl[cu13]==1.5.0` with 1.5.2 for the 1.5.0 endpoint-lock race.
+  `nixl[cu13]==1.5.0` with 1.5.2 for the 1.5.0 endpoint-lock race. TensorRT-LLM's bundled 1.5.0 can't be overridden, so its
+  plugin is built with that fix and the null CUDA context fix (KV cache manager V2's memory) as patches
+  (`scripts/docker/dynamo/nixl/patches/1.5.0/`).
 - **ModelExpress** client (vLLM, SGLang), as in NVIDIA's NGC Dynamo images.
 - **KVBM** is not included for any backend (deprecated upstream; its wheel pins a NIXL that conflicts with the locks).
 
