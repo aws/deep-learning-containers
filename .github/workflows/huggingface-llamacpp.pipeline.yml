@@ -1,0 +1,190 @@
+name: "Pipeline - Hugging Face llama.cpp"
+
+on:
+  workflow_call:
+    inputs:
+      config-file:
+        description: "Path to image config YAML"
+        required: true
+        type: string
+      tag-suffix:
+        description: "CI tag suffix (run_id or pr-NUMBER)"
+        required: true
+        type: string
+      run-sagemaker-test:
+        description: "Run SageMaker endpoint tests"
+        type: boolean
+        default: true
+      release:
+        description: "Run release job after tests pass"
+        type: boolean
+        default: false
+    outputs:
+      image-uri:
+        description: "Built image URI"
+        value: ${{ jobs.build.outputs.image-uri }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    concurrency:
+      group: ${{ github.workflow }}-build-${{ inputs.config-file }}-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:x86-llama-cpp-build-runner
+        buildspec-override:true
+    timeout-minutes: 720
+    outputs:
+      image-uri: ${{ steps.build.outputs.image-uri }}
+      customer-type: ${{ steps.metadata.outputs.customer-type }}
+      device-type: ${{ steps.metadata.outputs.device-type }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: metadata
+        env:
+          CONFIG_FILE: ${{ inputs.config-file }}
+        run: |
+          CUSTOMER_TYPE=$(yq -e '.metadata.customer_type' "$CONFIG_FILE")
+          DEVICE_TYPE=$(yq -e '.metadata.device_type' "$CONFIG_FILE")
+          echo "customer-type=$CUSTOMER_TYPE" >> "$GITHUB_OUTPUT"
+          echo "device-type=$DEVICE_TYPE" >> "$GITHUB_OUTPUT"
+      - id: build
+        uses: ./.github/actions/build-image
+        with:
+          config-file: ${{ inputs.config-file }}
+          aws-account-id: ${{ vars.CI_AWS_ACCOUNT_ID }}
+          aws-region: ${{ vars.AWS_REGION }}
+          tag-suffix: ${{ inputs.tag-suffix }}
+
+  sanity-test:
+    needs: [build]
+    uses: ./.github/workflows/_reusable.sanity-tests.yml
+    with:
+      config-file: ${{ inputs.config-file }}
+      image-uri: ${{ needs.build.outputs.image-uri }}
+
+  hf-sanity-test:
+    needs: [build]
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/ecr-authenticate
+        with:
+          aws-account-id: ${{ vars.CI_AWS_ACCOUNT_ID }}
+          aws-region: ${{ vars.AWS_REGION }}
+          image-uri: ${{ needs.build.outputs.image-uri }}
+      - name: Check native tools and run Hugging Face tests
+        env:
+          IMAGE: ${{ needs.build.outputs.image-uri }}
+        run: |
+          docker run --rm --entrypoint llama-server "$IMAGE" --version
+          docker run --rm --entrypoint llama-bench "$IMAGE" --version
+          docker run --rm -v "$(pwd):/workdir" --workdir /workdir --entrypoint python3 "$IMAGE" \
+            -m unittest discover -s test/huggingface/llamacpp
+
+  security-test:
+    needs: [build]
+    uses: ./.github/workflows/_reusable.security-tests.yml
+    with:
+      config-file: ${{ inputs.config-file }}
+      image-uri: ${{ needs.build.outputs.image-uri }}
+
+  telemetry-test:
+    needs: [build]
+    concurrency:
+      group: ${{ github.workflow }}-telemetry-test-${{ inputs.config-file }}-${{ github.ref }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/_reusable.telemetry-tests.yml
+    with:
+      config-file: ${{ inputs.config-file }}
+      image-uri: ${{ needs.build.outputs.image-uri }}
+
+  sagemaker-tests:
+    needs: [build]
+    if: inputs.run-sagemaker-test && needs.build.outputs.customer-type == 'sagemaker'
+    concurrency:
+      group: ${{ github.workflow }}-sagemaker-tests-${{ inputs.config-file }}-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install test dependencies
+        run: |
+          uv venv --python 3.12
+          uv pip install -r test/requirements.txt -r test/huggingface/llamacpp/sagemaker/requirements.txt
+      - name: Run SageMaker endpoint tests
+        env:
+          IMAGE: ${{ needs.build.outputs.image-uri }}
+          SM_DEVICE_TYPE: ${{ needs.build.outputs.device-type }}
+          ML_RESERVATION_ARN_G6_XLARGE: >-
+            ${{ vars.ML_RESERVATION_NAME_G6_XLARGE && format('arn:aws:sagemaker:{0}:{1}:ml-reservation/{2}',
+            vars.AWS_REGION, vars.CI_AWS_ACCOUNT_ID, vars.ML_RESERVATION_NAME_G6_XLARGE) || '' }}
+        run: |
+          source .venv/bin/activate
+          cd test/
+          python3 -m pytest -vs -rA --image-uri "$IMAGE" --region "${{ vars.AWS_REGION }}" huggingface/llamacpp/sagemaker
+
+  release-gate:
+    needs: [build, sanity-test, hf-sanity-test, security-test, telemetry-test, sagemaker-tests]
+    if: >-
+      inputs.release && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      endsWith(github.workflow_ref, '/.github/workflows/huggingface-llamacpp.dispatch-release.yml@refs/heads/main') &&
+      needs.sagemaker-tests.result == 'success'
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    outputs:
+      should-release: ${{ steps.check.outputs.should-release }}
+      environment: ${{ steps.check.outputs.environment }}
+      release-spec: ${{ steps.spec.outputs.release-spec }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: check
+        env:
+          CONFIG_FILE: ${{ inputs.config-file }}
+        run: |
+          echo "should-release=$(yq '.release.release' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+          echo "environment=$(yq '.release.environment' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+      - id: spec
+        if: steps.check.outputs.should-release == 'true'
+        uses: ./.github/actions/generate-release-spec
+        with:
+          config-file: ${{ inputs.config-file }}
+
+  release:
+    needs: [build, release-gate]
+    if: needs.release-gate.outputs.should-release == 'true'
+    uses: ./.github/workflows/_reusable.release-image.yml
+    with:
+      source-image-uri: ${{ needs.build.outputs.image-uri }}
+      release-spec: ${{ needs.release-gate.outputs.release-spec }}
+      environment: ${{ needs.release-gate.outputs.environment }}
+      aws-region: ${{ vars.AWS_REGION }}
+      skip-docs-pr: true
+    secrets: inherit
+
+  notify-failure:
+    needs: [build, sanity-test, hf-sanity-test, security-test, telemetry-test, sagemaker-tests, release-gate, release]
+    if: failure() && inputs.release && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on:
+      - codebuild-runner-${{ github.run_id }}-${{ github.run_attempt }}
+        fleet:default-runner
+        buildspec-override:true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/notify-slack-failure
+        with:
+          webhook-url: ${{ secrets.SLACK_RELEASE_FAILURE_WEBHOOK_URL }}
+          workflow-name: ${{ github.workflow }}
+          config-file: ${{ inputs.config-file }}
+          run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

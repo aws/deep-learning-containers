@@ -1,0 +1,131 @@
+--- a/tools/server/server-context.h
++++ b/tools/server/server-context.h
+@@ -9,6 +9,7 @@
+ #include <cstddef>
+ #include <memory>
+ #include <mutex>
++#include <optional>
+ #include <set>
+ 
+ struct server_context_impl; // private implementation
+@@ -123,6 +124,7 @@
+     server_http_context::handler_t post_completions;
+     server_http_context::handler_t post_completions_oai;
+     server_http_context::handler_t post_chat_completions;
++    server_http_context::handler_t post_invocations;
+     server_http_context::handler_t post_chat_completions_tok;
+     server_http_context::handler_t post_control;
+     server_http_context::handler_t post_responses_oai;
+@@ -158,7 +160,8 @@
+     std::unique_ptr<server_res_generator> handle_slots_save(const server_http_req & req, int id_slot);
+     std::unique_ptr<server_res_generator> handle_slots_restore(const server_http_req & req, int id_slot);
+     std::unique_ptr<server_res_generator> handle_slots_erase(const server_http_req &, int id_slot);
+-    std::unique_ptr<server_res_generator> handle_embeddings_impl(const server_http_req & req, task_response_type res_type);
++    std::unique_ptr<server_res_generator> handle_embeddings_impl(const server_http_req & req, task_response_type res_type,
++                                                                  std::optional<json> parsed = std::nullopt);
+     std::unique_ptr<server_res_generator> handle_rerank_impl(const server_http_req & req);
+     std::unique_ptr<server_res_generator> handle_tts_impl(const server_http_req & req, json body);
+     std::unique_ptr<server_res_generator> handle_count_tokens(const server_http_req & req, task_response_type res_type);
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1,4 +1,5 @@
+ #include "server-context.h"
++#include "sagemaker.hpp"
+ #include <atomic>
+ #include <thread>
+ #include "base64.hpp"
+@@ -6044,10 +6045,18 @@
+             TASK_RESPONSE_TYPE_OAI_CMPL);
+     };
+ 
+-    this->post_chat_completions = [this](const server_http_req & req) {
++    auto chat_completions = [this](const server_http_req & req, bool infer_route) {
+         auto res = create_response();
+         std::vector<raw_buffer> files;
+         json body = json::parse(req.body);
++        if (infer_route && !body.contains("messages")) {
++            if (body.contains("prompt")) {
++                return handle_completions_impl(req, SERVER_TASK_TYPE_COMPLETION, body, files, TASK_RESPONSE_TYPE_OAI_CMPL);
++            }
++            if (body.contains("input")) {
++                return handle_embeddings_impl(req, TASK_RESPONSE_TYPE_OAI_EMBD, std::move(body));
++            }
++        }
+         common_chat_session session;
+         json body_parsed = oaicompat_chat_params_parse(
+             ctx_server.vocab,
+@@ -6064,6 +6073,17 @@
+             session);
+     };
+ 
++    this->post_chat_completions = [chat_completions](const server_http_req & req) {
++        return chat_completions(req, false);
++    };
++
++    this->post_invocations = [this, chat_completions](const server_http_req & req) -> server_http_res_ptr {
++        if (const auto route = sagemaker_route(req)) {
++            return sagemaker_handler(*this, *route)(req);
++        }
++        return chat_completions(req, true);
++    };
++
+     this->post_chat_completions_tok = [this](const server_http_req & req) {
+         return handle_count_tokens(req, TASK_RESPONSE_TYPE_OAI_CHAT);
+     };
+@@ -6801,7 +6821,8 @@
+     return res;
+ }
+ 
+-std::unique_ptr<server_res_generator> server_routes::handle_embeddings_impl(const server_http_req & req, task_response_type res_type) {
++std::unique_ptr<server_res_generator> server_routes::handle_embeddings_impl(
++        const server_http_req & req, task_response_type res_type, std::optional<json> parsed) {
+     auto res = create_response();
+     if (!params.embedding) {
+         res->error(format_error_response("This server does not support embeddings. Start it with `--embeddings`", ERROR_TYPE_NOT_SUPPORTED));
+@@ -6819,7 +6840,7 @@
+         return res;
+     }
+ 
+-    const json body = json::parse(req.body);
++    const json body = parsed ? std::move(*parsed) : json::parse(req.body);
+ 
+     // for the shape of input/content, see tokenize_input_prompts()
+     json prompt;
+--- a/tools/server/server-http.cpp
++++ b/tools/server/server-http.cpp
+@@ -57,6 +57,7 @@
+ static void log_server_request(const httplib::Request & req, const httplib::Response & res) {
+     // skip logging requests that are regularly sent, to avoid log spam
+     if (req.path == "/health"
++        || req.path == "/ping"
+         || req.path == "/v1/health"
+         || req.path == "/models"
+         || req.path == "/v1/models"
+@@ -338,6 +339,7 @@
+     static const std::unordered_set<std::string> get_public_endpoints = []() {
+         std::unordered_set<std::string> endpoints {
+             "/health",
++            "/ping",
+             "/v1/health",
+         };
+         endpoints.insert(frontend_paths.begin(), frontend_paths.end());
+@@ -865,7 +867,7 @@
+             get_headers(req),
+             req.path,
+             build_query_string(req),
+-            body,
++            std::move(body),
+             std::move(files),
+             req.is_connection_closed
+         });
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -779,6 +779,8 @@
+     }
+ 
+     server_register_routes(ctx_http, routes);
++    ctx_http.get ("/ping",        ex_wrapper(routes.get_health));
++    ctx_http.post("/invocations", ex_wrapper(routes.post_invocations));
+     server_register_stream_routes(ctx_http,
+         server_stream_make_get_handler(),
+         server_stream_make_lookup_handler(),

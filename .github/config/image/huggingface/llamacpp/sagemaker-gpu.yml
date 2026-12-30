@@ -1,0 +1,33 @@
+image:
+  name: "huggingface-llamacpp-sagemaker-gpu"
+  description: "Hugging Face llama.cpp for SageMaker on NVIDIA GPUs"
+
+metadata:
+  framework: "huggingface-llamacpp"
+  framework_version: "1.2.0"
+  os_version: "ubuntu24.04"
+  customer_type: "sagemaker"
+  platform: "sagemaker"
+  arch_type: "x86"
+  device_type: "gpu"
+  job_type: "inference"
+  contributor: "huggingface"
+  prod_image: "huggingface-llamacpp:1.2-gpu-py312-cu130-ubuntu24.04"
+
+build:
+  dockerfile: "docker/huggingface/llamacpp/Dockerfile"
+  target: "sagemaker"
+  python_version: "3.12"
+  cuda_version: "13.0.2"
+  huggingface_hub_version: "2.8.0"
+  hf_xet_version: "1.8.2"
+  dlc_major_version: "1"
+  dlc_minor_version: "0"
+
+release:
+  release: true
+  force_release: false
+  public_registry: false
+  private_registry: true
+  enable_soci: false
+  environment: "gamma"
