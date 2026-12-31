@@ -10,7 +10,7 @@ dependencies = [
   # Dynamo pins the exact TensorRT-LLM release it supports through this extra. The image
   # builds ai-dynamo / ai-dynamo-runtime / gpu-memory-service from source at the same
   # release and installs them over the locked versions (same dependency metadata).
-  "ai-dynamo[trtllm]==1.6.2",
+  "ai-dynamo[trtllm]==1.7.1",
   # PyPI only has a placeholder sdist; the wheel comes from NVIDIA's index (tool.uv.sources).
   "tensorrt-llm",
   # Listed so tool.uv.sources applies (sources only apply to direct dependencies); the
@@ -29,18 +29,29 @@ environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 constraint-dependencies = [
   "oauthlib>=4.0.1",  # CVE-2026-49272
   "fastapi>=0.163.2",  # GHSA-f56c-v883-vx8r
+  "fsspec>=2026.6.0",  # CVE-2026-104851
+  "pyarrow>=26.0.1",  # CVE-2026-111497
 ]
 exclude-dependencies = [
-  # AISimulate: aisimulate up to Dynamo 1.6, aisim from 1.7 (listed ahead of the bump; excluding a name
-  # nothing requires does nothing). Only Dynamo's planner/profiler simulation and the opt-in
-  # --router-prefill-load-model=ais use it, not dynamo.trtllm or dynamo.frontend; it pulls ~40 packages
-  # (jax, flax, tfp-nightly).
+  # AISimulate (renamed from aisimulate in Dynamo 1.7). Used by Dynamo's planner/profiler simulation and
+  # the opt-in --router-prefill-load-model=ais, which import it lazily; dynamo.trtllm and dynamo.frontend
+  # don't need it. It pulls ~40 packages (jax, flax, tfp-nightly).
   "aisim",
-  "aisimulate",
   # The nixl / nvidia-cutlass-dsl meta-packages always depend on their CUDA 12 libraries;
   # this image is CUDA 13 and gets the cu13 ones through their [cu13] extras.
   "nixl-cu12",
   "nvidia-cutlass-dsl-libs-cu12",
+]
+override-dependencies = [
+  # Availability: ai-dynamo[trtllm]==1.7.1 pins tensorrt-llm==1.4.0rc2, but NVIDIA's index only has
+  # the 1.4.0rc2.post1 wheel of that release (same tag line, same bundled NIXL 1.5.0).
+  "tensorrt-llm==1.4.0rc2.post1",
+  # Security (GHSA-f56c-v883-vx8r): tensorrt-llm 1.4.0rc2.post1 caps fastapi below 0.140. Only its own HTTP
+  # servers (trtllm-serve) use fastapi; the Dynamo worker and frontend don't. NVIDIA set the cap because
+  # fastapi 0.142+ adds its own spans to TensorRT-LLM's OpenTelemetry traces (NVIDIA/TensorRT-LLM#19759,
+  # NVIDIA/TensorRT-LLM#20161). trtllm-serve on 0.168.3 and 0.139.2, with a stubbed engine, answered the
+  # same except for a JSON `null` body: HTTP 500 instead of 400 on /v1/completions and /v1/chat/completions.
+  "fastapi>=0.163.2",
 ]
 
 [[tool.uv.index]]

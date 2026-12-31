@@ -10,8 +10,163 @@
         "review_by": "2027-02-14"
     },
     {
+        "vulnerability_id": "CVE-2026-9856",
+        "reason": "transformers 5.5.4 (TensorRT-LLM image) is pinned exactly by tensorrt-llm==1.4.0rc2.post1, which ai-dynamo[trtllm]==1.7.1 requires; the fix needs transformers>=5.10.0. The path traversal is in save_pretrained(), which serving does not call (models are loaded, not saved). Bump with the first Dynamo/TensorRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-23949",
+        "reason": "jaraco.context 5.3.0 vendored inside setuptools 79.0.1 (TensorRT-LLM image); tensorrt-llm==1.4.0rc2.post1, required by ai-dynamo[trtllm]==1.7.1, caps setuptools<80, and the vendored copy cannot be upgraded separately. The Zip Slip is in jaraco.context.tarball(), which setuptools 79.0.1 never calls: it uses only ExceptionTrap from that module. Bump with the first Dynamo/TensorRT-LLM release that lifts the cap.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-27145",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.25.11). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-33818",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.25.13). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-39821",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.25.13); golang.org/x/net 0.55.0 (fixed in 0.57.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-39822",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.25.12). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-42504",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.25.11). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-46600",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: golang.org/x/net 0.55.0 (fixed in 0.56.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56851",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: golang.org/x/text 0.37.0 (fixed in 0.41.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56852",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: golang.org/x/text 0.37.0 (fixed in 0.39.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56853",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.25.13). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56859",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.25.13). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56862",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.25.13). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-56866",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-73500",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go.etcd.io/etcd/client/pkg/v3 3.5.21 (fixed in 3.5.33). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78659",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78660",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78661",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: golang.org/x/net 0.55.0 (fixed in 0.62.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78663",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78667",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-78669",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-84304",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: google.golang.org/grpc 1.82.1 (fixed in 1.83.1). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-84445",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: google.golang.org/grpc 1.82.1 (fixed in 1.82.2). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-94439",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-94440",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97031",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97032",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.9); golang.org/x/net 0.55.0 (fixed in 0.60.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97044",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.12); golang.org/x/net 0.55.0 (fixed in 0.64.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97047",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.12); golang.org/x/net 0.55.0 (fixed in 0.64.0). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97048",
+        "reason": "In libetcd_wrapper.so (TRT-LLM images), a prebuilt Go library in mooncake-transfer-engine-cuda13 0.3.13, which tensorrt-llm 1.4.0rc2.post1 pins exactly. Not loaded by default: only mooncake's own modules and CLIs link it, and TensorRT-LLM imports mooncake only for its opt-in mooncake-store KV connector, not for NIXL KV transfer. Built with: go/stdlib 1.25.10 (fixed in 1.26.12). mooncake 0.3.14 (Go 1.26.10) does not carry every fix and would override TRT-LLM's pin. Bump with the first TRT-LLM release that moves the pin.",
+        "review_by": "2027-02-14"
+    },
+    {
         "vulnerability_id": "GHSA-f56c-v883-vx8r",
         "reason": "fastapi 0.136.3 (vLLM image) is capped by vllm[flashinfer]==0.33.0 (fastapi[standard]>=0.133.0,<0.137.0), which ai-dynamo[vllm]==1.7.1 requires; the fix needs fastapi>=0.163.2. The SGLang and TensorRT-LLM locks raise fastapi past the fix. The Dynamo components don't start vLLM's FastAPI server: requests go to the Dynamo frontend (Rust) and the worker calls the vLLM engine directly; only a user running `vllm serve` in the image would expose it. Bump with the first Dynamo/vLLM release that lifts the cap.",
+        "review_by": "2027-02-14"
+    },
+    {
+        "vulnerability_id": "CVE-2026-145808",
+        "reason": "transformers is held below the fix (5.25.0) in all three backends: vllm==0.33.0 requires <5.21.0 (5.17.0 installed), sglang==0.5.23 pins 5.19.0, tensorrt-llm==1.4.0rc2.post1 pins 5.5.4, and ai-dynamo==1.7.1 itself requires <5.25.0. The flaw is in the HTTP server of the `transformers serve` command (its force_model pin is not enforced on /load_model and /v1/audio/transcriptions). Neither Dynamo nor the backends start or import that server; only a user running `transformers serve` in the image would expose it. Bump with the first Dynamo release whose backends allow transformers>=5.25.0.",
         "review_by": "2027-02-14"
     }
 ]

@@ -1,0 +1,54 @@
+From 1d2a52eb91a8b7ec4c23940b64fdbcf533d31318 Mon Sep 17 00:00:00 2001
+From: Nate Mailhot <nmailhot@nvidia.com>
+Date: Tue, 20 Oct 2026 23:27:46 -0700
+Subject: [PATCH] [release/1.5.1] fix(libfabric): fall back for
+ context-independent CUDA allocations (#2470)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+## What?
+Cherry-pick of #2425: fall back for context-independent
+CUDA allocations in the libfabric backend.
+
+## Why?
+CUDA returns a null `CU_POINTER_ATTRIBUTE_CONTEXT` for valid VMM
+allocations, breaking the libfabric backend on NIXL 1.4.0+ (TRT-LLM KV
+cache manager V2 on B300). Needed for 1.5.1.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-authored-by: Yanchao Lu <yanchaol@nvidia.com>
+---
+ src/plugins/libfabric/libfabric_backend.cpp | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/src/plugins/libfabric/libfabric_backend.cpp b/src/plugins/libfabric/libfabric_backend.cpp
+index 5d8c4d4c..29af4e65 100644
+--- a/src/plugins/libfabric/libfabric_backend.cpp
++++ b/src/plugins/libfabric/libfabric_backend.cpp
+@@ -277,6 +277,10 @@ nixlLibfabricCudaCtx::cudaUpdateCtxPtr(void *address, int expected_dev, bool &wa
+     if (dev != expected_dev) {
+         return -1;
+     }
++    // Context-independent allocations need the per-device primary-context path.
++    if (ctx == nullptr) {
++        return -1;
++    }
+ 
+     if (pthrCudaCtx_) {
+         if (pthrCudaCtx_ != ctx) {
+@@ -977,8 +981,8 @@ nixlLibfabricEngine::registerMem(const nixlBlobDesc &mem,
+             if (use_cuda_addr_wa) {
+                 bool need_restart;
+                 if (vramUpdateCtx((void *)mem.addr, mem.devId, need_restart)) {
+-                    NIXL_INFO << "Multi-GPU detected (device " << mem.devId
+-                              << "), using cudaSetDevice fallback";
++                    NIXL_INFO << "CUDA pointer context unavailable or incompatible (device "
++                              << mem.devId << "), using cudaSetDevice fallback";
+                     {
+                         const std::lock_guard<std::mutex> lock(cuda_ctx_mutex_);
+                         cuda_addr_wa_ = false;
+-- 
+2.47.3
+
