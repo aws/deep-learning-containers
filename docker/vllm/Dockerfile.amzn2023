@@ -10,9 +10,9 @@ ARG NVSHMEM_PIP_VERSION=3.3.24
 ARG GDRCOPY_VERSION=2.5.2
 # Mooncake KV connector; its Go etcd client is rebuilt in the mooncake-etcd stage.
 ARG MOONCAKE_VERSION=0.3.14
-ARG GO_VERSION=1.27.3
-ARG GO_SHA256_AMD64=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40
-ARG GO_SHA256_ARM64=a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49
+ARG GO_VERSION=1.27.5
+ARG GO_SHA256_AMD64=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
+ARG GO_SHA256_ARM64=6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb
 
 # =============================================================================
 # STAGE 0: source — clone vLLM and apply patches
@@ -224,9 +224,11 @@ COPY --from=build /root/.cache/sccache/ /
 # modules that carry known CVEs (0.3.13.post1: go1.25.10 and x/net v0.55.0, 32 CVEs; 0.3.14
 # still has x/net v0.60.0). Upstream fixed go.mod/go.sum (kvcache-ai/Mooncake#4707), so rebuild
 # the same wrapper source at MOONCAKE_VERSION with a current Go and the newest patch releases of
-# those modules (x/net 0.62.0 also fixes CVE-2026-78661 and CVE-2026-97045). The aarch64 0.3.14
-# wheels (both CUDA variants) ship no wrapper and no other Go code, so the swap below is a no-op
-# there; the stage still builds on arm64 so the swap applies if a later aarch64 wheel adds one.
+# those modules (go 1.27.5 and x/net 0.64.0 fix CVE-2026-97044, CVE-2026-97047, CVE-2026-97048 and
+# CVE-2026-97050; x/net 0.62.0 already fixed CVE-2026-78661 and CVE-2026-97045; x/net 0.64.0 needs
+# x/text 0.44.0). The aarch64 0.3.14 wheels (both CUDA variants) ship no wrapper and no other Go
+# code, so the swap below is a no-op there; the stage still builds on arm64 so the swap applies if
+# a later aarch64 wheel adds one.
 # Built on AL2023 (glibc 2.34) like the runtime image. Drop this stage once a PyPI release ships
 # a patched wrapper.
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS mooncake-etcd
@@ -256,8 +258,8 @@ WORKDIR /src/mooncake/mooncake-common/etcd
 RUN go get \
   go.etcd.io/etcd/api/v3@v3.5.35 \
   go.etcd.io/etcd/client/v3@v3.5.35 \
-  golang.org/x/net@v0.62.0 \
-  golang.org/x/text@v0.43.0 \
+  golang.org/x/net@v0.64.0 \
+  golang.org/x/text@v0.44.0 \
   google.golang.org/grpc@v1.83.2 \
   && go mod tidy \
   && go build -buildmode=c-shared -trimpath -o /out/libetcd_wrapper.so etcd_wrapper.go \
