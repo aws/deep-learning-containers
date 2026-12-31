@@ -76,6 +76,9 @@ if [[ -f /usr/local/bin/sagemaker_serve.py ]]; then
   ARGS+=(--middleware sagemaker_serve.SageMakerRouteMiddleware)
 fi
 
+export PYTHONPATH="/opt/hf-vllm${PYTHONPATH:+:${PYTHONPATH}}"
+ARGS+=(--middleware hf_telemetry.TelemetryLifecycle)
+
 if command -v standard-supervisor >/dev/null 2>&1; then
   exec standard-supervisor python3 -m vllm.entrypoints.openai.api_server "${ARGS[@]}"
 fi
