@@ -3,5 +3,15 @@
         "vulnerability_id": "CVE-2026-53923",
         "reason": "Affects vllm < 0.24.0 (fixed in 0.24.0). The 0.30.0 ec2/sagemaker images are not affected; only the hyperpod image, still on vllm 0.20.0.dev361, carries it. Remove once hyperpod moves to vllm >= 0.24.0.",
         "review_by": "2027-02-09"
+    },
+    {
+        "vulnerability_id": "CVE-2026-145808",
+        "reason": "transformers 5.22.2 installed from upstream vLLM; the arm64 GPU image's pinned vLLM 0.34.0 requires transformers<5.23.0 while the fix is only in 5.25.0, so no version satisfying the upstream constraint carries it. Needs a vLLM ref bump (newer vLLM widens the range to <5.28.0, where 5.25.0+ installs normally).",
+        "review_by": "2027-01-28"
+    },
+    {
+        "vulnerability_id": "GHSA-f56c-v883-vx8r",
+        "reason": "fastapi 0.136.3 installed from upstream vLLM; vLLM requires fastapi<0.137.0 because the 0.137 route-tree change breaks model-hosting-container-standards handler overrides, while the fix requires fastapi>=0.163.2, so no version satisfying the upstream constraint carries it.",
+        "review_by": "2027-01-28"
     }
 ]
