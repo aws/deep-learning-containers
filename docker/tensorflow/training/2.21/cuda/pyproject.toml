@@ -40,7 +40,7 @@ dependencies = [
     "protobuf",
     "brotli>=1.2.1",  # CVE-2026-111497 (CRITICAL) + GHSA-9v8h-qqgm-4m35 (CRITICAL)
     "certifi>=2026.10.18",  # GHSA-6q48-6c7w-9gw2 (CRITICAL)
-    "filelock>=4.2.1",  # CVE-2026-112940 (HIGH)
+    "filelock>=4.3.0",  # CVE-2026-112940 (HIGH)
     "nbconvert>=7.17.2",  # CVE-2026-114140 (HIGH)
 ]
 
