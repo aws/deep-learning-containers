@@ -225,9 +225,10 @@ COPY --from=build /root/.cache/sccache/ /
 # still has x/net v0.60.0). Upstream fixed go.mod/go.sum (kvcache-ai/Mooncake#4707), so rebuild
 # the same wrapper source at MOONCAKE_VERSION with a current Go and the newest patch releases of
 # those modules (go 1.27.5 and x/net 0.64.0 fix CVE-2026-97044, CVE-2026-97047, CVE-2026-97048 and
-# CVE-2026-97050; x/net 0.62.0 already fixed CVE-2026-78661 and CVE-2026-97045). The aarch64 0.3.14
-# wheels (both CUDA variants) ship no wrapper and no other Go code, so the swap below is a no-op
-# there; the stage still builds on arm64 so the swap applies if a later aarch64 wheel adds one.
+# CVE-2026-97050; x/net 0.62.0 already fixed CVE-2026-78661 and CVE-2026-97045; x/net 0.64.0 needs
+# x/text 0.44.0). The aarch64 0.3.14 wheels (both CUDA variants) ship no wrapper and no other Go
+# code, so the swap below is a no-op there; the stage still builds on arm64 so the swap applies if
+# a later aarch64 wheel adds one.
 # Built on AL2023 (glibc 2.34) like the runtime image. Drop this stage once a PyPI release ships
 # a patched wrapper.
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS mooncake-etcd
@@ -258,7 +259,7 @@ RUN go get \
   go.etcd.io/etcd/api/v3@v3.5.35 \
   go.etcd.io/etcd/client/v3@v3.5.35 \
   golang.org/x/net@v0.64.0 \
-  golang.org/x/text@v0.43.0 \
+  golang.org/x/text@v0.44.0 \
   google.golang.org/grpc@v1.83.2 \
   && go mod tidy \
   && go build -buildmode=c-shared -trimpath -o /out/libetcd_wrapper.so etcd_wrapper.go \
