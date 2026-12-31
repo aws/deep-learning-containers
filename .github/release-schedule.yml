@@ -201,3 +201,12 @@ schedules:
   - cron: "30 23 * * 5"
     workflow: pytorch.autorelease-2.15-sagemaker.yml
     gpu: light
+
+  # Friday — PyTorch 2.16 (Mon-Thu windows are full)
+  - cron: "00 22 * * 5"
+    workflow: pytorch.autorelease-2.16-ec2.yml
+    gpu: light
+
+  - cron: "00 23 * * 5"
+    workflow: pytorch.autorelease-2.16-sagemaker.yml
+    gpu: light
