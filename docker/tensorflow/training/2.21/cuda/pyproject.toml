@@ -43,7 +43,15 @@ dependencies = [
     "filelock>=4.2.1",  # CVE-2026-112940 (HIGH)
     "nbconvert>=7.17.2",  # CVE-2026-114140 (HIGH)
     "bleach>=6.4.0",  # GHSA-gj48-438w-jh9v (MEDIUM); transitive of nbconvert
-    "setuptools>=83.0.0",  # CVE-2026-59890 (MEDIUM)
+    # No setuptools floor here (the cpu image carries "setuptools>=83.0.0" for
+    # CVE-2026-59890) and no torch floor (the cpu image carries "torch>=2.13.0"
+    # for CVE-2025-3000) -- the two are the same constraint on this image:
+    # torch < 2.13.0 requires setuptools<82, and every torch >= 2.13.0 requires
+    # triton >= 3.7, whose bundled LLVM collides with the LLVM linked into the
+    # source-built tensorflow wheel ("CommandLine Error: Option
+    # 'bitcode-mdindex-threshold' registered more than once"), so importing
+    # tensorflow and triton in one process aborts. Both CVEs are MEDIUM. Revisit
+    # when triton and the tensorflow wheel agree on an LLVM version.
 ]
 
 [project.optional-dependencies]
@@ -57,7 +65,6 @@ sagemaker = [
     "fastapi>=0.163.2",  # GHSA-f56c-v883-vx8r (HIGH); transitive of mlflow-skinny
     "onnx>=1.22.0",  # CVE-2026-44512 (MEDIUM); transitive of sagemaker-serve
     "pip>=26.1.2",  # CVE-2026-8643 (MEDIUM); transitive of sagemaker-training
-    "torch>=2.13.0",  # CVE-2025-3000 (MEDIUM); transitive of sagemaker-serve
     "tensorflow-io==0.37.*",
     "tensorflow-datasets",
     "opencv-python",
