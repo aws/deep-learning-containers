@@ -22,7 +22,7 @@ dependencies = [
     "jupyterlab>=4.6.4",  # GHSA-pppj-hq3g-57pj + GHSA-gx64-gj6p-pc4c + CVE-2026-102831 (HIGH)
     "notebook>=7.6.3",  # CVE-2026-102831 (HIGH)
     "fsspec>=2026.6.0",  # CVE-2026-104851 (HIGH)
-    "sqlparse>=0.6.0",  # CVE-2026-71491 + CVE-2026-54284 + CVE-2026-59893 (HIGH)
+    "sqlparse>=0.6.1",  # CVE-2026-71491 + CVE-2026-54284 + CVE-2026-59893 (HIGH) + CVE-2026-112307 (HIGH)
     "anyio>=4.14.2",  # CVE-2026-63374 (CRITICAL)
     "jupyter-server>=2.21.0",  # CVE-2026-86049 (HIGH)
     "numpy>=2.1,<2.5",
@@ -42,6 +42,16 @@ dependencies = [
     "certifi>=2026.10.18",  # GHSA-6q48-6c7w-9gw2 (CRITICAL)
     "filelock>=4.2.1",  # CVE-2026-112940 (HIGH)
     "nbconvert>=7.17.2",  # CVE-2026-114140 (HIGH)
+    "bleach>=6.4.0",  # GHSA-gj48-438w-jh9v (MEDIUM); transitive of nbconvert
+    # No setuptools floor here (the cpu image carries "setuptools>=83.0.0" for
+    # CVE-2026-59890) and no torch floor (the cpu image carries "torch>=2.13.0"
+    # for CVE-2025-3000) -- the two are the same constraint on this image:
+    # torch < 2.13.0 requires setuptools<82, and every torch >= 2.13.0 requires
+    # triton >= 3.7, whose bundled LLVM collides with the LLVM linked into the
+    # source-built tensorflow wheel ("CommandLine Error: Option
+    # 'bitcode-mdindex-threshold' registered more than once"), so importing
+    # tensorflow and triton in one process aborts. Both CVEs are MEDIUM. Revisit
+    # when triton and the tensorflow wheel agree on an LLVM version.
 ]
 
 [project.optional-dependencies]
@@ -52,6 +62,9 @@ sagemaker = [
     "sagemaker>=3.4.0",
     "mlflow>=3.18.0",  # CVE-2026-118628 + CVE-2026-53995 (HIGH); also relaxes cryptography cap to <51, unblocking cryptography>=50 for CVE-2026-69247
     "graphql-core>=3.2.12",  # CVE-2026-75507 + CVE-2026-75508; 3.2.x backport fits graphene 3.4.3's graphql-core<3.3 cap
+    "fastapi>=0.163.2",  # GHSA-f56c-v883-vx8r (HIGH); transitive of mlflow-skinny
+    "onnx>=1.22.0",  # CVE-2026-44512 (MEDIUM); transitive of sagemaker-serve
+    "pip>=26.1.2",  # CVE-2026-8643 (MEDIUM); transitive of sagemaker-training
     "tensorflow-io==0.37.*",
     "tensorflow-datasets",
     "opencv-python",
