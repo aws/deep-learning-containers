@@ -1,160 +1,217 @@
 [
     {
         "vulnerability_id": "CVE-2024-6345",
-        "reason": "ECR scanner false positive: attributes setuptools 38.5.0 to pip_licenses-5.5.1.dist-info/METADATA. No such version exists in the image; setuptools==82.0.1 is installed. The actual setuptools 38.5.0 copy is vendored inside pip/_vendor/pkg_resources and is never invoked at Lambda runtime."
+        "reason": "ECR scanner false positive: attributes setuptools 38.5.0 to pip_licenses-5.5.1.dist-info/METADATA. No such version is installed in any of the five images — setuptools is 82.0.1 (base, cupy), 81.0.0 (pytorch, sglang) and 80.10.2 (vllm), all far above the 70.0.0 fix. The 38.5.0 copy is vendored inside pip/_vendor/pkg_resources and is never invoked at Lambda runtime.",
+        "review_by": "2027-01-29"
     },
     {
         "vulnerability_id": "CVE-2025-47273",
-        "reason": "ECR scanner false positive: attributes setuptools 38.5.0 to pip_licenses-5.5.1.dist-info/METADATA. No such version exists in the image; setuptools==82.0.1 is installed. The actual setuptools 38.5.0 copy is vendored inside pip/_vendor/pkg_resources and is never invoked at Lambda runtime."
+        "reason": "ECR scanner false positive: attributes setuptools 38.5.0 to pip_licenses-5.5.1.dist-info/METADATA. No such version is installed in any of the five images — setuptools is 82.0.1 (base, cupy), 81.0.0 (pytorch, sglang) and 80.10.2 (vllm), all far above the 78.1.1 fix. The 38.5.0 copy is vendored inside pip/_vendor/pkg_resources and is never invoked at Lambda runtime.",
+        "review_by": "2027-01-29"
     },
     {
         "vulnerability_id": "CVE-2026-24747",
-        "reason": "ECR scanner false positive: torch 2.9.1 is only a version pin in a stray benchmarks/requirements.txt spec file shipped by the upstream vLLM package, not an installed package. The installed torch is 2.13.0, which is past the 2.10.0 weights_only unpickler fix. The benchmark requirements file is inert; the RCE requires loading a malicious checkpoint. Not exploitable at Lambda runtime.",
-        "review_by": "2026-12-31"
+        "reason": "ECR scanner false positive: torch 2.9.1 is only a version pin in a stray benchmarks/requirements.txt spec file shipped by the upstream vLLM package, not an installed package. The installed torch is 2.14.1+cu130, well past the 2.10.0 weights_only unpickler fix. The benchmark requirements file is inert; the RCE requires loading a malicious checkpoint. Not exploitable at Lambda runtime.",
+        "review_by": "2027-01-29"
     },
     {
         "vulnerability_id": "CVE-2025-23308",
-        "reason": "NVIDIA CUDA toolkit CVE in cuda-toolkit-config-common. No fixed package in the CUDA 13.0.x set the base image consumes; the previous 'fix requires CUDA 13.x' note is obsolete, these images are already on 13.0.3. Not exploitable at Lambda runtime: requires running nvdisasm on a malicious ELF.",
-        "review_by": "2026-12-31"
+        "reason": "NVIDIA CUDA toolkit CVE in cuda-toolkit-config-common. No fixed package in the CUDA 13.0.x set the base image consumes; the previous 'fix requires CUDA 13.x' note is obsolete, these images are already on 13.0.3. Not exploitable at Lambda runtime: requires running nvdisasm on a malicious ELF. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep.",
+        "review_by": "2027-04-01"
     },
     {
         "vulnerability_id": "CVE-2025-23339",
-        "reason": "NVIDIA CUDA toolkit CVE in cuda-toolkit-config-common. No fixed package in the CUDA 13.0.x set the base image consumes; the previous 'fix requires CUDA 13.x' note is obsolete, these images are already on 13.0.3. Not exploitable at Lambda runtime: requires running cuobjdump on a malicious ELF.",
-        "review_by": "2026-12-31"
+        "reason": "NVIDIA CUDA toolkit CVE in cuda-toolkit-config-common. No fixed package in the CUDA 13.0.x set the base image consumes; the previous 'fix requires CUDA 13.x' note is obsolete, these images are already on 13.0.3. Not exploitable at Lambda runtime: requires running cuobjdump on a malicious ELF. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep.",
+        "review_by": "2027-04-01"
     },
     {
         "vulnerability_id": "CVE-2026-25679",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary. Fixed in Go 1.26.x. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.x. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-27142",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary. Fixed in Go 1.26.x. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.x. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-32280",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-32281",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-32283",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-33811",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.3. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.3. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-33814",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.3. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.3. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-39820",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.3. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.3. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-39836",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.3. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.3. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-42499",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.3. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.3. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-42504",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.4. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.4. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-27145",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.4. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.4. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-39822",
-        "reason": "Go stdlib CVE in aws-lambda-rie binary (built with Go 1.25.8). Fixed in Go 1.26.5. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.25.8; we download releases/latest so this auto-resolves on the next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.5. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-24193",
-        "reason": "NVIDIA kernel-mode Display Driver CVE (out-of-bounds write, AV:L). ECR miss-attributes it to a userspace CUDA package. The kernel-mode GPU driver is not shipped in the container (it lives on the Lambda host); the image only carries userspace CUDA runtime libraries, which are outside the scope of this CVE. Not applicable at Lambda runtime.",
-        "review_by": "2026-12-31"
+        "reason": "NVIDIA kernel-mode Display Driver CVE (out-of-bounds write, AV:L). ECR miss-attributes it to a userspace CUDA package. The kernel-mode GPU driver is not shipped in the container (it lives on the Lambda host); the image only carries userspace CUDA runtime libraries, which are outside the scope of this CVE. Not applicable at Lambda runtime. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep.",
+        "review_by": "2027-01-29"
     },
     {
         "vulnerability_id": "GHSA-9g5q-2w5x-hmxf",
-        "reason": "go-chi/chi RealIP X-Forwarded-For spoofing CVE in the aws-lambda-rie binary (bundles chi v1.5.5 + chi/v5 v5.2.2). No fix for the v1.x line; latest RIE release still bundles it. RIE is a local test emulator not on the real Lambda invoke path, and the RealIP middleware is not exposed to untrusted clients. Will auto-resolve on next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "go-chi/chi RealIP X-Forwarded-For spoofing CVE in the aws-lambda-rie binary (bundles chi v1.5.5 + chi/v5 v5.2.2). No fix for the v1.x line; the RIE binary in the current images (v1.38) still bundles it. RIE is a local test emulator not on the real Lambda invoke path, and the RealIP middleware is not exposed to untrusted clients. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "GHSA-rjr7-jggh-pgcp",
-        "reason": "go-chi/chi RealIP X-Forwarded-For spoofing CVE (duplicate advisory of GHSA-9g5q-2w5x-hmxf) in the aws-lambda-rie binary. No fix for the bundled chi v1.x line; latest RIE release still bundles it. RIE is a local test emulator not on the real Lambda invoke path. Will auto-resolve on next RIE release.",
-        "review_by": "2026-12-31"
+        "reason": "go-chi/chi RealIP X-Forwarded-For spoofing CVE (duplicate advisory of GHSA-9g5q-2w5x-hmxf) in the aws-lambda-rie binary. No fix is published for the bundled chi v1.x line and the RIE binary in the current images (v1.38) still bundles it. RIE is a local test emulator not on the real Lambda invoke path. Will auto-resolve when upstream RIE moves off chi v1.x.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-56857",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-56866",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-78659",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-78660",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-78663",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-78667",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-78669",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-94439",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-94440",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-97031",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
     },
     {
         "vulnerability_id": "CVE-2026-97032",
-        "reason": "Go stdlib CVE in the aws-lambda-rie binary (built with Go 1.26.7). Fixed in Go 1.27.2. Latest RIE release is v1.37 (2026-08-31), still built with Go 1.26.7; we download releases/latest so this auto-resolves on the next RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
-        "review_by": "2026-12-31"
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.27.2. No longer reported against any of the five Lambda images; retained for removal in a follow-up sweep. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
+    },
+    {
+        "vulnerability_id": "CVE-2026-145808",
+        "reason": "transformers 5.19.0 on the sglang image: sglang 0.5.23+dlc1 requires transformers==5.19.0 exactly, so the image cannot take the 5.25.0 fix without moving the pinned sglang build, which is a framework-release decision. The pytorch and vllm images are fixed in this PR by pinning transformers==5.25.0.",
+        "review_by": "2027-04-01"
+    },
+    {
+        "vulnerability_id": "GHSA-f56c-v883-vx8r",
+        "reason": "fastapi 0.136.3 on the vllm image: vllm 0.33.0 requires fastapi[standard]<0.137.0, so the 0.163.2 fix is above the ceiling the engine allows. Raising it needs a newer vllm build. The affected path is FastAPI's multipart form parsing, which the vLLM OpenAI server does not expose.",
+        "review_by": "2027-01-31"
+    },
+    {
+        "vulnerability_id": "CVE-2026-15977",
+        "reason": "sglang 0.5.23+dlc1 on the sglang image: the fix is in sglang 1.0.0, a major engine bump. sglang is built from a pinned source ref, so moving to 1.0.0 is a framework-release decision, not a patch. The /server_info credential disclosure also requires the server to be started with an admin API key configured.",
+        "review_by": "2027-04-01"
+    },
+    {
+        "vulnerability_id": "CVE-2026-15978",
+        "reason": "sglang 0.5.23+dlc1 on the sglang image: the fix is in sglang 1.0.0, a major engine bump. sglang is built from a pinned source ref, so moving to 1.0.0 is a framework-release decision, not a patch. The weight-exfiltration endpoints are only reachable when the server runs with no API key set.",
+        "review_by": "2027-04-01"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97044",
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.12. The Dockerfile downloads the RIE from releases/latest, and v1.38 (the newest release) is still built on Go 1.26.10, so this auto-resolves on the next upstream RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97047",
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.12. The Dockerfile downloads the RIE from releases/latest, and v1.38 (the newest release) is still built on Go 1.26.10, so this auto-resolves on the next upstream RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
+    },
+    {
+        "vulnerability_id": "CVE-2026-97048",
+        "reason": "Go stdlib CVE in the aws-lambda-rie binary, which in the current images is v1.38 built with Go 1.26.10. Fixed in Go 1.26.12. The Dockerfile downloads the RIE from releases/latest, and v1.38 (the newest release) is still built on Go 1.26.10, so this auto-resolves on the next upstream RIE release. Not reachable at Lambda runtime: lambda_entrypoint.sh only execs the RIE when AWS_LAMBDA_RUNTIME_API is unset, which is local testing only.",
+        "review_by": "2027-03-02"
+    },
+    {
+        "vulnerability_id": "CVE-2026-143204",
+        "reason": "Linux kernel CVE reported against the kernel6.18-headers package, which is pulled in as a build dependency of the pytorch, sglang and vllm images and ships only C headers under /usr/include — no kernel code is executed from it. A container cannot patch the host kernel, and on Lambda the host kernel is managed by the service.",
+        "review_by": "2027-01-29"
+    },
+    {
+        "vulnerability_id": "CVE-2026-143466",
+        "reason": "Linux kernel CVE reported against the kernel6.18-headers package, which is pulled in as a build dependency of the pytorch, sglang and vllm images and ships only C headers under /usr/include — no kernel code is executed from it. A container cannot patch the host kernel, and on Lambda the host kernel is managed by the service.",
+        "review_by": "2027-01-29"
+    },
+    {
+        "vulnerability_id": "CVE-2026-143532",
+        "reason": "Linux kernel CVE reported against the kernel6.18-headers package, which is pulled in as a build dependency of the pytorch, sglang and vllm images and ships only C headers under /usr/include — no kernel code is executed from it. A container cannot patch the host kernel, and on Lambda the host kernel is managed by the service.",
+        "review_by": "2027-01-29"
+    },
+    {
+        "vulnerability_id": "CVE-2026-145930",
+        "reason": "Linux kernel CVE reported against the kernel6.18-headers package, which is pulled in as a build dependency of the pytorch, sglang and vllm images and ships only C headers under /usr/include — no kernel code is executed from it. A container cannot patch the host kernel, and on Lambda the host kernel is managed by the service.",
+        "review_by": "2027-01-29"
     }
 ]
