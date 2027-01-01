@@ -1,1 +1,12 @@
-[]
+[
+    {
+        "vulnerability_id": "CVE-2025-4565",
+        "reason": "protobuf 5.29.6 already carries this fix: the advisory patches the 5.29.x line in 5.29.5 and the built image ships 5.29.6 with the decoder.py recursion-limit guards present, but the scanner only compares against the 6.31.1 fix path; the runtime also uses the upb backend rather than the affected pure-Python one",
+        "review_by": "2027-03-02"
+    },
+    {
+        "vulnerability_id": "CVE-2026-59890",
+        "reason": "setuptools 80.10.2 — the fix is first available in 83.0.0, above the deliberate <81 cap in docker/sklearn/1.9-0/pyproject.toml; raising the cap needs framework owner review",
+        "review_by": "2027-01-31"
+    }
+]
