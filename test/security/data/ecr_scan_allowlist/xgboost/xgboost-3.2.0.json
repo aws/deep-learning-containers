@@ -3,5 +3,10 @@
         "vulnerability_id": "CVE-2025-4565",
         "reason": "protobuf 5.29.6 — not vulnerable. GHSA-8qvm-5x2c-j2w7 patches three branches (4.25.8, 5.29.5, 6.31.1); the installed 5.29.6 is above the 5.29.5 fix and outside every vulnerable range. Verified on the image: the recursion-depth guard is present in google/protobuf/internal/decoder.py, and the runtime uses the upb backend, which this pure-Python parser DoS does not affect. The scan cites only the 6.x fix (6.31.1); 5.29.6 is the newest 5.29.x release, and moving to 6.x would also require changing the protoc version used to build smdebug's protos.",
         "review_by": "2027-02-03"
+    },
+    {
+        "vulnerability_id": "CVE-2026-59890",
+        "reason": "setuptools 80.10.2 — fixedInVersion 83.0.0, and the only upstream fix is 83.0.0 (no patch release exists on the 80.x line). setuptools is pinned >=80.9.0,<81 in docker/xgboost/pyproject.toml because setuptools 81 removes pkg_resources, which the serving and debugging stack still imports (sagemaker_xgboost_container/mms_patch/model_server.py, sagemaker_containers/_server.py, smdebug/xgboost/hook.py and utils.py). Lifting the cap requires those packages to migrate off pkg_resources first, so it needs framework owner review. Impact is limited: the flaw is an sdist MANIFEST.in exclusion bypass that depends on macOS APFS/HFS+ Unicode normalization, and this image neither builds sdists nor runs on macOS.",
+        "review_by": "2027-01-31"
     }
 ]
