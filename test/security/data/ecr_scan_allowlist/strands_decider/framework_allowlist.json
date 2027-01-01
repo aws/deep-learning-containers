@@ -18,5 +18,10 @@
     "vulnerability_id": "CVE-2025-23339",
     "reason": "From the cu129 base image: cuda-cuobjdump-12-9 (scanner attributes it to cuda-toolkit-config-common 12.9.79). AL2023 status for the 12.9 package is NoFixPlanned; fixed only in the CUDA 13 packages. Same entry as the base 12.9.1 allowlist.",
     "review_by": "2027-02-02"
+  },
+  {
+    "vulnerability_id": "CVE-2026-145808",
+    "reason": "transformers 5.19.0 is pinned: 5.20+ imports torch.distributed.checkpoint.hf_storage, which the image's torch 2.7.1 does not provide, and strands-decider's kernel stack is verified on torch 2.7. The fix is only in transformers 5.25.0 and there is no 5.19.x patch release, so it needs a framework bump to move torch and re-validate the models with the strands-decider maintainers. The affected code is the `transformers serve` CLI model-loading handlers, which this image does not run (serving is `strands-decider serve`). Tracked for that bump.",
+    "review_by": "2027-04-01"
   }
 ]
